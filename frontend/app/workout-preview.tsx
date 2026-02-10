@@ -173,7 +173,7 @@ export default function WorkoutPreview() {
               <Text style={styles.calorieUnit}>kcal</Text>
             </View>
             <Text style={styles.calorieNote}>
-              Based on your profile ({profile.weight}kg, {selectedDuration} min {selectedWorkoutType})
+              Based on your profile ({profile.weight || 'N/A'}kg, {selectedDuration} min {selectedWorkoutType})
             </Text>
           </View>
         )}
