@@ -50,6 +50,7 @@ export default function Index() {
     setIntensity,
     setDuration,
     generateWorkout,
+    generateBlindWorkout,
     loadHistory,
     getRecentMuscleGroups,
     workoutHistory,
@@ -68,6 +69,11 @@ export default function Index() {
       return;
     }
     generateWorkout();
+    router.push('/workout-preview');
+  };
+
+  const handleBlindWorkout = () => {
+    generateBlindWorkout();
     router.push('/workout-preview');
   };
 
