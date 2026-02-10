@@ -250,11 +250,7 @@ export default function Index() {
           <Text style={styles.sectionTitle}>
             <Ionicons name="flash-outline" size={20} color="#4ECDC4" /> Workout Type
           </Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.horizontalScroll}
-          >
+          <View style={styles.workoutTypeGrid}>
             {WORKOUT_TYPES.map(({ type, label, icon, color }) => (
               <TouchableOpacity
                 key={type}
@@ -269,7 +265,7 @@ export default function Index() {
               >
                 <Ionicons
                   name={icon}
-                  size={32}
+                  size={28}
                   color={selectedWorkoutType === type ? color : '#666'}
                 />
                 <Text
@@ -282,7 +278,7 @@ export default function Index() {
                 </Text>
               </TouchableOpacity>
             ))}
-          </ScrollView>
+          </View>
         </View>
 
         {/* Section: Intensity */}
