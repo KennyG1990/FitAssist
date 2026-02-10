@@ -177,6 +177,22 @@ export default function Index() {
           </TouchableOpacity>
         </View>
 
+        {/* Blind Workout Button - Quick Start */}
+        <TouchableOpacity style={styles.blindWorkoutButton} onPress={handleBlindWorkout}>
+          <View style={styles.blindWorkoutContent}>
+            <View style={styles.blindWorkoutIcon}>
+              <Ionicons name="shuffle" size={32} color="#121212" />
+            </View>
+            <View style={styles.blindWorkoutTextContainer}>
+              <Text style={styles.blindWorkoutTitle}>Blind Workout</Text>
+              <Text style={styles.blindWorkoutSubtitle}>
+                Surprise me! Auto-generates a workout avoiding recent muscles
+              </Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={24} color="#121212" />
+        </TouchableOpacity>
+
         {/* Recent muscles warning */}
         {recentMuscles.length > 0 && (
           <View style={styles.warningBanner}>
