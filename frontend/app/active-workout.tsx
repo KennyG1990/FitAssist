@@ -482,6 +482,31 @@ const styles = StyleSheet.create({
     color: '#666',
     marginTop: 8,
   },
+  motivationalBanner: {
+    backgroundColor: '#1A2A2A',
+    borderRadius: 12,
+    padding: 14,
+    marginTop: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#4ECDC4',
+  },
+  motivationalBannerRest: {
+    backgroundColor: '#2A2A1A',
+    borderColor: '#FFE66D',
+  },
+  motivationalText: {
+    color: '#4ECDC4',
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 10,
+    flex: 1,
+    lineHeight: 20,
+  },
+  motivationalTextRest: {
+    color: '#FFE66D',
+  },
   instructionsContainer: {
     backgroundColor: '#1E1E1E',
     borderRadius: 16,
