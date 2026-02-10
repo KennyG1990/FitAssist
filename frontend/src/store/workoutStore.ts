@@ -282,8 +282,10 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     const exerciseTime = timing.workDuration + timing.restDuration;
     const warmupTime = 3 * 30;
     const cooldownTime = 3 * 30;
-    const mainWorkoutTime = (randomDuration * 60) - warmupTime - cooldownTime;
-    const numExercises = Math.max(4, Math.min(8, Math.floor(mainWorkoutTime / exerciseTime)));
+    const mainWorkoutTime = Math.max(0, (randomDuration * 60) - warmupTime - cooldownTime);
+    const numExercises = mainWorkoutTime > 0 
+      ? Math.max(3, Math.min(8, Math.floor(mainWorkoutTime / exerciseTime)))
+      : 3;
 
     // Select main exercises
     const selectedMain: Exercise[] = [];
