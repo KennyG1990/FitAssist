@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useWorkoutStore } from '../src/store/workoutStore';
+import { useProfileStore } from '../src/store/profileStore';
 import Timer from '../src/components/Timer';
 import { MUSCLE_GROUP_DISPLAY, Exercise } from '../src/data/exerciseDatabase';
 
@@ -43,8 +44,17 @@ export default function ActiveWorkout() {
     resetWorkout,
   } = useWorkoutStore();
 
+  const { profile, loadProfile, getMotivationalPrompt } = useProfileStore();
+
   const [isPaused, setIsPaused] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
+  const [motivationalMessage, setMotivationalMessage] = useState('');
+  const [lastMessageTime, setLastMessageTime] = useState(0);
+
+  // Load profile
+  useEffect(() => {
+    loadProfile();
+  }, []);
 
   // Redirect if no active workout
   useEffect(() => {
