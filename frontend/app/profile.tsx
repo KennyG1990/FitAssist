@@ -116,11 +116,13 @@ export default function Profile() {
       reminderDays,
     });
     
-    // Schedule notifications if enabled
-    if (reminderEnabled) {
-      await scheduleWorkoutReminders();
-    } else {
-      await Notifications.cancelAllScheduledNotificationsAsync();
+    // Schedule notifications if enabled (only on native platforms)
+    if (Platform.OS !== 'web') {
+      if (reminderEnabled) {
+        await scheduleWorkoutReminders();
+      } else {
+        await Notifications.cancelAllScheduledNotificationsAsync();
+      }
     }
     
     Alert.alert('Success', 'Profile saved successfully!');
