@@ -181,6 +181,31 @@ export default function Index() {
           </View>
         </View>
 
+        {/* Quick Access Menu */}
+        <View style={styles.quickAccessMenu}>
+          <TouchableOpacity
+            style={styles.quickAccessButton}
+            onPress={() => router.push('/weekly-planner' as any)}
+          >
+            <Ionicons name="calendar" size={22} color="#4ECDC4" />
+            <Text style={styles.quickAccessText}>Weekly Plan</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.quickAccessButton}
+            onPress={() => router.push('/progress')}
+          >
+            <Ionicons name="trending-up" size={22} color="#FFE66D" />
+            <Text style={styles.quickAccessText}>Progress</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.quickAccessButton}
+            onPress={() => router.push('/history')}
+          >
+            <Ionicons name="time" size={22} color="#95E1D3" />
+            <Text style={styles.quickAccessText}>History</Text>
+          </TouchableOpacity>
+        </View>
+
         {/* Blind Workout Button - Quick Start */}
         <TouchableOpacity style={styles.blindWorkoutButton} onPress={handleBlindWorkout}>
           <View style={styles.blindWorkoutContent}>
