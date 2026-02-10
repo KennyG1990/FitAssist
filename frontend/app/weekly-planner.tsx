@@ -68,7 +68,7 @@ export default function WeeklyPlanner() {
   const [showSavedPlansModal, setShowSavedPlansModal] = useState(false);
   const [selectedDayIndex, setSelectedDayIndex] = useState<number | null>(null);
   const [planName, setPlanName] = useState('');
-  const [dayWorkoutTypes, setDayWorkoutTypes] = useState<{ [key: number]: WorkoutType }>({});
+  const [dayWorkoutTypes, setDayWorkoutTypes] = useState<{ [key: number]: WorkoutType[] }>({});
 
   useEffect(() => {
     loadProfile();
