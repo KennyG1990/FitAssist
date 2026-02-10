@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 import {
   View,
   Text,
@@ -14,6 +14,14 @@ import { useWorkoutStore } from '../src/store/workoutStore';
 import { MUSCLE_GROUP_DISPLAY } from '../src/data/exerciseDatabase';
 
 const { width } = Dimensions.get('window');
+
+// Pre-computed confetti positions for stable rendering
+const CONFETTI_DATA = Array.from({ length: 20 }, (_, i) => ({
+  left: (i * 47 + 13) % 100,
+  top: (i * 31 + 7) % 40,
+  rotation: (i * 67) % 360,
+  color: ['#4ECDC4', '#FFE66D', '#FF6B6B', '#95E1D3', '#DDA0DD'][i % 5],
+}));
 
 export default function WorkoutComplete() {
   const { workoutHistory, selectedMuscleGroups, selectedWorkoutType, selectedDuration, resetWorkout } =
