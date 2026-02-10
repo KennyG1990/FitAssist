@@ -1,0 +1,480 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  SafeAreaView,
+  ScrollView,
+  Alert,
+  Dimensions,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { useWorkoutStore } from '../src/store/workoutStore';
+import Timer from '../src/components/Timer';
+import { MUSCLE_GROUP_DISPLAY, Exercise } from '../src/data/exerciseDatabase';
+
+const { width } = Dimensions.get('window');
+
+const PHASE_COLORS = {
+  warmup: '#FF9F43',
+  main: '#4ECDC4',
+  cooldown: '#5DADE2',
+};
+
+const PHASE_LABELS = {
+  warmup: 'Warm Up',
+  main: 'Main Workout',
+  cooldown: 'Cool Down',
+};
+
+export default function ActiveWorkout() {
+  const {
+    currentWorkout,
+    currentPhase,
+    currentExerciseIndex,
+    timeRemaining,
+    isResting,
+    isWorkoutActive,
+    setTimeRemaining,
+    nextExercise,
+    completeWorkout,
+    resetWorkout,
+  } = useWorkoutStore();
+
+  const [isPaused, setIsPaused] = useState(false);
+  const [showInstructions, setShowInstructions] = useState(true);
+
+  // Redirect if no active workout
+  useEffect(() => {
+    if (!currentWorkout || !isWorkoutActive) {
+      router.replace('/');
+    }
+  }, [currentWorkout, isWorkoutActive]);
+
+  if (!currentWorkout || !isWorkoutActive) {
+    return null;
+  }
+
+  const exercises = currentWorkout[currentPhase];
+  const currentExercise = exercises[currentExerciseIndex];
+  const totalExercisesInPhase = exercises.length;
+  const phaseColor = PHASE_COLORS[currentPhase];
+
+  // Calculate overall progress
+  const warmupTotal = currentWorkout.warmup.length;
+  const mainTotal = currentWorkout.main.length;
+  const cooldownTotal = currentWorkout.cooldown.length;
+  const totalExercises = warmupTotal + mainTotal + cooldownTotal;
+
+  let completedExercises = 0;
+  if (currentPhase === 'warmup') {
+    completedExercises = currentExerciseIndex;
+  } else if (currentPhase === 'main') {
+    completedExercises = warmupTotal + currentExerciseIndex;
+  } else {
+    completedExercises = warmupTotal + mainTotal + currentExerciseIndex;
+  }
+  const overallProgress = completedExercises / totalExercises;
+
+  const handleExitWorkout = () => {
+    Alert.alert(
+      'Exit Workout?',
+      'Your progress will not be saved.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Exit',
+          style: 'destructive',
+          onPress: () => {
+            resetWorkout();
+            router.replace('/');
+          },
+        },
+      ]
+    );
+  };
+
+  const handleSkipExercise = () => {
+    nextExercise();
+  };
+
+  const handleTimerComplete = () => {
+    // Check if this was the last exercise in cooldown
+    if (
+      currentPhase === 'cooldown' &&
+      currentExerciseIndex === exercises.length - 1 &&
+      !isResting
+    ) {
+      // Workout complete!
+      completeWorkout();
+      router.replace('/workout-complete');
+    } else {
+      nextExercise();
+    }
+  };
+
+  const getExerciseIcon = (exercise: Exercise): keyof typeof Ionicons.glyphMap => {
+    if (exercise.name.toLowerCase().includes('plank')) return 'body-outline';
+    if (exercise.name.toLowerCase().includes('squat')) return 'fitness-outline';
+    if (exercise.name.toLowerCase().includes('lunge')) return 'walk-outline';
+    if (exercise.name.toLowerCase().includes('jump')) return 'arrow-up-outline';
+    if (exercise.name.toLowerCase().includes('push')) return 'hand-left-outline';
+    if (exercise.name.toLowerCase().includes('stretch')) return 'expand-outline';
+    return 'fitness-outline';
+  };
+
+  // Get next exercise preview
+  const getNextExercise = (): Exercise | null => {
+    if (currentExerciseIndex < exercises.length - 1) {
+      return exercises[currentExerciseIndex + 1];
+    }
+    // Next phase
+    if (currentPhase === 'warmup' && currentWorkout.main.length > 0) {
+      return currentWorkout.main[0];
+    }
+    if (currentPhase === 'main' && currentWorkout.cooldown.length > 0) {
+      return currentWorkout.cooldown[0];
+    }
+    return null;
+  };
+
+  const nextExercisePreview = getNextExercise();
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={handleExitWorkout} style={styles.exitButton}>
+          <Ionicons name="close" size={24} color="#FF6B6B" />
+        </TouchableOpacity>
+        <View style={styles.phaseIndicator}>
+          <View style={[styles.phaseDot, { backgroundColor: phaseColor }]} />
+          <Text style={[styles.phaseText, { color: phaseColor }]}>
+            {PHASE_LABELS[currentPhase]}
+          </Text>
+        </View>
+        <TouchableOpacity onPress={handleSkipExercise} style={styles.skipButton}>
+          <Text style={styles.skipText}>Skip</Text>
+          <Ionicons name="play-forward" size={18} color="#666" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Progress Bar */}
+      <View style={styles.progressContainer}>
+        <View style={styles.progressBar}>
+          <View
+            style={[
+              styles.progressFill,
+              { width: `${overallProgress * 100}%`, backgroundColor: phaseColor },
+            ]}
+          />
+        </View>
+        <Text style={styles.progressText}>
+          {completedExercises + 1} / {totalExercises}
+        </Text>
+      </View>
+
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Exercise Info */}
+        {!isResting && (
+          <View style={styles.exerciseContainer}>
+            <View style={[styles.exerciseIconContainer, { borderColor: phaseColor }]}>
+              <Ionicons
+                name={getExerciseIcon(currentExercise)}
+                size={48}
+                color={phaseColor}
+              />
+            </View>
+
+            <Text style={styles.exerciseName}>{currentExercise.name}</Text>
+
+            <View style={styles.muscleTagsContainer}>
+              {currentExercise.muscleGroups.slice(0, 3).map((mg) => (
+                <View key={mg} style={[styles.muscleTag, { borderColor: phaseColor }]}>
+                  <Text style={styles.muscleTagText}>
+                    {MUSCLE_GROUP_DISPLAY[mg].name}
+                  </Text>
+                </View>
+              ))}
+            </View>
+
+            {/* Duration/Reps indicator */}
+            <View style={styles.repIndicator}>
+              <Ionicons name="repeat-outline" size={20} color="#FFE66D" />
+              <Text style={styles.repText}>
+                {currentExercise.duration
+                  ? `${currentExercise.duration} seconds`
+                  : currentExercise.reps}
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* Rest indicator */}
+        {isResting && (
+          <View style={styles.restContainer}>
+            <Ionicons name="pause-circle-outline" size={64} color="#FFE66D" />
+            <Text style={styles.restTitle}>Rest</Text>
+            <Text style={styles.restSubtitle}>Catch your breath!</Text>
+          </View>
+        )}
+
+        {/* Timer */}
+        <Timer
+          duration={
+            isResting
+              ? currentWorkout.timing.restDuration
+              : currentExercise.duration || currentWorkout.timing.workDuration
+          }
+          timeRemaining={timeRemaining}
+          isResting={isResting}
+          isPaused={isPaused}
+          onTimeUpdate={setTimeRemaining}
+          onComplete={handleTimerComplete}
+          onPauseToggle={() => setIsPaused(!isPaused)}
+        />
+
+        {/* Instructions */}
+        {!isResting && showInstructions && (
+          <View style={styles.instructionsContainer}>
+            <TouchableOpacity
+              style={styles.instructionsHeader}
+              onPress={() => setShowInstructions(!showInstructions)}
+            >
+              <Text style={styles.instructionsTitle}>Instructions</Text>
+              <Ionicons
+                name={showInstructions ? 'chevron-up' : 'chevron-down'}
+                size={20}
+                color="#4ECDC4"
+              />
+            </TouchableOpacity>
+            {currentExercise.instructions.map((instruction, idx) => (
+              <View key={idx} style={styles.instructionItem}>
+                <View style={[styles.instructionNumber, { backgroundColor: phaseColor }]}>
+                  <Text style={styles.instructionNumberText}>{idx + 1}</Text>
+                </View>
+                <Text style={styles.instructionText}>{instruction}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* Next Exercise Preview */}
+        {nextExercisePreview && (
+          <View style={styles.nextPreview}>
+            <Text style={styles.nextLabel}>Up Next</Text>
+            <View style={styles.nextExercise}>
+              <Ionicons
+                name={getExerciseIcon(nextExercisePreview)}
+                size={24}
+                color="#666"
+              />
+              <Text style={styles.nextExerciseName}>{nextExercisePreview.name}</Text>
+            </View>
+          </View>
+        )}
+
+        <View style={styles.bottomSpacer} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#121212',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  exitButton: {
+    padding: 8,
+  },
+  phaseIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  phaseDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    marginRight: 8,
+  },
+  phaseText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  skipButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 8,
+  },
+  skipText: {
+    color: '#666',
+    marginRight: 4,
+    fontSize: 14,
+  },
+  progressContainer: {
+    paddingHorizontal: 16,
+    marginBottom: 8,
+  },
+  progressBar: {
+    height: 6,
+    backgroundColor: '#2D2D2D',
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 3,
+  },
+  progressText: {
+    color: '#666',
+    fontSize: 12,
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  exerciseContainer: {
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  exerciseIconContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#1E1E1E',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 3,
+    marginBottom: 16,
+  },
+  exerciseName: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  muscleTagsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  muscleTag: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+    backgroundColor: '#1E1E1E',
+  },
+  muscleTagText: {
+    color: '#CCCCCC',
+    fontSize: 12,
+  },
+  repIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#2D2D2D',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  repText: {
+    color: '#FFE66D',
+    marginLeft: 8,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  restContainer: {
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  restTitle: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#FFE66D',
+    marginTop: 16,
+  },
+  restSubtitle: {
+    fontSize: 16,
+    color: '#666',
+    marginTop: 8,
+  },
+  instructionsContainer: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 16,
+    padding: 16,
+    marginTop: 16,
+  },
+  instructionsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  instructionsTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#4ECDC4',
+  },
+  instructionItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 10,
+  },
+  instructionNumber: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  instructionNumberText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
+  instructionText: {
+    color: '#CCCCCC',
+    fontSize: 14,
+    flex: 1,
+    lineHeight: 20,
+  },
+  nextPreview: {
+    marginTop: 20,
+    paddingVertical: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#2D2D2D',
+  },
+  nextLabel: {
+    color: '#666',
+    fontSize: 12,
+    marginBottom: 8,
+  },
+  nextExercise: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  nextExerciseName: {
+    color: '#999',
+    fontSize: 16,
+    marginLeft: 12,
+  },
+  bottomSpacer: {
+    height: 40,
+  },
+});

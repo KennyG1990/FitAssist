@@ -1,0 +1,407 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  SafeAreaView,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { useWorkoutStore } from '../src/store/workoutStore';
+import ExerciseCard from '../src/components/ExerciseCard';
+import { MUSCLE_GROUP_DISPLAY, TIMING_BY_WORKOUT_TYPE } from '../src/data/exerciseDatabase';
+
+const WORKOUT_TYPE_COLORS: Record<string, string> = {
+  hiit: '#FF6B6B',
+  cardio: '#4ECDC4',
+  power: '#FFE66D',
+  strength: '#95E1D3',
+  mobility: '#DDA0DD',
+};
+
+export default function WorkoutPreview() {
+  const {
+    currentWorkout,
+    selectedMuscleGroups,
+    selectedWorkoutType,
+    selectedIntensity,
+    selectedDuration,
+    generateWorkout,
+    startWorkout,
+    resetWorkout,
+  } = useWorkoutStore();
+
+  if (!currentWorkout) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.emptyContainer}>
+          <Ionicons name="barbell-outline" size={64} color="#666" />
+          <Text style={styles.emptyText}>No workout generated</Text>
+          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+            <Text style={styles.backButtonText}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const handleStartWorkout = () => {
+    startWorkout();
+    router.push('/active-workout');
+  };
+
+  const handleRegenerate = () => {
+    generateWorkout();
+  };
+
+  const timing = TIMING_BY_WORKOUT_TYPE[selectedWorkoutType];
+  const workoutColor = WORKOUT_TYPE_COLORS[selectedWorkoutType] || '#4ECDC4';
+
+  const totalExercises =
+    currentWorkout.warmup.length +
+    currentWorkout.main.length +
+    currentWorkout.cooldown.length;
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backArrow}>
+            <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Your Workout</Text>
+          <TouchableOpacity onPress={handleRegenerate} style={styles.regenerateButton}>
+            <Ionicons name="refresh" size={24} color="#4ECDC4" />
+          </TouchableOpacity>
+        </View>
+
+        {/* Workout Info Card */}
+        <View style={[styles.infoCard, { borderColor: workoutColor }]}>
+          <View style={styles.infoRow}>
+            <View style={styles.infoItem}>
+              <Ionicons name="flash" size={24} color={workoutColor} />
+              <Text style={styles.infoLabel}>Type</Text>
+              <Text style={[styles.infoValue, { color: workoutColor }]}>
+                {selectedWorkoutType.toUpperCase()}
+              </Text>
+            </View>
+            <View style={styles.infoDivider} />
+            <View style={styles.infoItem}>
+              <Ionicons name="speedometer" size={24} color="#FFE66D" />
+              <Text style={styles.infoLabel}>Intensity</Text>
+              <Text style={styles.infoValue}>
+                {selectedIntensity.charAt(0).toUpperCase() + selectedIntensity.slice(1)}
+              </Text>
+            </View>
+            <View style={styles.infoDivider} />
+            <View style={styles.infoItem}>
+              <Ionicons name="time" size={24} color="#95E1D3" />
+              <Text style={styles.infoLabel}>Duration</Text>
+              <Text style={styles.infoValue}>~{selectedDuration} min</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Target Muscles */}
+        <View style={styles.targetSection}>
+          <Text style={styles.targetTitle}>Target Muscles</Text>
+          <View style={styles.muscleTagsContainer}>
+            {selectedMuscleGroups.map((mg) => (
+              <View key={mg} style={[styles.muscleTag, { borderColor: workoutColor }]}>
+                <Text style={styles.muscleTagText}>
+                  {MUSCLE_GROUP_DISPLAY[mg].name}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* Timing Info */}
+        <View style={styles.timingSection}>
+          <Text style={styles.sectionHeader}>Timing Structure</Text>
+          <View style={styles.timingGrid}>
+            <View style={styles.timingItem}>
+              <Ionicons name="play-circle" size={20} color="#4ECDC4" />
+              <Text style={styles.timingLabel}>Work</Text>
+              <Text style={styles.timingValue}>{timing.workDuration}s</Text>
+            </View>
+            <View style={styles.timingItem}>
+              <Ionicons name="pause-circle" size={20} color="#FFE66D" />
+              <Text style={styles.timingLabel}>Rest</Text>
+              <Text style={styles.timingValue}>{timing.restDuration}s</Text>
+            </View>
+            <View style={styles.timingItem}>
+              <Ionicons name="repeat" size={20} color="#95E1D3" />
+              <Text style={styles.timingLabel}>Set Rest</Text>
+              <Text style={styles.timingValue}>{timing.setRest}s</Text>
+            </View>
+            <View style={styles.timingItem}>
+              <Ionicons name="list" size={20} color="#DDA0DD" />
+              <Text style={styles.timingLabel}>Exercises</Text>
+              <Text style={styles.timingValue}>{totalExercises}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Warmup Section */}
+        <View style={styles.phaseSection}>
+          <View style={styles.phaseHeader}>
+            <View style={[styles.phaseBadge, { backgroundColor: '#FF9F43' }]}>
+              <Ionicons name="flame" size={18} color="#FFFFFF" />
+            </View>
+            <Text style={styles.phaseTitle}>Warm Up</Text>
+            <Text style={styles.phaseCount}>{currentWorkout.warmup.length} exercises</Text>
+          </View>
+          {currentWorkout.warmup.map((exercise, index) => (
+            <ExerciseCard
+              key={exercise.id}
+              exercise={exercise}
+              index={index}
+              showDetails={false}
+            />
+          ))}
+        </View>
+
+        {/* Main Workout Section */}
+        <View style={styles.phaseSection}>
+          <View style={styles.phaseHeader}>
+            <View style={[styles.phaseBadge, { backgroundColor: workoutColor }]}>
+              <Ionicons name="barbell" size={18} color="#FFFFFF" />
+            </View>
+            <Text style={styles.phaseTitle}>Main Workout</Text>
+            <Text style={styles.phaseCount}>{currentWorkout.main.length} exercises</Text>
+          </View>
+          {currentWorkout.main.map((exercise, index) => (
+            <ExerciseCard
+              key={exercise.id}
+              exercise={exercise}
+              index={index}
+              showDetails={true}
+            />
+          ))}
+        </View>
+
+        {/* Cooldown Section */}
+        <View style={styles.phaseSection}>
+          <View style={styles.phaseHeader}>
+            <View style={[styles.phaseBadge, { backgroundColor: '#5DADE2' }]}>
+              <Ionicons name="snow" size={18} color="#FFFFFF" />
+            </View>
+            <Text style={styles.phaseTitle}>Cool Down</Text>
+            <Text style={styles.phaseCount}>{currentWorkout.cooldown.length} exercises</Text>
+          </View>
+          {currentWorkout.cooldown.map((exercise, index) => (
+            <ExerciseCard
+              key={exercise.id}
+              exercise={exercise}
+              index={index}
+              showDetails={false}
+            />
+          ))}
+        </View>
+
+        <View style={styles.bottomSpacer} />
+      </ScrollView>
+
+      {/* Fixed Start Button */}
+      <View style={styles.startButtonContainer}>
+        <TouchableOpacity style={styles.startButton} onPress={handleStartWorkout}>
+          <Ionicons name="play" size={28} color="#121212" />
+          <Text style={styles.startButtonText}>Start Workout</Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#121212',
+  },
+  scrollView: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 16,
+  },
+  backArrow: {
+    padding: 4,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+  },
+  regenerateButton: {
+    padding: 4,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  emptyText: {
+    color: '#666',
+    fontSize: 18,
+    marginTop: 16,
+  },
+  backButton: {
+    marginTop: 20,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    backgroundColor: '#4ECDC4',
+    borderRadius: 8,
+  },
+  backButtonText: {
+    color: '#121212',
+    fontWeight: 'bold',
+  },
+  infoCard: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+    borderWidth: 2,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  infoItem: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  infoDivider: {
+    width: 1,
+    height: 50,
+    backgroundColor: '#2D2D2D',
+  },
+  infoLabel: {
+    color: '#666',
+    fontSize: 12,
+    marginTop: 4,
+  },
+  infoValue: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginTop: 2,
+  },
+  targetSection: {
+    marginBottom: 16,
+  },
+  targetTitle: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 10,
+  },
+  muscleTagsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  muscleTag: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    backgroundColor: '#1E1E1E',
+  },
+  muscleTagText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+  },
+  timingSection: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 20,
+  },
+  sectionHeader: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 12,
+  },
+  timingGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  timingItem: {
+    alignItems: 'center',
+  },
+  timingLabel: {
+    color: '#666',
+    fontSize: 11,
+    marginTop: 4,
+  },
+  timingValue: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: 'bold',
+    marginTop: 2,
+  },
+  phaseSection: {
+    marginBottom: 24,
+  },
+  phaseHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  phaseBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  phaseTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginLeft: 10,
+    flex: 1,
+  },
+  phaseCount: {
+    color: '#666',
+    fontSize: 13,
+  },
+  bottomSpacer: {
+    height: 100,
+  },
+  startButtonContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 16,
+    backgroundColor: '#121212',
+    borderTopWidth: 1,
+    borderTopColor: '#2D2D2D',
+  },
+  startButton: {
+    backgroundColor: '#4ECDC4',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 16,
+  },
+  startButtonText: {
+    color: '#121212',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginLeft: 10,
+  },
+});
