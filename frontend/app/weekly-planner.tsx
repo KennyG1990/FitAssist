@@ -32,6 +32,7 @@ const FULL_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 
 const WORKOUT_TYPES: { type: WorkoutType; label: string; color: string }[] = [
   { type: 'hiit', label: 'HIIT', color: '#FF6B6B' },
   { type: 'cardio', label: 'Cardio', color: '#4ECDC4' },
+  { type: 'interval', label: 'Interval', color: '#9B59B6' },
   { type: 'power', label: 'Power', color: '#FFE66D' },
   { type: 'strength', label: 'Strength', color: '#95E1D3' },
   { type: 'mobility', label: 'Mobility', color: '#DDA0DD' },
