@@ -1,0 +1,357 @@
+import { create } from 'zustand';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  Exercise,
+  MuscleGroup,
+  WorkoutType,
+  Intensity,
+  EXERCISES,
+  TIMING_BY_WORKOUT_TYPE,
+  TimingConfig,
+  getExercisesByMuscleGroup,
+  getExercisesByCategory,
+} from '../data/exerciseDatabase';
+
+export interface CompletedWorkout {
+  id: string;
+  date: string;
+  muscleGroups: MuscleGroup[];
+  exercises: Exercise[];
+  workoutType: WorkoutType;
+  duration: number;
+}
+
+export interface GeneratedWorkout {
+  warmup: Exercise[];
+  main: Exercise[];
+  cooldown: Exercise[];
+  timing: TimingConfig;
+  totalDuration: number;
+}
+
+interface WorkoutState {
+  // Selection state
+  selectedMuscleGroups: MuscleGroup[];
+  selectedWorkoutType: WorkoutType;
+  selectedIntensity: Intensity;
+  selectedDuration: number; // in minutes
+
+  // Generated workout
+  currentWorkout: GeneratedWorkout | null;
+
+  // History
+  workoutHistory: CompletedWorkout[];
+
+  // Active workout state
+  isWorkoutActive: boolean;
+  currentExerciseIndex: number;
+  currentPhase: 'warmup' | 'main' | 'cooldown';
+  timeRemaining: number;
+  isResting: boolean;
+
+  // Actions
+  setSelectedMuscleGroups: (groups: MuscleGroup[]) => void;
+  toggleMuscleGroup: (group: MuscleGroup) => void;
+  setWorkoutType: (type: WorkoutType) => void;
+  setIntensity: (intensity: Intensity) => void;
+  setDuration: (duration: number) => void;
+  generateWorkout: () => void;
+  startWorkout: () => void;
+  nextExercise: () => void;
+  completeWorkout: () => void;
+  resetWorkout: () => void;
+  setTimeRemaining: (time: number) => void;
+  setIsResting: (resting: boolean) => void;
+  loadHistory: () => Promise<void>;
+  getRecentMuscleGroups: () => MuscleGroup[];
+  clearHistory: () => Promise<void>;
+}
+
+const HISTORY_KEY = 'workout_history';
+
+// Helper to get random items from array
+function shuffleArray<T>(array: T[]): T[] {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+export const useWorkoutStore = create<WorkoutState>((set, get) => ({
+  // Initial state
+  selectedMuscleGroups: [],
+  selectedWorkoutType: 'strength',
+  selectedIntensity: 'intermediate',
+  selectedDuration: 30,
+  currentWorkout: null,
+  workoutHistory: [],
+  isWorkoutActive: false,
+  currentExerciseIndex: 0,
+  currentPhase: 'warmup',
+  timeRemaining: 0,
+  isResting: false,
+
+  setSelectedMuscleGroups: (groups) => set({ selectedMuscleGroups: groups }),
+
+  toggleMuscleGroup: (group) => {
+    const current = get().selectedMuscleGroups;
+    if (current.includes(group)) {
+      set({ selectedMuscleGroups: current.filter((g) => g !== group) });
+    } else {
+      set({ selectedMuscleGroups: [...current, group] });
+    }
+  },
+
+  setWorkoutType: (type) => set({ selectedWorkoutType: type }),
+  setIntensity: (intensity) => set({ selectedIntensity: intensity }),
+  setDuration: (duration) => set({ selectedDuration: duration }),
+
+  generateWorkout: () => {
+    const {
+      selectedMuscleGroups,
+      selectedWorkoutType,
+      selectedIntensity,
+      selectedDuration,
+      getRecentMuscleGroups,
+    } = get();
+
+    if (selectedMuscleGroups.length === 0) return;
+
+    const recentMuscles = getRecentMuscleGroups();
+    const timing = TIMING_BY_WORKOUT_TYPE[selectedWorkoutType];
+
+    // Filter exercises by workout type and intensity
+    const allMainExercises = EXERCISES.filter(
+      (ex) =>
+        ex.category === 'main' &&
+        ex.workoutTypes.includes(selectedWorkoutType) &&
+        ex.intensity.includes(selectedIntensity)
+    );
+
+    // Get exercises for selected muscle groups
+    let eligibleExercises = allMainExercises.filter((ex) =>
+      ex.muscleGroups.some((mg) => selectedMuscleGroups.includes(mg))
+    );
+
+    // Deprioritize exercises for recently worked muscles
+    const prioritizedExercises = eligibleExercises.sort((a, b) => {
+      const aRecentCount = a.muscleGroups.filter((mg) => recentMuscles.includes(mg)).length;
+      const bRecentCount = b.muscleGroups.filter((mg) => recentMuscles.includes(mg)).length;
+      return aRecentCount - bRecentCount;
+    });
+
+    // Calculate how many exercises we need based on duration
+    const exerciseTime = timing.workDuration + timing.restDuration;
+    const warmupTime = 3 * 30; // 3 warmup exercises, ~30s each
+    const cooldownTime = 3 * 30; // 3 cooldown exercises, ~30s each
+    const mainWorkoutTime = (selectedDuration * 60) - warmupTime - cooldownTime;
+    const numExercises = Math.max(4, Math.min(8, Math.floor(mainWorkoutTime / exerciseTime)));
+
+    // Select main exercises ensuring variety
+    const selectedMain: Exercise[] = [];
+    const usedMuscleGroups = new Set<MuscleGroup>();
+
+    // First pass: get at least one exercise per selected muscle group
+    for (const muscleGroup of selectedMuscleGroups) {
+      const muscleExercises = prioritizedExercises.filter(
+        (ex) =>
+          ex.muscleGroups.includes(muscleGroup) &&
+          !selectedMain.some((s) => s.id === ex.id)
+      );
+      if (muscleExercises.length > 0 && selectedMain.length < numExercises) {
+        const exercise = shuffleArray(muscleExercises)[0];
+        selectedMain.push(exercise);
+        exercise.muscleGroups.forEach((mg) => usedMuscleGroups.add(mg));
+      }
+    }
+
+    // Fill remaining slots with variety
+    const remaining = prioritizedExercises.filter(
+      (ex) => !selectedMain.some((s) => s.id === ex.id)
+    );
+    const shuffledRemaining = shuffleArray(remaining);
+    for (const exercise of shuffledRemaining) {
+      if (selectedMain.length >= numExercises) break;
+      selectedMain.push(exercise);
+    }
+
+    // Get warmup exercises for targeted muscles
+    const warmupExercises = EXERCISES.filter(
+      (ex) =>
+        ex.category === 'warmup' &&
+        ex.muscleGroups.some((mg) => selectedMuscleGroups.includes(mg))
+    );
+    const selectedWarmup = shuffleArray(warmupExercises).slice(0, 3);
+
+    // Get cooldown exercises for targeted muscles
+    const cooldownExercises = EXERCISES.filter(
+      (ex) =>
+        ex.category === 'cooldown' &&
+        ex.muscleGroups.some((mg) => selectedMuscleGroups.includes(mg))
+    );
+    const selectedCooldown = shuffleArray(cooldownExercises).slice(0, 3);
+
+    // Calculate total duration
+    const warmupDuration = selectedWarmup.reduce((sum, ex) => sum + (ex.duration || 30), 0);
+    const mainDuration = selectedMain.length * (timing.workDuration + timing.restDuration);
+    const cooldownDuration = selectedCooldown.reduce((sum, ex) => sum + (ex.duration || 30), 0);
+    const totalDuration = warmupDuration + mainDuration + cooldownDuration;
+
+    set({
+      currentWorkout: {
+        warmup: selectedWarmup,
+        main: shuffleArray(selectedMain),
+        cooldown: selectedCooldown,
+        timing,
+        totalDuration,
+      },
+    });
+  },
+
+  startWorkout: () => {
+    const { currentWorkout } = get();
+    if (!currentWorkout || currentWorkout.warmup.length === 0) return;
+
+    const firstExercise = currentWorkout.warmup[0];
+    set({
+      isWorkoutActive: true,
+      currentExerciseIndex: 0,
+      currentPhase: 'warmup',
+      timeRemaining: firstExercise.duration || 30,
+      isResting: false,
+    });
+  },
+
+  nextExercise: () => {
+    const { currentWorkout, currentExerciseIndex, currentPhase, isResting } = get();
+    if (!currentWorkout) return;
+
+    // If we're not resting and it's a main exercise, go to rest first
+    if (!isResting && currentPhase === 'main') {
+      set({
+        isResting: true,
+        timeRemaining: currentWorkout.timing.restDuration,
+      });
+      return;
+    }
+
+    const phases: ('warmup' | 'main' | 'cooldown')[] = ['warmup', 'main', 'cooldown'];
+    const currentExercises = currentWorkout[currentPhase];
+
+    if (currentExerciseIndex < currentExercises.length - 1) {
+      // Move to next exercise in current phase
+      const nextExercise = currentExercises[currentExerciseIndex + 1];
+      set({
+        currentExerciseIndex: currentExerciseIndex + 1,
+        timeRemaining:
+          currentPhase === 'main'
+            ? currentWorkout.timing.workDuration
+            : nextExercise.duration || 30,
+        isResting: false,
+      });
+    } else {
+      // Move to next phase
+      const currentPhaseIndex = phases.indexOf(currentPhase);
+      if (currentPhaseIndex < phases.length - 1) {
+        const nextPhase = phases[currentPhaseIndex + 1];
+        const nextExercise = currentWorkout[nextPhase][0];
+        set({
+          currentPhase: nextPhase,
+          currentExerciseIndex: 0,
+          timeRemaining:
+            nextPhase === 'main'
+              ? currentWorkout.timing.workDuration
+              : nextExercise.duration || 30,
+          isResting: false,
+        });
+      } else {
+        // Workout complete
+        get().completeWorkout();
+      }
+    }
+  },
+
+  completeWorkout: async () => {
+    const { currentWorkout, selectedMuscleGroups, selectedWorkoutType, selectedDuration, workoutHistory } = get();
+    if (!currentWorkout) return;
+
+    const completedWorkout: CompletedWorkout = {
+      id: Date.now().toString(),
+      date: new Date().toISOString(),
+      muscleGroups: selectedMuscleGroups,
+      exercises: [...currentWorkout.warmup, ...currentWorkout.main, ...currentWorkout.cooldown],
+      workoutType: selectedWorkoutType,
+      duration: selectedDuration,
+    };
+
+    const newHistory = [completedWorkout, ...workoutHistory].slice(0, 30); // Keep last 30
+
+    try {
+      await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(newHistory));
+    } catch (error) {
+      console.error('Failed to save workout history:', error);
+    }
+
+    set({
+      workoutHistory: newHistory,
+      isWorkoutActive: false,
+      currentExerciseIndex: 0,
+      currentPhase: 'warmup',
+      timeRemaining: 0,
+      isResting: false,
+    });
+  },
+
+  resetWorkout: () => {
+    set({
+      currentWorkout: null,
+      isWorkoutActive: false,
+      currentExerciseIndex: 0,
+      currentPhase: 'warmup',
+      timeRemaining: 0,
+      isResting: false,
+    });
+  },
+
+  setTimeRemaining: (time) => set({ timeRemaining: time }),
+  setIsResting: (resting) => set({ isResting: resting }),
+
+  loadHistory: async () => {
+    try {
+      const stored = await AsyncStorage.getItem(HISTORY_KEY);
+      if (stored) {
+        set({ workoutHistory: JSON.parse(stored) });
+      }
+    } catch (error) {
+      console.error('Failed to load workout history:', error);
+    }
+  },
+
+  getRecentMuscleGroups: () => {
+    const { workoutHistory } = get();
+    const threeDaysAgo = new Date();
+    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+
+    const recentWorkouts = workoutHistory.filter(
+      (w) => new Date(w.date) >= threeDaysAgo
+    );
+
+    const recentMuscles = new Set<MuscleGroup>();
+    recentWorkouts.forEach((w) => {
+      w.muscleGroups.forEach((mg) => recentMuscles.add(mg));
+    });
+
+    return Array.from(recentMuscles);
+  },
+
+  clearHistory: async () => {
+    try {
+      await AsyncStorage.removeItem(HISTORY_KEY);
+      set({ workoutHistory: [] });
+    } catch (error) {
+      console.error('Failed to clear history:', error);
+    }
+  },
+}));
