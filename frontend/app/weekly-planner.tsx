@@ -126,6 +126,22 @@ export default function WeeklyPlanner() {
       typeCounts[day.workoutType] = (typeCounts[day.workoutType] || 0) + 1;
     });
 
+    // Analyze muscle group coverage
+    const allTargetedMuscles = new Set<MuscleGroup>();
+    workoutDays.forEach(day => {
+      day.muscleGroups.forEach(muscle => allTargetedMuscles.add(muscle));
+    });
+
+    const allMuscleGroups: MuscleGroup[] = [
+      'chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms',
+      'abs', 'obliques', 'lowerBack', 'quadriceps', 'hamstrings', 
+      'glutes', 'calves', 'cardio', 'fullBody'
+    ];
+    
+    const missingMuscles = allMuscleGroups.filter(muscle => 
+      !allTargetedMuscles.has(muscle) && muscle !== 'cardio' && muscle !== 'fullBody'
+    );
+
     // Build encouraging summary
     let summary = `Great plan! You've got ${workoutDays.length} workout${workoutDays.length !== 1 ? 's' : ''} lined up this week`;
     
@@ -148,6 +164,14 @@ export default function WeeklyPlanner() {
       summary += typeDescriptions.slice(0, -1).join(', ');
       if (types.length > 2) summary += ',';
       summary += ` and ${typeDescriptions[typeDescriptions.length - 1]}. `;
+    }
+
+    // Missing muscle group recommendations
+    if (missingMuscles.length > 0 && missingMuscles.length <= 5) {
+      const muscleNames = missingMuscles.map(muscle => 
+        MUSCLE_GROUP_DISPLAY[muscle]?.name || muscle
+      );
+      summary += `Consider adding some ${muscleNames.slice(0, 3).join(', ')} work to round out your routine. `;
     }
 
     // Rest day encouragement
