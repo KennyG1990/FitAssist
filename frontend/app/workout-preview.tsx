@@ -470,6 +470,28 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginLeft: 8,
   },
+  nutritionCalorieCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#2D2020',
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#3D2D2D',
+  },
+  nutritionCalorieText: {
+    color: '#CCCCCC',
+    fontSize: 13,
+    marginLeft: 10,
+    flex: 1,
+    lineHeight: 18,
+  },
+  nutritionCalorieValue: {
+    color: '#FF6B6B',
+    fontWeight: '700',
+    fontSize: 14,
+  },
   nutritionItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
