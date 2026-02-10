@@ -201,8 +201,9 @@ export default function Index() {
         {recentMuscles.length > 0 && (
           <View style={styles.warningBanner}>
             <Ionicons name="alert-circle-outline" size={20} color="#FFE66D" />
-            <Text style={styles.warningText}>
-              Recently trained (last 3 days): {recentMuscles.map(mg => MUSCLE_GROUP_DISPLAY[mg].name).join(', ')}
+            <Text style={styles.warningText} numberOfLines={2}>
+              Recently trained (last 3 days): {recentMuscles.slice(0, 5).map(mg => MUSCLE_GROUP_DISPLAY[mg].name).join(', ')}
+              {recentMuscles.length > 5 && ` +${recentMuscles.length - 5} more`}
             </Text>
           </View>
         )}
