@@ -366,6 +366,58 @@ export default function WeeklyPlanner() {
                 ))}
               </View>
             </View>
+
+            {/* Assign Workout Types Per Day */}
+            <View style={styles.settingGroup}>
+              <View style={styles.settingLabelRow}>
+                <Text style={styles.settingLabel}>Assign Workouts to Days (Optional)</Text>
+                {Object.keys(dayWorkoutTypes).length > 0 && (
+                  <TouchableOpacity onPress={() => setDayWorkoutTypes({})}>
+                    <Text style={styles.clearText}>Clear All</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+              <Text style={styles.settingHint}>
+                Pick specific workout types for each day, or leave blank to auto-assign
+              </Text>
+              <View style={styles.dayTypeAssignments}>
+                {autoSettings.workoutDays.map((dayIndex) => (
+                  <View key={dayIndex} style={styles.dayTypeRow}>
+                    <Text style={styles.dayTypeLabel}>{FULL_DAY_NAMES[dayIndex]}</Text>
+                    <View style={styles.dayTypeChips}>
+                      {WORKOUT_TYPES.map(({ type, label, color }) => (
+                        <TouchableOpacity
+                          key={type}
+                          style={[
+                            styles.miniTypeChip,
+                            dayWorkoutTypes[dayIndex] === type && {
+                              backgroundColor: color,
+                              borderColor: color,
+                            },
+                          ]}
+                          onPress={() => {
+                            if (dayWorkoutTypes[dayIndex] === type) {
+                              handleDayTypeSelect(dayIndex, null);
+                            } else {
+                              handleDayTypeSelect(dayIndex, type);
+                            }
+                          }}
+                        >
+                          <Text
+                            style={[
+                              styles.miniTypeText,
+                              dayWorkoutTypes[dayIndex] === type && styles.miniTypeTextSelected,
+                            ]}
+                          >
+                            {label.slice(0, 3)}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+                ))}
+              </View>
+            </View>
           </View>
         )}
 
