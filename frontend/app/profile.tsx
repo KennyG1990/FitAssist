@@ -900,6 +900,23 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 16,
   },
+  webNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#2A2A1A',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#3A3A1A',
+  },
+  webNoticeText: {
+    color: '#FFE66D',
+    fontSize: 12,
+    marginLeft: 8,
+    flex: 1,
+    lineHeight: 16,
+  },
   reminderToggleLeft: {
     flexDirection: 'row',
     alignItems: 'center',
