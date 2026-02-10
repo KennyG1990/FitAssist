@@ -373,41 +373,38 @@ export default function WeeklyPlanner() {
                 )}
               </View>
               <Text style={styles.settingHint}>
-                Pick specific workout types for each day, or leave blank to auto-assign
+                Select multiple types for combo workouts (e.g., Strength + Cardio)
               </Text>
               <View style={styles.dayTypeAssignments}>
                 {autoSettings.workoutDays.map((dayIndex) => (
                   <View key={dayIndex} style={styles.dayTypeRow}>
                     <Text style={styles.dayTypeLabel}>{FULL_DAY_NAMES[dayIndex]}</Text>
                     <View style={styles.dayTypeChips}>
-                      {WORKOUT_TYPES.map(({ type, label, color }) => (
-                        <TouchableOpacity
-                          key={type}
-                          style={[
-                            styles.miniTypeChip,
-                            dayWorkoutTypes[dayIndex] === type && {
-                              backgroundColor: color,
-                              borderColor: color,
-                            },
-                          ]}
-                          onPress={() => {
-                            if (dayWorkoutTypes[dayIndex] === type) {
-                              handleDayTypeSelect(dayIndex, null);
-                            } else {
-                              handleDayTypeSelect(dayIndex, type);
-                            }
-                          }}
-                        >
-                          <Text
+                      {WORKOUT_TYPES.map(({ type, label, color }) => {
+                        const isSelected = dayWorkoutTypes[dayIndex]?.includes(type) || false;
+                        return (
+                          <TouchableOpacity
+                            key={type}
                             style={[
-                              styles.miniTypeText,
-                              dayWorkoutTypes[dayIndex] === type && styles.miniTypeTextSelected,
+                              styles.miniTypeChip,
+                              isSelected && {
+                                backgroundColor: color,
+                                borderColor: color,
+                              },
                             ]}
+                            onPress={() => handleDayTypeSelect(dayIndex, type)}
                           >
-                            {label.slice(0, 3)}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
+                            <Text
+                              style={[
+                                styles.miniTypeText,
+                                isSelected && styles.miniTypeTextSelected,
+                              ]}
+                            >
+                              {label === 'Interval' ? 'Int' : label.slice(0, 3)}
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      })}
                     </View>
                   </View>
                 ))}
