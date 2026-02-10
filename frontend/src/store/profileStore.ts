@@ -55,6 +55,7 @@ const MET_VALUES: Record<WorkoutType, Record<Intensity, number>> = {
   power: { beginner: 6, intermediate: 8, advanced: 10 },
   strength: { beginner: 4, intermediate: 6, advanced: 8 },
   mobility: { beginner: 2.5, intermediate: 3, advanced: 3.5 },
+  interval: { beginner: 6, intermediate: 8, advanced: 10 },
 };
 
 // Motivational prompts organized by context
