@@ -182,11 +182,17 @@ const DEFAULT_PROFILE: UserProfile = {
   weight: null,
   gender: null,
   fitnessGoal: null,
+  avatar: null,
+  customMotivationalMessages: [],
+  reminderEnabled: false,
+  reminderTime: '08:00',
+  reminderDays: [1, 2, 3, 4, 5], // Mon-Fri by default
 };
 
 export const useProfileStore = create<ProfileState>((set, get) => ({
   profile: DEFAULT_PROFILE,
   isProfileComplete: false,
+  weightHistory: [],
 
   updateProfile: async (updates) => {
     const newProfile = { ...get().profile, ...updates };
@@ -209,7 +215,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     try {
       const stored = await AsyncStorage.getItem(PROFILE_KEY);
       if (stored) {
-        const profile = JSON.parse(stored);
+        const profile = { ...DEFAULT_PROFILE, ...JSON.parse(stored) };
         const isComplete = !!(
           profile.name &&
           profile.age &&
@@ -226,9 +232,71 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
   clearProfile: async () => {
     try {
       await AsyncStorage.removeItem(PROFILE_KEY);
-      set({ profile: DEFAULT_PROFILE, isProfileComplete: false });
+      await AsyncStorage.removeItem(WEIGHT_HISTORY_KEY);
+      set({ profile: DEFAULT_PROFILE, isProfileComplete: false, weightHistory: [] });
     } catch (error) {
       console.error('Failed to clear profile:', error);
+    }
+  },
+
+  setAvatar: async (base64) => {
+    const newProfile = { ...get().profile, avatar: base64 };
+    try {
+      await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(newProfile));
+      set({ profile: newProfile });
+    } catch (error) {
+      console.error('Failed to save avatar:', error);
+    }
+  },
+
+  addCustomMessage: async (message) => {
+    const profile = get().profile;
+    const customMessages = [...profile.customMotivationalMessages, message];
+    const newProfile = { ...profile, customMotivationalMessages: customMessages };
+    try {
+      await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(newProfile));
+      set({ profile: newProfile });
+    } catch (error) {
+      console.error('Failed to save custom message:', error);
+    }
+  },
+
+  removeCustomMessage: async (index) => {
+    const profile = get().profile;
+    const customMessages = profile.customMotivationalMessages.filter((_, i) => i !== index);
+    const newProfile = { ...profile, customMotivationalMessages: customMessages };
+    try {
+      await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(newProfile));
+      set({ profile: newProfile });
+    } catch (error) {
+      console.error('Failed to remove custom message:', error);
+    }
+  },
+
+  addWeightEntry: async (weight) => {
+    const entry: WeightEntry = {
+      date: new Date().toISOString(),
+      weight,
+    };
+    const newHistory = [entry, ...get().weightHistory].slice(0, 365); // Keep 1 year
+    try {
+      await AsyncStorage.setItem(WEIGHT_HISTORY_KEY, JSON.stringify(newHistory));
+      set({ weightHistory: newHistory });
+      // Also update current weight in profile
+      await get().updateProfile({ weight });
+    } catch (error) {
+      console.error('Failed to save weight entry:', error);
+    }
+  },
+
+  loadWeightHistory: async () => {
+    try {
+      const stored = await AsyncStorage.getItem(WEIGHT_HISTORY_KEY);
+      if (stored) {
+        set({ weightHistory: JSON.parse(stored) });
+      }
+    } catch (error) {
+      console.error('Failed to load weight history:', error);
     }
   },
 
