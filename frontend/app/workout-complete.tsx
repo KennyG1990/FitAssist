@@ -1,0 +1,352 @@
+import React, { useEffect, useRef } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  SafeAreaView,
+  Animated,
+  Dimensions,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { useWorkoutStore } from '../src/store/workoutStore';
+import { MUSCLE_GROUP_DISPLAY } from '../src/data/exerciseDatabase';
+
+const { width } = Dimensions.get('window');
+
+export default function WorkoutComplete() {
+  const { workoutHistory, selectedMuscleGroups, selectedWorkoutType, selectedDuration, resetWorkout } =
+    useWorkoutStore();
+
+  const scaleAnim = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const confettiAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    // Celebration animations
+    Animated.sequence([
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        friction: 3,
+        tension: 40,
+        useNativeDriver: true,
+      }),
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(confettiAnim, {
+          toValue: 1,
+          duration: 1000,
+          useNativeDriver: true,
+        }),
+        Animated.timing(confettiAnim, {
+          toValue: 0,
+          duration: 1000,
+          useNativeDriver: true,
+        }),
+      ])
+    ).start();
+  }, []);
+
+  const handleGoHome = () => {
+    resetWorkout();
+    router.replace('/');
+  };
+
+  const latestWorkout = workoutHistory[0];
+  const totalWorkouts = workoutHistory.length;
+
+  // Calculate streak (consecutive days)
+  const calculateStreak = () => {
+    if (workoutHistory.length === 0) return 0;
+    
+    let streak = 1;
+    const today = new Date().toDateString();
+    const dates = workoutHistory.map(w => new Date(w.date).toDateString());
+    
+    // Check if worked out today
+    if (dates[0] !== today) {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      if (dates[0] !== yesterday.toDateString()) return 0;
+    }
+    
+    for (let i = 1; i < dates.length; i++) {
+      const prevDate = new Date(dates[i - 1]);
+      const currDate = new Date(dates[i]);
+      prevDate.setDate(prevDate.getDate() - 1);
+      
+      if (prevDate.toDateString() === currDate.toDateString()) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+    
+    return streak;
+  };
+
+  const streak = calculateStreak();
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* Confetti-like decorations */}
+      <Animated.View
+        style={[
+          styles.confettiContainer,
+          {
+            opacity: confettiAnim.interpolate({
+              inputRange: [0, 0.5, 1],
+              outputRange: [0.3, 1, 0.3],
+            }),
+          },
+        ]}
+      >
+        {[...Array(20)].map((_, i) => (
+          <View
+            key={i}
+            style={[
+              styles.confetti,
+              {
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 40}%`,
+                backgroundColor: ['#4ECDC4', '#FFE66D', '#FF6B6B', '#95E1D3', '#DDA0DD'][
+                  i % 5
+                ],
+                transform: [{ rotate: `${Math.random() * 360}deg` }],
+              },
+            ]}
+          />
+        ))}
+      </Animated.View>
+
+      <View style={styles.content}>
+        {/* Trophy Animation */}
+        <Animated.View
+          style={[
+            styles.trophyContainer,
+            { transform: [{ scale: scaleAnim }] },
+          ]}
+        >
+          <View style={styles.trophyCircle}>
+            <Ionicons name="trophy" size={80} color="#FFE66D" />
+          </View>
+        </Animated.View>
+
+        {/* Congratulations Text */}
+        <Animated.View style={[styles.textContainer, { opacity: fadeAnim }]}>
+          <Text style={styles.congratsText}>Workout Complete!</Text>
+          <Text style={styles.motivationText}>Great job crushing it today!</Text>
+        </Animated.View>
+
+        {/* Stats Card */}
+        <Animated.View style={[styles.statsCard, { opacity: fadeAnim }]}>
+          <View style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <Ionicons name="time-outline" size={28} color="#4ECDC4" />
+              <Text style={styles.statValue}>{selectedDuration}</Text>
+              <Text style={styles.statLabel}>Minutes</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Ionicons name="flame-outline" size={28} color="#FF6B6B" />
+              <Text style={styles.statValue}>{streak}</Text>
+              <Text style={styles.statLabel}>Day Streak</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Ionicons name="fitness-outline" size={28} color="#FFE66D" />
+              <Text style={styles.statValue}>{totalWorkouts}</Text>
+              <Text style={styles.statLabel}>Total</Text>
+            </View>
+          </View>
+        </Animated.View>
+
+        {/* Worked Muscles */}
+        <Animated.View style={[styles.musclesCard, { opacity: fadeAnim }]}>
+          <Text style={styles.musclesTitle}>Muscles Worked</Text>
+          <View style={styles.muscleTagsContainer}>
+            {selectedMuscleGroups.map((mg) => (
+              <View key={mg} style={styles.muscleTag}>
+                <Text style={styles.muscleTagText}>
+                  {MUSCLE_GROUP_DISPLAY[mg].name}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </Animated.View>
+
+        {/* Workout Type Badge */}
+        <Animated.View style={[styles.typeBadge, { opacity: fadeAnim }]}>
+          <Ionicons name="flash" size={20} color="#121212" />
+          <Text style={styles.typeText}>{selectedWorkoutType.toUpperCase()}</Text>
+        </Animated.View>
+      </View>
+
+      {/* Home Button */}
+      <Animated.View style={[styles.buttonContainer, { opacity: fadeAnim }]}>
+        <TouchableOpacity style={styles.homeButton} onPress={handleGoHome}>
+          <Ionicons name="home" size={24} color="#121212" />
+          <Text style={styles.homeButtonText}>Back to Home</Text>
+        </TouchableOpacity>
+      </Animated.View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#121212',
+  },
+  confettiContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '40%',
+    overflow: 'hidden',
+  },
+  confetti: {
+    position: 'absolute',
+    width: 10,
+    height: 10,
+    borderRadius: 2,
+  },
+  content: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+  },
+  trophyContainer: {
+    marginBottom: 24,
+  },
+  trophyCircle: {
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: '#1E1E1E',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 4,
+    borderColor: '#FFE66D',
+    shadowColor: '#FFE66D',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  textContainer: {
+    alignItems: 'center',
+    marginBottom: 32,
+  },
+  congratsText: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 8,
+  },
+  motivationText: {
+    fontSize: 16,
+    color: '#666',
+  },
+  statsCard: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 20,
+    padding: 20,
+    width: '100%',
+    marginBottom: 20,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  statItem: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  statDivider: {
+    width: 1,
+    height: 50,
+    backgroundColor: '#2D2D2D',
+  },
+  statValue: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginTop: 8,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#666',
+    marginTop: 4,
+  },
+  musclesCard: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 16,
+    padding: 16,
+    width: '100%',
+    marginBottom: 16,
+  },
+  musclesTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#4ECDC4',
+    marginBottom: 12,
+  },
+  muscleTagsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  muscleTag: {
+    backgroundColor: '#2D2D2D',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 14,
+  },
+  muscleTagText: {
+    color: '#CCCCCC',
+    fontSize: 13,
+  },
+  typeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#4ECDC4',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
+  },
+  typeText: {
+    color: '#121212',
+    fontWeight: 'bold',
+    marginLeft: 8,
+    fontSize: 14,
+  },
+  buttonContainer: {
+    padding: 20,
+  },
+  homeButton: {
+    backgroundColor: '#4ECDC4',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 18,
+    borderRadius: 16,
+  },
+  homeButtonText: {
+    color: '#121212',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginLeft: 10,
+  },
+});
