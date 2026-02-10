@@ -456,6 +456,12 @@ export default function WeeklyPlanner() {
               </View>
             </View>
 
+            {/* Weekly Summary in Plain English */}
+            <View style={styles.summaryBanner}>
+              <Ionicons name="sparkles" size={24} color="#FFE66D" />
+              <Text style={styles.summaryText}>{getWeeklySummary()}</Text>
+            </View>
+
             {/* Week Overview */}
             <View style={styles.weekOverview}>
               {currentPlan.days.map((day, index) => {
