@@ -20,6 +20,7 @@ const WORKOUT_TYPE_COLORS: Record<string, string> = {
   power: '#FFE66D',
   strength: '#95E1D3',
   mobility: '#DDA0DD',
+  interval: '#9B59B6',
 };
 
 export default function WorkoutPreview() {
