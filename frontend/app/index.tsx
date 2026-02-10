@@ -164,17 +164,25 @@ export default function Index() {
             <Ionicons name="fitness" size={36} color="#4ECDC4" />
             <Text style={styles.logoText}>FitAssist</Text>
           </View>
-          <TouchableOpacity
-            style={styles.historyButton}
-            onPress={() => router.push('/history')}
-          >
-            <Ionicons name="time-outline" size={24} color="#FFFFFF" />
-            {workoutHistory.length > 0 && (
-              <View style={styles.historyBadge}>
-                <Text style={styles.historyBadgeText}>{workoutHistory.length}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
+          <View style={styles.headerButtons}>
+            <TouchableOpacity
+              style={styles.headerButton}
+              onPress={() => router.push('/profile')}
+            >
+              <Ionicons name="person-circle-outline" size={26} color="#FFFFFF" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.headerButton}
+              onPress={() => router.push('/history')}
+            >
+              <Ionicons name="time-outline" size={24} color="#FFFFFF" />
+              {workoutHistory.length > 0 && (
+                <View style={styles.historyBadge}>
+                  <Text style={styles.historyBadgeText}>{workoutHistory.length}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Blind Workout Button - Quick Start */}
