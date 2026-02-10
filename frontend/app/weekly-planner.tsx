@@ -365,53 +365,149 @@ export default function WeeklyPlanner() {
               </View>
             </View>
 
-            {/* Assign Workout Types Per Day */}
+            {/* Customize Each Day */}
             <View style={styles.settingGroup}>
               <View style={styles.settingLabelRow}>
-                <Text style={styles.settingLabel}>Assign Workouts to Days (Optional)</Text>
-                {Object.keys(dayWorkoutTypes).length > 0 && (
-                  <TouchableOpacity onPress={() => setDayWorkoutTypes({})}>
+                <Text style={styles.settingLabel}>Customize Each Day (Optional)</Text>
+                {(Object.keys(dayWorkoutTypes).length > 0 || 
+                  Object.keys(dayIntensities).length > 0 || 
+                  Object.keys(dayDurations).length > 0 ||
+                  Object.keys(dayMuscleGroups).length > 0) && (
+                  <TouchableOpacity onPress={() => {
+                    setDayWorkoutTypes({});
+                    setDayIntensities({});
+                    setDayDurations({});
+                    setDayMuscleGroups({});
+                  }}>
                     <Text style={styles.clearText}>Clear All</Text>
                   </TouchableOpacity>
                 )}
               </View>
               <Text style={styles.settingHint}>
-                Select multiple types for combo workouts (e.g., Strength + Cardio)
+                Set workout type, intensity, duration, and muscles for each day
               </Text>
-              <View style={styles.dayTypeAssignments}>
-                {autoSettings.workoutDays.map((dayIndex) => (
-                  <View key={dayIndex} style={styles.dayTypeRow}>
-                    <Text style={styles.dayTypeLabel}>{FULL_DAY_NAMES[dayIndex]}</Text>
-                    <View style={styles.dayTypeChips}>
-                      {WORKOUT_TYPES.map(({ type, label, color }) => {
-                        const isSelected = dayWorkoutTypes[dayIndex]?.includes(type) || false;
-                        return (
+              
+              {autoSettings.workoutDays.map((dayIndex) => {
+                const hasCustomizations = 
+                  dayWorkoutTypes[dayIndex]?.length > 0 ||
+                  dayIntensities[dayIndex] ||
+                  dayDurations[dayIndex] ||
+                  dayMuscleGroups[dayIndex]?.length > 0;
+                
+                return (
+                  <View key={dayIndex} style={styles.dayCustomizationCard}>
+                    <View style={styles.dayCustomizationHeader}>
+                      <Text style={styles.dayCustomizationName}>{FULL_DAY_NAMES[dayIndex]}</Text>
+                      {hasCustomizations && (
+                        <View style={styles.customizedBadge}>
+                          <Ionicons name="checkmark-circle" size={16} color="#4ECDC4" />
+                          <Text style={styles.customizedText}>Custom</Text>
+                        </View>
+                      )}
+                    </View>
+                    
+                    {/* Workout Types */}
+                    <View style={styles.dayCustomizationRow}>
+                      <Text style={styles.dayCustomizationLabel}>Types:</Text>
+                      <View style={styles.dayTypeChips}>
+                        {WORKOUT_TYPES.map(({ type, label, color }) => {
+                          const isSelected = dayWorkoutTypes[dayIndex]?.includes(type) || false;
+                          return (
+                            <TouchableOpacity
+                              key={type}
+                              style={[
+                                styles.miniTypeChip,
+                                isSelected && {
+                                  backgroundColor: color,
+                                  borderColor: color,
+                                },
+                              ]}
+                              onPress={() => handleDayTypeSelect(dayIndex, type)}
+                            >
+                              <Text
+                                style={[
+                                  styles.miniTypeText,
+                                  isSelected && styles.miniTypeTextSelected,
+                                ]}
+                              >
+                                {label === 'Interval' ? 'Int' : label.slice(0, 3)}
+                              </Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+                    </View>
+                    
+                    {/* Intensity */}
+                    <View style={styles.dayCustomizationRow}>
+                      <Text style={styles.dayCustomizationLabel}>Intensity:</Text>
+                      <View style={styles.intensityChips}>
+                        {INTENSITIES.map((intensity) => (
                           <TouchableOpacity
-                            key={type}
+                            key={intensity}
                             style={[
-                              styles.miniTypeChip,
-                              isSelected && {
-                                backgroundColor: color,
-                                borderColor: color,
-                              },
+                              styles.intensityChipSmall,
+                              dayIntensities[dayIndex] === intensity && styles.intensityChipSmallSelected,
                             ]}
-                            onPress={() => handleDayTypeSelect(dayIndex, type)}
+                            onPress={() => setDayIntensities({ ...dayIntensities, [dayIndex]: intensity })}
                           >
                             <Text
                               style={[
-                                styles.miniTypeText,
-                                isSelected && styles.miniTypeTextSelected,
+                                styles.intensityChipSmallText,
+                                dayIntensities[dayIndex] === intensity && styles.intensityChipSmallTextSelected,
                               ]}
                             >
-                              {label === 'Interval' ? 'Int' : label.slice(0, 3)}
+                              {intensity.charAt(0).toUpperCase()}
                             </Text>
                           </TouchableOpacity>
-                        );
-                      })}
+                        ))}
+                      </View>
                     </View>
+                    
+                    {/* Duration */}
+                    <View style={styles.dayCustomizationRow}>
+                      <Text style={styles.dayCustomizationLabel}>Duration:</Text>
+                      <View style={styles.durationChips}>
+                        {DURATIONS.map((duration) => (
+                          <TouchableOpacity
+                            key={duration}
+                            style={[
+                              styles.durationChipSmall,
+                              dayDurations[dayIndex] === duration && styles.durationChipSmallSelected,
+                            ]}
+                            onPress={() => setDayDurations({ ...dayDurations, [dayIndex]: duration })}
+                          >
+                            <Text
+                              style={[
+                                styles.durationChipSmallText,
+                                dayDurations[dayIndex] === duration && styles.durationChipSmallTextSelected,
+                              ]}
+                            >
+                              {duration}m
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </View>
+                    
+                    {/* Muscle Groups - Expandable */}
+                    <TouchableOpacity 
+                      style={styles.muscleGroupsExpander}
+                      onPress={() => {
+                        // TODO: Open modal or expand to show muscle group selection
+                        Alert.alert('Muscle Groups', `Select specific muscle groups for ${FULL_DAY_NAMES[dayIndex]} (Feature coming soon)`);
+                      }}
+                    >
+                      <Text style={styles.muscleGroupsExpanderText}>
+                        {dayMuscleGroups[dayIndex]?.length > 0 
+                          ? `${dayMuscleGroups[dayIndex].length} muscles selected`
+                          : 'Select muscle groups'}
+                      </Text>
+                      <Ionicons name="chevron-forward" size={16} color="#4ECDC4" />
+                    </TouchableOpacity>
                   </View>
-                ))}
-              </View>
+                );
+              })}
             </View>
           </View>
         )}
