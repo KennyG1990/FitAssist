@@ -77,10 +77,98 @@ export default function WeeklyPlanner() {
   const handleGenerate = () => {
     const weight = profile.weight || 70;
     if (planMode === 'auto') {
-      generateAutoPlan(weight);
+      // Pass day-specific workout types if user has defined them
+      if (Object.keys(dayWorkoutTypes).length > 0) {
+        // User has manually assigned workout types to days
+        generateAutoPlanWithTypes(weight, dayWorkoutTypes);
+      } else {
+        // Use default auto-generation with cycling through preferred types
+        generateAutoPlan(weight);
+      }
     } else {
       createEmptyPlan();
     }
+  };
+
+  // Helper function to generate plan with specific workout types per day
+  const generateAutoPlanWithTypes = (weight: number, typesPerDay: { [key: number]: WorkoutType }) => {
+    generateAutoPlan(weight);
+    // After generation, update specific days with user-selected workout types
+    setTimeout(() => {
+      Object.entries(typesPerDay).forEach(([dayIndex, workoutType]) => {
+        const day = parseInt(dayIndex);
+        if (currentPlan && !currentPlan.days[day].isRestDay) {
+          updateDayPlan(day, { workoutType });
+        }
+      });
+    }, 100);
+  };
+
+  const handleDayTypeSelect = (dayIndex: number, type: WorkoutType | null) => {
+    if (type === null) {
+      const newTypes = { ...dayWorkoutTypes };
+      delete newTypes[dayIndex];
+      setDayWorkoutTypes(newTypes);
+    } else {
+      setDayWorkoutTypes({ ...dayWorkoutTypes, [dayIndex]: type });
+    }
+  };
+
+  // Generate encouraging summary
+  const getWeeklySummary = () => {
+    if (!currentPlan) return '';
+
+    const workoutDays = currentPlan.days.filter(d => !d.isRestDay);
+    const restDays = currentPlan.days.filter(d => d.isRestDay);
+    const totalMinutes = workoutDays.reduce((sum, d) => sum + d.duration, 0);
+    
+    // Count workout types
+    const typeCounts: { [key: string]: number } = {};
+    workoutDays.forEach(day => {
+      typeCounts[day.workoutType] = (typeCounts[day.workoutType] || 0) + 1;
+    });
+
+    // Build encouraging summary
+    let summary = `Great plan! You've got ${workoutDays.length} workout${workoutDays.length !== 1 ? 's' : ''} lined up this week`;
+    
+    if (totalMinutes > 0) {
+      summary += ` for a total of ${totalMinutes} minutes`;
+    }
+    
+    summary += '. ';
+
+    // Describe workout mix
+    const types = Object.entries(typeCounts);
+    if (types.length === 1) {
+      const [type, count] = types[0];
+      summary += `You'll be crushing ${count} ${type} session${count !== 1 ? 's' : ''}. `;
+    } else if (types.length > 1) {
+      summary += `You're mixing it up with `;
+      const typeDescriptions = types.map(([type, count]) => 
+        `${count} ${type} session${count !== 1 ? 's' : ''}`
+      );
+      summary += typeDescriptions.slice(0, -1).join(', ');
+      if (types.length > 2) summary += ',';
+      summary += ` and ${typeDescriptions[typeDescriptions.length - 1]}. `;
+    }
+
+    // Rest day encouragement
+    if (restDays.length > 0) {
+      summary += `You've got ${restDays.length} rest day${restDays.length !== 1 ? 's' : ''} to recover and come back stronger. `;
+    }
+
+    // Motivational closing
+    const motivations = [
+      "Let's make it happen! 💪",
+      "You've got this! 🔥",
+      "Time to show up for yourself! ⚡",
+      "Your future self will thank you! 🌟",
+      "Consistency is key—let's go! 🚀",
+      "Ready to level up? Let's do it! 💥"
+    ];
+    summary += motivations[Math.floor(Math.random() * motivations.length)];
+
+    return summary;
   };
 
   const handleSavePlan = async () => {
