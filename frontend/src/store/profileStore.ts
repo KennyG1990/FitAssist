@@ -195,7 +195,22 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
   weightHistory: [],
 
   updateProfile: async (updates) => {
-    const newProfile = { ...get().profile, ...updates };
+    // Validate inputs
+    const validated = { ...updates };
+    
+    if (validated.age !== null && validated.age !== undefined) {
+      validated.age = Math.max(5, Math.min(150, Math.floor(validated.age)));
+    }
+    
+    if (validated.height !== null && validated.height !== undefined) {
+      validated.height = Math.max(50, Math.min(300, Math.round(validated.height * 10) / 10));
+    }
+    
+    if (validated.weight !== null && validated.weight !== undefined) {
+      validated.weight = Math.max(20, Math.min(500, Math.round(validated.weight * 10) / 10));
+    }
+    
+    const newProfile = { ...get().profile, ...validated };
     const isComplete = !!(
       newProfile.name &&
       newProfile.age &&
@@ -208,6 +223,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       set({ profile: newProfile, isProfileComplete: isComplete });
     } catch (error) {
       console.error('Failed to save profile:', error);
+      // In production, consider showing user feedback here
     }
   },
 
