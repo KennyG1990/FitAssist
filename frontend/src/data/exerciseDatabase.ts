@@ -56,6 +56,7 @@ export const TIMING_BY_WORKOUT_TYPE: Record<WorkoutType, TimingConfig> = {
   power: { workDuration: 20, restDuration: 45, setRest: 90 },
   strength: { workDuration: 40, restDuration: 30, setRest: 90 },
   mobility: { workDuration: 30, restDuration: 10, setRest: 30 },
+  interval: { workDuration: 60, restDuration: 30, setRest: 60 },
 };
 
 export const MUSCLE_GROUP_DISPLAY: Record<MuscleGroup, { name: string; bodyPart: string }> = {
