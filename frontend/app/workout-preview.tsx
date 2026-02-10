@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useWorkoutStore } from '../src/store/workoutStore';
+import { useProfileStore } from '../src/store/profileStore';
 import ExerciseCard from '../src/components/ExerciseCard';
 import { MUSCLE_GROUP_DISPLAY, TIMING_BY_WORKOUT_TYPE } from '../src/data/exerciseDatabase';
 
@@ -32,6 +33,18 @@ export default function WorkoutPreview() {
     startWorkout,
     resetWorkout,
   } = useWorkoutStore();
+
+  const { 
+    profile, 
+    loadProfile, 
+    getCaloriesBurned, 
+    getNutritionalAdvice,
+    isProfileComplete,
+  } = useProfileStore();
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
 
   if (!currentWorkout) {
     return (
