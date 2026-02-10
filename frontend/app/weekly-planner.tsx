@@ -81,9 +81,46 @@ export default function WeeklyPlanner() {
   const handleGenerate = () => {
     const weight = profile.weight || 70;
     if (planMode === 'auto') {
+      // First generate the base plan
       generateAutoPlan(weight);
-      // Note: Multiple workout types per day will be a future enhancement
-      // For now, we generate with primary type and user can edit after
+      
+      // Then apply user customizations after a brief delay to ensure plan is created
+      setTimeout(() => {
+        if (!currentPlan) return;
+        
+        // Apply custom settings for each day
+        autoSettings.workoutDays.forEach((dayIndex) => {
+          const customTypes = dayWorkoutTypes[dayIndex];
+          const customIntensity = dayIntensities[dayIndex];
+          const customDuration = dayDurations[dayIndex];
+          const customMuscles = dayMuscleGroups[dayIndex];
+          
+          // Build update object with user's custom settings
+          const updates: any = {};
+          
+          if (customTypes && customTypes.length > 0) {
+            // Use first selected type as primary (for now)
+            updates.workoutType = customTypes[0];
+          }
+          
+          if (customIntensity) {
+            updates.intensity = customIntensity;
+          }
+          
+          if (customDuration) {
+            updates.duration = customDuration;
+          }
+          
+          if (customMuscles && customMuscles.length > 0) {
+            updates.muscleGroups = customMuscles;
+          }
+          
+          // Apply updates if any customizations exist
+          if (Object.keys(updates).length > 0) {
+            updateDayPlan(dayIndex, updates);
+          }
+        });
+      }, 200);
     } else {
       createEmptyPlan();
     }
