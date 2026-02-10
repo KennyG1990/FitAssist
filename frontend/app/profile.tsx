@@ -165,7 +165,9 @@ export default function Profile() {
           style: 'destructive',
           onPress: async () => {
             await clearProfile();
-            await Notifications.cancelAllScheduledNotificationsAsync();
+            if (Platform.OS !== 'web') {
+              await Notifications.cancelAllScheduledNotificationsAsync();
+            }
             setName('');
             setAge('');
             setHeight('');
