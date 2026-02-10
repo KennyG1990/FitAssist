@@ -78,40 +78,34 @@ export default function WeeklyPlanner() {
   const handleGenerate = () => {
     const weight = profile.weight || 70;
     if (planMode === 'auto') {
-      // Pass day-specific workout types if user has defined them
-      if (Object.keys(dayWorkoutTypes).length > 0) {
-        // User has manually assigned workout types to days
-        generateAutoPlanWithTypes(weight, dayWorkoutTypes);
-      } else {
-        // Use default auto-generation with cycling through preferred types
-        generateAutoPlan(weight);
-      }
+      generateAutoPlan(weight);
+      // Note: Multiple workout types per day will be a future enhancement
+      // For now, we generate with primary type and user can edit after
     } else {
       createEmptyPlan();
     }
   };
 
-  // Helper function to generate plan with specific workout types per day
-  const generateAutoPlanWithTypes = (weight: number, typesPerDay: { [key: number]: WorkoutType }) => {
-    generateAutoPlan(weight);
-    // After generation, update specific days with user-selected workout types
-    setTimeout(() => {
-      Object.entries(typesPerDay).forEach(([dayIndex, workoutType]) => {
-        const day = parseInt(dayIndex);
-        if (currentPlan && !currentPlan.days[day].isRestDay) {
-          updateDayPlan(day, { workoutType });
-        }
-      });
-    }, 100);
-  };
-
-  const handleDayTypeSelect = (dayIndex: number, type: WorkoutType | null) => {
-    if (type === null) {
-      const newTypes = { ...dayWorkoutTypes };
-      delete newTypes[dayIndex];
-      setDayWorkoutTypes(newTypes);
+  const handleDayTypeSelect = (dayIndex: number, type: WorkoutType) => {
+    const currentTypes = dayWorkoutTypes[dayIndex] || [];
+    const hasType = currentTypes.includes(type);
+    
+    if (hasType) {
+      // Remove type
+      const newTypes = currentTypes.filter(t => t !== type);
+      if (newTypes.length === 0) {
+        const updated = { ...dayWorkoutTypes };
+        delete updated[dayIndex];
+        setDayWorkoutTypes(updated);
+      } else {
+        setDayWorkoutTypes({ ...dayWorkoutTypes, [dayIndex]: newTypes });
+      }
     } else {
-      setDayWorkoutTypes({ ...dayWorkoutTypes, [dayIndex]: type });
+      // Add type (allow multiple)
+      setDayWorkoutTypes({ 
+        ...dayWorkoutTypes, 
+        [dayIndex]: [...currentTypes, type]
+      });
     }
   };
 
