@@ -26,6 +26,7 @@ const { width } = Dimensions.get('window');
 const WORKOUT_TYPES: { type: WorkoutType; label: string; icon: keyof typeof Ionicons.glyphMap; color: string }[] = [
   { type: 'hiit', label: 'HIIT', icon: 'flash-outline', color: '#FF6B6B' },
   { type: 'cardio', label: 'Cardio', icon: 'heart-outline', color: '#4ECDC4' },
+  { type: 'interval', label: 'Interval', icon: 'timer-outline', color: '#9B59B6' },
   { type: 'power', label: 'Power', icon: 'rocket-outline', color: '#FFE66D' },
   { type: 'strength', label: 'Strength', icon: 'barbell-outline', color: '#95E1D3' },
   { type: 'mobility', label: 'Mobility', icon: 'body-outline', color: '#DDA0DD' },
