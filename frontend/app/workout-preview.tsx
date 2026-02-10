@@ -184,6 +184,22 @@ export default function WorkoutPreview() {
             <Ionicons name="nutrition" size={20} color="#95E1D3" />
             <Text style={styles.nutritionTitle}>Nutrition Tips for {selectedWorkoutType.toUpperCase()}</Text>
           </View>
+          
+          {/* Calorie Burn Info */}
+          <View style={styles.nutritionCalorieCard}>
+            <Ionicons name="flame" size={18} color="#FF6B6B" />
+            <Text style={styles.nutritionCalorieText}>
+              This workout will burn approximately{' '}
+              <Text style={styles.nutritionCalorieValue}>
+                {getCaloriesBurned(selectedWorkoutType, selectedDuration, selectedIntensity)}
+              </Text>
+              {' '}calories
+              {isProfileComplete && profile.weight 
+                ? ' based on your profile' 
+                : ' (estimated for average adult)'}
+            </Text>
+          </View>
+          
           {getNutritionalAdvice(selectedWorkoutType).slice(0, 3).map((advice, idx) => (
             <View key={idx} style={styles.nutritionItem}>
               <View style={styles.nutritionBullet} />
