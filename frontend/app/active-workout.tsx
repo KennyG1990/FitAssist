@@ -291,6 +291,20 @@ export default function ActiveWorkout() {
           onPauseToggle={() => setIsPaused(!isPaused)}
         />
 
+        {/* Motivational Message */}
+        {motivationalMessage && (
+          <View style={[styles.motivationalBanner, isResting && styles.motivationalBannerRest]}>
+            <Ionicons 
+              name={isResting ? 'star' : 'flame'} 
+              size={20} 
+              color={isResting ? '#FFE66D' : '#4ECDC4'} 
+            />
+            <Text style={[styles.motivationalText, isResting && styles.motivationalTextRest]}>
+              {motivationalMessage}
+            </Text>
+          </View>
+        )}
+
         {/* Instructions */}
         {!isResting && showInstructions && (
           <View style={styles.instructionsContainer}>
