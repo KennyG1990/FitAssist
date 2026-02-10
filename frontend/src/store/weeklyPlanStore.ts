@@ -92,6 +92,7 @@ const MET_VALUES: Record<WorkoutType, Record<Intensity, number>> = {
   power: { beginner: 6, intermediate: 8, advanced: 10 },
   strength: { beginner: 4, intermediate: 6, advanced: 8 },
   mobility: { beginner: 2.5, intermediate: 3, advanced: 3.5 },
+  interval: { beginner: 6, intermediate: 8, advanced: 10 },
 };
 
 // Macro multipliers based on workout type
@@ -101,6 +102,7 @@ const MACRO_PROFILES: Record<WorkoutType, { proteinMult: number; carbMult: numbe
   power: { proteinMult: 2.0, carbMult: 0.40, fatMult: 0.30 },
   strength: { proteinMult: 2.2, carbMult: 0.35, fatMult: 0.30 },
   mobility: { proteinMult: 1.2, carbMult: 0.45, fatMult: 0.30 },
+  interval: { proteinMult: 1.6, carbMult: 0.48, fatMult: 0.27 },
 };
 
 // Goal-based calorie adjustments
