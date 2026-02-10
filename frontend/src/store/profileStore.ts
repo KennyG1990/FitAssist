@@ -347,12 +347,29 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
   },
 
   getMotivationalPrompt: (context) => {
-    const { name } = get().profile;
+    const { name, customMotivationalMessages } = get().profile;
     const displayName = name || 'Champion';
     
-    const prompts = MOTIVATIONAL_PROMPTS[context];
-    const randomIndex = Math.floor(Math.random() * prompts.length);
-    const prompt = prompts[randomIndex];
+    // Combine default prompts with custom messages
+    const defaultPrompts = MOTIVATIONAL_PROMPTS[context];
+    
+    // Add custom messages to the pool (they work for any context)
+    // Custom messages should use {name} placeholder
+    const customWithName = customMotivationalMessages.map(msg => 
+      msg.includes('{name}') ? msg : `{name}, ${msg}`
+    );
+    
+    // 30% chance to use custom message if available
+    const useCustom = customWithName.length > 0 && Math.random() < 0.3;
+    
+    let prompt: string;
+    if (useCustom) {
+      const randomIndex = Math.floor(Math.random() * customWithName.length);
+      prompt = customWithName[randomIndex];
+    } else {
+      const randomIndex = Math.floor(Math.random() * defaultPrompts.length);
+      prompt = defaultPrompts[randomIndex];
+    }
     
     return prompt.replace(/{name}/g, displayName);
   },
