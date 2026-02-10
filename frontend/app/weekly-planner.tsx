@@ -184,13 +184,14 @@ export default function WeeklyPlanner() {
     });
 
     const allMuscleGroups: MuscleGroup[] = [
-      'chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms',
-      'abs', 'obliques', 'lowerBack', 'quadriceps', 'hamstrings', 
-      'glutes', 'calves', 'cardio', 'fullBody'
+      'chest', 'upper_back', 'lats', 'front_delts', 'side_delts', 'rear_delts',
+      'biceps', 'triceps', 'forearms', 'abs', 'obliques', 'lower_back', 
+      'transverse_abdominis', 'quads', 'hamstrings', 'glutes', 'calves',
+      'hip_flexors', 'adductors', 'abductors'
     ];
     
     const missingMuscles = allMuscleGroups.filter(muscle => 
-      !allTargetedMuscles.has(muscle) && muscle !== 'cardio' && muscle !== 'fullBody'
+      !allTargetedMuscles.has(muscle)
     );
 
     // Build encouraging summary
