@@ -211,6 +211,134 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     });
   },
 
+  generateBlindWorkout: () => {
+    const { getRecentMuscleGroups } = get();
+    const recentMuscles = getRecentMuscleGroups();
+
+    // All available muscle groups
+    const allMuscleGroups: MuscleGroup[] = [
+      'chest', 'upper_back', 'lats', 'front_delts', 'side_delts', 'rear_delts',
+      'biceps', 'triceps', 'forearms', 'abs', 'obliques', 'lower_back',
+      'transverse_abdominis', 'quads', 'hamstrings', 'glutes', 'calves',
+      'hip_flexors', 'adductors', 'abductors'
+    ];
+
+    // Filter out recently worked muscles and pick 3-5 random ones
+    const availableMuscles = allMuscleGroups.filter(mg => !recentMuscles.includes(mg));
+    const musclesToUse = availableMuscles.length >= 3 
+      ? availableMuscles 
+      : allMuscleGroups; // Fall back to all if too many were recently worked
+
+    const shuffledMuscles = shuffleArray(musclesToUse);
+    const numMuscles = 3 + Math.floor(Math.random() * 3); // 3-5 muscles
+    const selectedMuscles = shuffledMuscles.slice(0, numMuscles);
+
+    // Random workout type
+    const workoutTypes: WorkoutType[] = ['hiit', 'cardio', 'power', 'strength', 'mobility'];
+    const randomWorkoutType = workoutTypes[Math.floor(Math.random() * workoutTypes.length)];
+
+    // Random intensity (weighted toward intermediate)
+    const intensities: Intensity[] = ['beginner', 'intermediate', 'intermediate', 'advanced'];
+    const randomIntensity = intensities[Math.floor(Math.random() * intensities.length)];
+
+    // Random duration (weighted toward 20-30 min)
+    const durations = [15, 20, 20, 30, 30, 45];
+    const randomDuration = durations[Math.floor(Math.random() * durations.length)];
+
+    // Update state with random selections
+    set({
+      selectedMuscleGroups: selectedMuscles,
+      selectedWorkoutType: randomWorkoutType,
+      selectedIntensity: randomIntensity,
+      selectedDuration: randomDuration,
+    });
+
+    // Now generate the workout with these settings
+    const timing = TIMING_BY_WORKOUT_TYPE[randomWorkoutType];
+
+    // Filter exercises by workout type and intensity
+    const allMainExercises = EXERCISES.filter(
+      (ex) =>
+        ex.category === 'main' &&
+        ex.workoutTypes.includes(randomWorkoutType) &&
+        ex.intensity.includes(randomIntensity)
+    );
+
+    // Get exercises for selected muscle groups
+    let eligibleExercises = allMainExercises.filter((ex) =>
+      ex.muscleGroups.some((mg) => selectedMuscles.includes(mg))
+    );
+
+    // Deprioritize exercises for recently worked muscles
+    const prioritizedExercises = eligibleExercises.sort((a, b) => {
+      const aRecentCount = a.muscleGroups.filter((mg) => recentMuscles.includes(mg)).length;
+      const bRecentCount = b.muscleGroups.filter((mg) => recentMuscles.includes(mg)).length;
+      return aRecentCount - bRecentCount;
+    });
+
+    // Calculate number of exercises
+    const exerciseTime = timing.workDuration + timing.restDuration;
+    const warmupTime = 3 * 30;
+    const cooldownTime = 3 * 30;
+    const mainWorkoutTime = (randomDuration * 60) - warmupTime - cooldownTime;
+    const numExercises = Math.max(4, Math.min(8, Math.floor(mainWorkoutTime / exerciseTime)));
+
+    // Select main exercises
+    const selectedMain: Exercise[] = [];
+    
+    for (const muscleGroup of selectedMuscles) {
+      const muscleExercises = prioritizedExercises.filter(
+        (ex) =>
+          ex.muscleGroups.includes(muscleGroup) &&
+          !selectedMain.some((s) => s.id === ex.id)
+      );
+      if (muscleExercises.length > 0 && selectedMain.length < numExercises) {
+        const exercise = shuffleArray(muscleExercises)[0];
+        selectedMain.push(exercise);
+      }
+    }
+
+    const remaining = prioritizedExercises.filter(
+      (ex) => !selectedMain.some((s) => s.id === ex.id)
+    );
+    const shuffledRemaining = shuffleArray(remaining);
+    for (const exercise of shuffledRemaining) {
+      if (selectedMain.length >= numExercises) break;
+      selectedMain.push(exercise);
+    }
+
+    // Get warmup and cooldown
+    const warmupExercises = EXERCISES.filter(
+      (ex) =>
+        ex.category === 'warmup' &&
+        ex.muscleGroups.some((mg) => selectedMuscles.includes(mg))
+    );
+    const selectedWarmup = shuffleArray(warmupExercises).slice(0, 3);
+
+    const cooldownExercises = EXERCISES.filter(
+      (ex) =>
+        ex.category === 'cooldown' &&
+        ex.muscleGroups.some((mg) => selectedMuscles.includes(mg))
+    );
+    const selectedCooldown = shuffleArray(cooldownExercises).slice(0, 3);
+
+    // Calculate total duration
+    const warmupDuration = selectedWarmup.reduce((sum, ex) => sum + (ex.duration || 30), 0);
+    const mainDuration = selectedMain.length * (timing.workDuration + timing.restDuration);
+    const cooldownDuration = selectedCooldown.reduce((sum, ex) => sum + (ex.duration || 30), 0);
+    const totalDuration = warmupDuration + mainDuration + cooldownDuration;
+
+    set({
+      currentWorkout: {
+        warmup: selectedWarmup,
+        main: shuffleArray(selectedMain),
+        cooldown: selectedCooldown,
+        timing,
+        totalDuration,
+      },
+    });
+  },
+
   startWorkout: () => {
     const { currentWorkout } = get();
     if (!currentWorkout || currentWorkout.warmup.length === 0) return;
