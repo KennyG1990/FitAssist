@@ -10,10 +10,24 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  Image,
+  Modal,
+  Switch,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
+import * as Notifications from 'expo-notifications';
 import { useProfileStore } from '../src/store/profileStore';
+
+// Configure notifications
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
 
 const GENDER_OPTIONS = [
   { value: 'male', label: 'Male', icon: 'male' as const },
@@ -28,8 +42,28 @@ const FITNESS_GOALS = [
   { value: 'improve_endurance', label: 'Improve Endurance', icon: 'heart' as const },
 ];
 
+const DAYS_OF_WEEK = [
+  { value: 0, label: 'Sun' },
+  { value: 1, label: 'Mon' },
+  { value: 2, label: 'Tue' },
+  { value: 3, label: 'Wed' },
+  { value: 4, label: 'Thu' },
+  { value: 5, label: 'Fri' },
+  { value: 6, label: 'Sat' },
+];
+
 export default function Profile() {
-  const { profile, updateProfile, loadProfile, clearProfile, getBMI, getBMICategory } = useProfileStore();
+  const { 
+    profile, 
+    updateProfile, 
+    loadProfile, 
+    clearProfile, 
+    getBMI, 
+    getBMICategory,
+    setAvatar,
+    addCustomMessage,
+    removeCustomMessage,
+  } = useProfileStore();
   
   const [name, setName] = useState(profile.name);
   const [age, setAge] = useState(profile.age?.toString() || '');
@@ -37,9 +71,17 @@ export default function Profile() {
   const [weight, setWeight] = useState(profile.weight?.toString() || '');
   const [gender, setGender] = useState(profile.gender);
   const [fitnessGoal, setFitnessGoal] = useState(profile.fitnessGoal);
+  
+  // New states
+  const [newMessage, setNewMessage] = useState('');
+  const [showMessageModal, setShowMessageModal] = useState(false);
+  const [reminderEnabled, setReminderEnabled] = useState(profile.reminderEnabled);
+  const [reminderTime, setReminderTime] = useState(profile.reminderTime);
+  const [reminderDays, setReminderDays] = useState(profile.reminderDays);
 
   useEffect(() => {
     loadProfile();
+    requestNotificationPermissions();
   }, []);
 
   useEffect(() => {
@@ -49,7 +91,17 @@ export default function Profile() {
     setWeight(profile.weight?.toString() || '');
     setGender(profile.gender);
     setFitnessGoal(profile.fitnessGoal);
+    setReminderEnabled(profile.reminderEnabled);
+    setReminderTime(profile.reminderTime || '08:00');
+    setReminderDays(profile.reminderDays || [1, 2, 3, 4, 5]);
   }, [profile]);
+
+  const requestNotificationPermissions = async () => {
+    const { status } = await Notifications.requestPermissionsAsync();
+    if (status !== 'granted') {
+      console.log('Notification permission not granted');
+    }
+  };
 
   const handleSave = async () => {
     await updateProfile({
@@ -59,8 +111,45 @@ export default function Profile() {
       weight: weight ? parseFloat(weight) : null,
       gender,
       fitnessGoal,
+      reminderEnabled,
+      reminderTime,
+      reminderDays,
     });
+    
+    // Schedule notifications if enabled
+    if (reminderEnabled) {
+      await scheduleWorkoutReminders();
+    } else {
+      await Notifications.cancelAllScheduledNotificationsAsync();
+    }
+    
     Alert.alert('Success', 'Profile saved successfully!');
+  };
+
+  const scheduleWorkoutReminders = async () => {
+    // Cancel existing notifications first
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    
+    const [hours, minutes] = reminderTime.split(':').map(Number);
+    
+    // Schedule for each selected day
+    for (const day of reminderDays) {
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: "Time to Work Out! 💪",
+          body: name 
+            ? `Hey ${name}! Your workout is waiting. Let's crush it today!`
+            : "Your workout is waiting. Let's crush it today!",
+          sound: true,
+        },
+        trigger: {
+          weekday: day + 1, // Expo uses 1-7 for Sun-Sat
+          hour: hours,
+          minute: minutes,
+          repeats: true,
+        },
+      });
+    }
   };
 
   const handleClearProfile = () => {
@@ -74,16 +163,82 @@ export default function Profile() {
           style: 'destructive',
           onPress: async () => {
             await clearProfile();
+            await Notifications.cancelAllScheduledNotificationsAsync();
             setName('');
             setAge('');
             setHeight('');
             setWeight('');
             setGender(null);
             setFitnessGoal(null);
+            setReminderEnabled(false);
           },
         },
       ]
     );
+  };
+
+  const handlePickImage = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.5,
+      base64: true,
+    });
+
+    if (!result.canceled && result.assets[0].base64) {
+      const base64Image = `data:image/jpeg;base64,${result.assets[0].base64}`;
+      await setAvatar(base64Image);
+    }
+  };
+
+  const handleTakePhoto = async () => {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission needed', 'Please grant camera access to take a photo');
+      return;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.5,
+      base64: true,
+    });
+
+    if (!result.canceled && result.assets[0].base64) {
+      const base64Image = `data:image/jpeg;base64,${result.assets[0].base64}`;
+      await setAvatar(base64Image);
+    }
+  };
+
+  const handleAvatarPress = () => {
+    Alert.alert(
+      'Profile Photo',
+      'Choose an option',
+      [
+        { text: 'Take Photo', onPress: handleTakePhoto },
+        { text: 'Choose from Gallery', onPress: handlePickImage },
+        profile.avatar ? { text: 'Remove Photo', onPress: () => setAvatar(null), style: 'destructive' } : null,
+        { text: 'Cancel', style: 'cancel' },
+      ].filter(Boolean) as any
+    );
+  };
+
+  const handleAddMessage = async () => {
+    if (newMessage.trim()) {
+      await addCustomMessage(newMessage.trim());
+      setNewMessage('');
+      setShowMessageModal(false);
+    }
+  };
+
+  const toggleReminderDay = (day: number) => {
+    if (reminderDays.includes(day)) {
+      setReminderDays(reminderDays.filter(d => d !== day));
+    } else {
+      setReminderDays([...reminderDays, day].sort());
+    }
   };
 
   const bmi = getBMI();
@@ -117,12 +272,28 @@ export default function Profile() {
 
           {/* Avatar Section */}
           <View style={styles.avatarSection}>
-            <View style={styles.avatarCircle}>
-              <Ionicons name="person" size={48} color="#4ECDC4" />
-            </View>
+            <TouchableOpacity onPress={handleAvatarPress} style={styles.avatarContainer}>
+              {profile.avatar ? (
+                <Image source={{ uri: profile.avatar }} style={styles.avatarImage} />
+              ) : (
+                <View style={styles.avatarPlaceholder}>
+                  <Ionicons name="person" size={48} color="#4ECDC4" />
+                </View>
+              )}
+              <View style={styles.avatarEditBadge}>
+                <Ionicons name="camera" size={16} color="#FFFFFF" />
+              </View>
+            </TouchableOpacity>
             <Text style={styles.greeting}>
               {name ? `Hello, ${name}!` : 'Set up your profile'}
             </Text>
+            <TouchableOpacity 
+              style={styles.progressButton}
+              onPress={() => router.push('/progress' as any)}
+            >
+              <Ionicons name="stats-chart" size={16} color="#4ECDC4" />
+              <Text style={styles.progressButtonText}>View Progress</Text>
+            </TouchableOpacity>
           </View>
 
           {/* Name Input */}
@@ -275,18 +446,110 @@ export default function Profile() {
             </View>
           </View>
 
-          {/* Benefits Info */}
-          <View style={styles.benefitsCard}>
-            <Ionicons name="information-circle" size={24} color="#4ECDC4" />
-            <View style={styles.benefitsContent}>
-              <Text style={styles.benefitsTitle}>Why add your profile?</Text>
-              <Text style={styles.benefitsText}>
-                {'\u2022'} Get personalized motivational messages during workouts{'\n'}
-                {'\u2022'} Track estimated calories burned{'\n'}
-                {'\u2022'} Receive tailored nutritional advice{'\n'}
-                {'\u2022'} Monitor your BMI and fitness progress
+          {/* Custom Motivational Messages */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.sectionTitle}>
+                <Ionicons name="megaphone-outline" size={18} color="#4ECDC4" /> Custom Messages
               </Text>
+              <TouchableOpacity 
+                style={styles.addButton}
+                onPress={() => setShowMessageModal(true)}
+              >
+                <Ionicons name="add" size={20} color="#4ECDC4" />
+              </TouchableOpacity>
             </View>
+            
+            <Text style={styles.sectionSubtitle}>
+              Add your own motivational messages to hear during workouts
+            </Text>
+
+            {profile.customMotivationalMessages.length === 0 ? (
+              <View style={styles.emptyMessages}>
+                <Ionicons name="chatbubble-outline" size={32} color="#2D2D2D" />
+                <Text style={styles.emptyText}>No custom messages yet</Text>
+                <Text style={styles.emptyHint}>Tap + to add your own!</Text>
+              </View>
+            ) : (
+              <View style={styles.messagesList}>
+                {profile.customMotivationalMessages.map((msg, index) => (
+                  <View key={index} style={styles.messageItem}>
+                    <Ionicons name="chatbubble" size={16} color="#4ECDC4" />
+                    <Text style={styles.messageText} numberOfLines={2}>{msg}</Text>
+                    <TouchableOpacity 
+                      onPress={() => removeCustomMessage(index)}
+                      style={styles.removeButton}
+                    >
+                      <Ionicons name="close-circle" size={20} color="#FF6B6B" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+
+          {/* Workout Reminders */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              <Ionicons name="notifications-outline" size={18} color="#4ECDC4" /> Workout Reminders
+            </Text>
+
+            <View style={styles.reminderToggle}>
+              <View style={styles.reminderToggleLeft}>
+                <Ionicons name="alarm-outline" size={24} color="#FFE66D" />
+                <Text style={styles.reminderToggleText}>Enable Reminders</Text>
+              </View>
+              <Switch
+                value={reminderEnabled}
+                onValueChange={setReminderEnabled}
+                trackColor={{ false: '#2D2D2D', true: '#4ECDC4' }}
+                thumbColor={reminderEnabled ? '#FFFFFF' : '#666'}
+              />
+            </View>
+
+            {reminderEnabled && (
+              <>
+                <View style={styles.inputGroup}>
+                  <Text style={styles.inputLabel}>Reminder Time</Text>
+                  <View style={styles.timeInputContainer}>
+                    <TextInput
+                      style={styles.timeInput}
+                      value={reminderTime}
+                      onChangeText={setReminderTime}
+                      placeholder="08:00"
+                      placeholderTextColor="#666"
+                      keyboardType="numbers-and-punctuation"
+                    />
+                    <Text style={styles.timeHint}>24-hour format (HH:MM)</Text>
+                  </View>
+                </View>
+
+                <View style={styles.inputGroup}>
+                  <Text style={styles.inputLabel}>Reminder Days</Text>
+                  <View style={styles.daysContainer}>
+                    {DAYS_OF_WEEK.map((day) => (
+                      <TouchableOpacity
+                        key={day.value}
+                        style={[
+                          styles.dayButton,
+                          reminderDays.includes(day.value) && styles.dayButtonSelected,
+                        ]}
+                        onPress={() => toggleReminderDay(day.value)}
+                      >
+                        <Text
+                          style={[
+                            styles.dayText,
+                            reminderDays.includes(day.value) && styles.dayTextSelected,
+                          ]}
+                        >
+                          {day.label}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+              </>
+            )}
           </View>
 
           {/* Save Button */}
@@ -298,6 +561,49 @@ export default function Profile() {
           <View style={styles.bottomSpacer} />
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Add Message Modal */}
+      <Modal
+        visible={showMessageModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowMessageModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Add Custom Message</Text>
+            <Text style={styles.modalSubtitle}>
+              Use {'{name}'} to include your name in the message
+            </Text>
+            <TextInput
+              style={styles.modalInput}
+              value={newMessage}
+              onChangeText={setNewMessage}
+              placeholder="e.g., You've got this {name}! Keep pushing!"
+              placeholderTextColor="#666"
+              multiline
+              numberOfLines={3}
+            />
+            <View style={styles.modalButtons}>
+              <TouchableOpacity 
+                style={styles.modalCancelButton}
+                onPress={() => {
+                  setNewMessage('');
+                  setShowMessageModal(false);
+                }}
+              >
+                <Text style={styles.modalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={styles.modalAddButton}
+                onPress={handleAddMessage}
+              >
+                <Text style={styles.modalAddText}>Add Message</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -335,7 +641,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 24,
   },
-  avatarCircle: {
+  avatarContainer: {
+    position: 'relative',
+    marginBottom: 12,
+  },
+  avatarImage: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 3,
+    borderColor: '#4ECDC4',
+  },
+  avatarPlaceholder: {
     width: 100,
     height: 100,
     borderRadius: 50,
@@ -344,21 +661,70 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 3,
     borderColor: '#4ECDC4',
-    marginBottom: 12,
+  },
+  avatarEditBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: '#4ECDC4',
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 3,
+    borderColor: '#121212',
   },
   greeting: {
     fontSize: 18,
     fontWeight: '600',
     color: '#FFFFFF',
+    marginBottom: 8,
+  },
+  progressButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1E1E1E',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#4ECDC4',
+  },
+  progressButtonText: {
+    color: '#4ECDC4',
+    marginLeft: 6,
+    fontWeight: '600',
   },
   section: {
     marginBottom: 24,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 16,
+    marginBottom: 4,
+  },
+  sectionSubtitle: {
+    fontSize: 12,
+    color: '#666',
+    marginBottom: 12,
+  },
+  addButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#1E1E1E',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#4ECDC4',
   },
   inputGroup: {
     marginBottom: 16,
@@ -478,29 +844,103 @@ const styles = StyleSheet.create({
     color: '#121212',
     fontWeight: '600',
   },
-  benefitsCard: {
-    backgroundColor: '#1A2A2A',
-    borderRadius: 16,
-    padding: 16,
+  emptyMessages: {
+    alignItems: 'center',
+    paddingVertical: 24,
+    backgroundColor: '#1E1E1E',
+    borderRadius: 12,
+  },
+  emptyText: {
+    color: '#666',
+    marginTop: 8,
+  },
+  emptyHint: {
+    color: '#4ECDC4',
+    fontSize: 12,
+    marginTop: 4,
+  },
+  messagesList: {
+    gap: 8,
+  },
+  messageItem: {
     flexDirection: 'row',
-    marginBottom: 20,
+    alignItems: 'center',
+    backgroundColor: '#1E1E1E',
+    padding: 12,
+    borderRadius: 12,
+  },
+  messageText: {
+    flex: 1,
+    color: '#CCCCCC',
+    marginLeft: 10,
+    fontSize: 14,
+  },
+  removeButton: {
+    padding: 4,
+  },
+  reminderToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#1E1E1E',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 16,
+  },
+  reminderToggleLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  reminderToggleText: {
+    color: '#FFFFFF',
+    marginLeft: 12,
+    fontSize: 16,
+  },
+  timeInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  timeInput: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 12,
+    padding: 14,
+    color: '#FFFFFF',
+    fontSize: 16,
     borderWidth: 1,
+    borderColor: '#2D2D2D',
+    width: 100,
+    textAlign: 'center',
+  },
+  timeHint: {
+    color: '#666',
+    marginLeft: 12,
+    fontSize: 12,
+  },
+  daysContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  dayButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#1E1E1E',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#2D2D2D',
+  },
+  dayButtonSelected: {
+    backgroundColor: '#4ECDC4',
     borderColor: '#4ECDC4',
   },
-  benefitsContent: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  benefitsTitle: {
-    color: '#4ECDC4',
-    fontSize: 14,
+  dayText: {
+    color: '#666',
+    fontSize: 12,
     fontWeight: '600',
-    marginBottom: 8,
   },
-  benefitsText: {
-    color: '#CCCCCC',
-    fontSize: 13,
-    lineHeight: 20,
+  dayTextSelected: {
+    color: '#121212',
   },
   saveButton: {
     backgroundColor: '#4ECDC4',
@@ -519,5 +959,65 @@ const styles = StyleSheet.create({
   },
   bottomSpacer: {
     height: 40,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalContent: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 20,
+    padding: 20,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 8,
+  },
+  modalSubtitle: {
+    fontSize: 13,
+    color: '#666',
+    marginBottom: 16,
+  },
+  modalInput: {
+    backgroundColor: '#121212',
+    borderRadius: 12,
+    padding: 14,
+    color: '#FFFFFF',
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#2D2D2D',
+    minHeight: 80,
+    textAlignVertical: 'top',
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    marginTop: 16,
+    gap: 12,
+  },
+  modalCancelButton: {
+    flex: 1,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: '#2D2D2D',
+    alignItems: 'center',
+  },
+  modalCancelText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+  },
+  modalAddButton: {
+    flex: 1,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: '#4ECDC4',
+    alignItems: 'center',
+  },
+  modalAddText: {
+    color: '#121212',
+    fontWeight: 'bold',
   },
 });
