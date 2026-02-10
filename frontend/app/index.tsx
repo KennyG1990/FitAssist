@@ -409,6 +409,43 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 'bold',
   },
+  blindWorkoutButton: {
+    backgroundColor: '#FFE66D',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  blindWorkoutContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  blindWorkoutIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: 'rgba(0,0,0,0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 14,
+  },
+  blindWorkoutTextContainer: {
+    flex: 1,
+  },
+  blindWorkoutTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#121212',
+    marginBottom: 2,
+  },
+  blindWorkoutSubtitle: {
+    fontSize: 12,
+    color: '#4A4A00',
+    lineHeight: 16,
+  },
   warningBanner: {
     flexDirection: 'row',
     alignItems: 'center',
