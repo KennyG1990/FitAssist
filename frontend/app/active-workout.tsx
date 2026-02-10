@@ -63,6 +63,47 @@ export default function ActiveWorkout() {
     }
   }, [currentWorkout, isWorkoutActive]);
 
+  // Update motivational message based on workout state
+  useEffect(() => {
+    if (!currentWorkout || !isWorkoutActive) return;
+    
+    const now = Date.now();
+    // Only update message every 5 seconds to avoid too frequent changes
+    if (now - lastMessageTime < 5000 && motivationalMessage) return;
+
+    const exercises = currentWorkout[currentPhase];
+    const warmupTotal = currentWorkout.warmup.length;
+    const mainTotal = currentWorkout.main.length;
+    const cooldownTotal = currentWorkout.cooldown.length;
+    const totalExercises = warmupTotal + mainTotal + cooldownTotal;
+
+    let completedExercises = 0;
+    if (currentPhase === 'warmup') {
+      completedExercises = currentExerciseIndex;
+    } else if (currentPhase === 'main') {
+      completedExercises = warmupTotal + currentExerciseIndex;
+    } else {
+      completedExercises = warmupTotal + mainTotal + currentExerciseIndex;
+    }
+    const progress = completedExercises / totalExercises;
+
+    let context: 'exercise' | 'rest' | 'halfway' | 'almostDone' | 'complete';
+    
+    if (isResting) {
+      context = 'rest';
+    } else if (progress >= 0.85) {
+      context = 'almostDone';
+    } else if (progress >= 0.45 && progress <= 0.55) {
+      context = 'halfway';
+    } else {
+      context = 'exercise';
+    }
+
+    const message = getMotivationalPrompt(context);
+    setMotivationalMessage(message);
+    setLastMessageTime(now);
+  }, [currentPhase, currentExerciseIndex, isResting, currentWorkout, isWorkoutActive]);
+
   if (!currentWorkout || !isWorkoutActive) {
     return null;
   }
@@ -107,10 +148,14 @@ export default function ActiveWorkout() {
   };
 
   const handleSkipExercise = () => {
+    setMotivationalMessage(''); // Reset to get new message
+    setLastMessageTime(0);
     nextExercise();
   };
 
   const handleTimerComplete = () => {
+    setMotivationalMessage(''); // Reset to get new message
+    setLastMessageTime(0);
     // Check if this was the last exercise in cooldown
     if (
       currentPhase === 'cooldown' &&
