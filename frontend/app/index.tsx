@@ -167,7 +167,7 @@ export default function Index() {
           <View style={styles.headerButtons}>
             <TouchableOpacity
               style={styles.headerButton}
-              onPress={() => router.push('/profile')}
+              onPress={() => router.push('/profile' as any)}
             >
               <Ionicons name="person-circle-outline" size={26} color="#FFFFFF" />
             </TouchableOpacity>
