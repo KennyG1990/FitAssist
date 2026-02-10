@@ -25,7 +25,7 @@ export type MuscleGroup =
   | 'adductors'
   | 'abductors';
 
-export type WorkoutType = 'hiit' | 'cardio' | 'power' | 'strength' | 'mobility';
+export type WorkoutType = 'hiit' | 'cardio' | 'power' | 'strength' | 'mobility' | 'interval';
 export type Intensity = 'beginner' | 'intermediate' | 'advanced';
 export type ExerciseCategory = 'warmup' | 'main' | 'cooldown';
 
