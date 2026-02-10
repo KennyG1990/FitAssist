@@ -64,10 +64,6 @@ export default function Index() {
   }, []);
 
   const handleGenerate = () => {
-    if (selectedMuscleGroups.length === 0) {
-      alert('Please select at least one muscle group');
-      return;
-    }
     generateWorkout();
     router.push('/workout-preview');
   };
