@@ -117,18 +117,16 @@ export default function WorkoutComplete() {
           },
         ]}
       >
-        {[...Array(20)].map((_, i) => (
+        {CONFETTI_DATA.map((confetti, i) => (
           <View
             key={i}
             style={[
               styles.confetti,
               {
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 40}%`,
-                backgroundColor: ['#4ECDC4', '#FFE66D', '#FF6B6B', '#95E1D3', '#DDA0DD'][
-                  i % 5
-                ],
-                transform: [{ rotate: `${Math.random() * 360}deg` }],
+                left: `${confetti.left}%`,
+                top: `${confetti.top}%`,
+                backgroundColor: confetti.color,
+                transform: [{ rotate: `${confetti.rotation}deg` }],
               },
             ]}
           />
