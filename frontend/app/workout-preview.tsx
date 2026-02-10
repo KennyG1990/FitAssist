@@ -159,6 +159,39 @@ export default function WorkoutPreview() {
           </View>
         </View>
 
+        {/* Calorie Estimate - Only if profile is set */}
+        {isProfileComplete && (
+          <View style={styles.calorieCard}>
+            <View style={styles.calorieHeader}>
+              <Ionicons name="flame" size={24} color="#FF6B6B" />
+              <Text style={styles.calorieTitle}>Estimated Calories</Text>
+            </View>
+            <View style={styles.calorieContent}>
+              <Text style={styles.calorieValue}>
+                ~{getCaloriesBurned(selectedWorkoutType, selectedDuration, selectedIntensity)}
+              </Text>
+              <Text style={styles.calorieUnit}>kcal</Text>
+            </View>
+            <Text style={styles.calorieNote}>
+              Based on your profile ({profile.weight}kg, {selectedDuration} min {selectedWorkoutType})
+            </Text>
+          </View>
+        )}
+
+        {/* Nutritional Advice */}
+        <View style={styles.nutritionSection}>
+          <View style={styles.nutritionHeader}>
+            <Ionicons name="nutrition" size={20} color="#95E1D3" />
+            <Text style={styles.nutritionTitle}>Nutrition Tips for {selectedWorkoutType.toUpperCase()}</Text>
+          </View>
+          {getNutritionalAdvice(selectedWorkoutType).slice(0, 3).map((advice, idx) => (
+            <View key={idx} style={styles.nutritionItem}>
+              <View style={styles.nutritionBullet} />
+              <Text style={styles.nutritionText}>{advice}</Text>
+            </View>
+          ))}
+        </View>
+
         {/* Warmup Section */}
         <View style={styles.phaseSection}>
           <View style={styles.phaseHeader}>
