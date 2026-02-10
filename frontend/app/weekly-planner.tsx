@@ -157,11 +157,25 @@ export default function WeeklyPlanner() {
     const restDays = currentPlan.days.filter(d => d.isRestDay);
     const totalMinutes = workoutDays.reduce((sum, d) => sum + d.duration, 0);
     
-    // Count workout types
+    // Count workout types - use a more detailed approach
     const typeCounts: { [key: string]: number } = {};
     workoutDays.forEach(day => {
       typeCounts[day.workoutType] = (typeCounts[day.workoutType] || 0) + 1;
     });
+    
+    // Also check for user's custom selections to provide more accurate summary
+    const customSelections: { [key: string]: number } = {};
+    Object.entries(dayWorkoutTypes).forEach(([dayIdx, types]) => {
+      const dayIndex = parseInt(dayIdx);
+      if (workoutDays.some(d => currentPlan.days.indexOf(d) === dayIndex)) {
+        types.forEach(type => {
+          customSelections[type] = (customSelections[type] || 0) + 1;
+        });
+      }
+    });
+    
+    // Use custom selections if they exist, otherwise use generated types
+    const countsToUse = Object.keys(customSelections).length > 0 ? customSelections : typeCounts;
 
     // Analyze muscle group coverage
     const allTargetedMuscles = new Set<MuscleGroup>();
@@ -189,7 +203,7 @@ export default function WeeklyPlanner() {
     summary += '. ';
 
     // Describe workout mix
-    const types = Object.entries(typeCounts);
+    const types = Object.entries(countsToUse);
     if (types.length === 1) {
       const [type, count] = types[0];
       summary += `You'll be crushing ${count} ${type} session${count !== 1 ? 's' : ''}. `;
