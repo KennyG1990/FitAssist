@@ -1,0 +1,1143 @@
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  SafeAreaView,
+  Modal,
+  TextInput,
+  Alert,
+  Dimensions,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { useWeeklyPlanStore, DayPlan } from '../src/store/weeklyPlanStore';
+import { useProfileStore } from '../src/store/profileStore';
+import {
+  MuscleGroup,
+  WorkoutType,
+  Intensity,
+  MUSCLE_GROUP_DISPLAY,
+  BODY_PARTS,
+  getMuscleGroupsByBodyPart,
+} from '../src/data/exerciseDatabase';
+
+const { width } = Dimensions.get('window');
+
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const FULL_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+const WORKOUT_TYPES: { type: WorkoutType; label: string; color: string }[] = [
+  { type: 'hiit', label: 'HIIT', color: '#FF6B6B' },
+  { type: 'cardio', label: 'Cardio', color: '#4ECDC4' },
+  { type: 'power', label: 'Power', color: '#FFE66D' },
+  { type: 'strength', label: 'Strength', color: '#95E1D3' },
+  { type: 'mobility', label: 'Mobility', color: '#DDA0DD' },
+];
+
+const INTENSITIES: Intensity[] = ['beginner', 'intermediate', 'advanced'];
+const DURATIONS = [15, 20, 30, 45, 60];
+
+export default function WeeklyPlanner() {
+  const {
+    currentPlan,
+    savedPlans,
+    planMode,
+    autoSettings,
+    setPlanMode,
+    updateAutoSettings,
+    generateAutoPlan,
+    createEmptyPlan,
+    updateDayPlan,
+    toggleRestDay,
+    savePlan,
+    loadPlans,
+    loadPlan,
+    deletePlan,
+    exportToCalendar,
+    getDayMacros,
+  } = useWeeklyPlanStore();
+
+  const { profile, loadProfile } = useProfileStore();
+
+  const [showSaveModal, setShowSaveModal] = useState(false);
+  const [showDayModal, setShowDayModal] = useState(false);
+  const [showSavedPlansModal, setShowSavedPlansModal] = useState(false);
+  const [selectedDayIndex, setSelectedDayIndex] = useState<number | null>(null);
+  const [planName, setPlanName] = useState('');
+
+  useEffect(() => {
+    loadProfile();
+    loadPlans();
+  }, []);
+
+  const handleGenerate = () => {
+    const weight = profile.weight || 70;
+    if (planMode === 'auto') {
+      generateAutoPlan(weight);
+    } else {
+      createEmptyPlan();
+    }
+  };
+
+  const handleSavePlan = async () => {
+    if (planName.trim()) {
+      await savePlan(planName.trim());
+      setShowSaveModal(false);
+      setPlanName('');
+      Alert.alert('Success', 'Plan saved successfully!');
+    }
+  };
+
+  const handleExportCalendar = async () => {
+    const success = await exportToCalendar();
+    if (success) {
+      Alert.alert('Success', 'Workouts exported to your calendar!');
+    } else {
+      Alert.alert('Error', 'Failed to export to calendar. Please check permissions.');
+    }
+  };
+
+  const handleDayPress = (dayIndex: number) => {
+    setSelectedDayIndex(dayIndex);
+    setShowDayModal(true);
+  };
+
+  const selectedDay = selectedDayIndex !== null && currentPlan ? currentPlan.days[selectedDayIndex] : null;
+
+  const toggleWorkoutDay = (day: number) => {
+    const newDays = autoSettings.workoutDays.includes(day)
+      ? autoSettings.workoutDays.filter((d) => d !== day)
+      : [...autoSettings.workoutDays, day].sort();
+    updateAutoSettings({ workoutDays: newDays });
+  };
+
+  const toggleFocusArea = (muscle: MuscleGroup) => {
+    const newAreas = autoSettings.focusAreas.includes(muscle)
+      ? autoSettings.focusAreas.filter((m) => m !== muscle)
+      : [...autoSettings.focusAreas, muscle];
+    updateAutoSettings({ focusAreas: newAreas });
+  };
+
+  const togglePreferredType = (type: WorkoutType) => {
+    const newTypes = autoSettings.preferredWorkoutTypes.includes(type)
+      ? autoSettings.preferredWorkoutTypes.filter((t) => t !== type)
+      : [...autoSettings.preferredWorkoutTypes, type];
+    if (newTypes.length > 0) {
+      updateAutoSettings({ preferredWorkoutTypes: newTypes });
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+            <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Weekly Planner</Text>
+          <TouchableOpacity onPress={() => setShowSavedPlansModal(true)} style={styles.savedButton}>
+            <Ionicons name="folder-outline" size={24} color="#4ECDC4" />
+          </TouchableOpacity>
+        </View>
+
+        {/* Mode Toggle */}
+        <View style={styles.modeToggle}>
+          <TouchableOpacity
+            style={[styles.modeButton, planMode === 'auto' && styles.modeButtonActive]}
+            onPress={() => setPlanMode('auto')}
+          >
+            <Ionicons name="flash" size={20} color={planMode === 'auto' ? '#121212' : '#666'} />
+            <Text style={[styles.modeText, planMode === 'auto' && styles.modeTextActive]}>
+              Auto Generate
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.modeButton, planMode === 'manual' && styles.modeButtonActive]}
+            onPress={() => setPlanMode('manual')}
+          >
+            <Ionicons name="construct" size={20} color={planMode === 'manual' ? '#121212' : '#666'} />
+            <Text style={[styles.modeText, planMode === 'manual' && styles.modeTextActive]}>
+              Manual Plan
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Auto Settings */}
+        {planMode === 'auto' && (
+          <View style={styles.settingsSection}>
+            <Text style={styles.sectionTitle}>Auto-Generate Settings</Text>
+
+            {/* Workout Days */}
+            <View style={styles.settingGroup}>
+              <Text style={styles.settingLabel}>Workout Days</Text>
+              <View style={styles.daysRow}>
+                {DAY_NAMES.map((day, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    style={[
+                      styles.dayChip,
+                      autoSettings.workoutDays.includes(index) && styles.dayChipSelected,
+                    ]}
+                    onPress={() => toggleWorkoutDay(index)}
+                  >
+                    <Text
+                      style={[
+                        styles.dayChipText,
+                        autoSettings.workoutDays.includes(index) && styles.dayChipTextSelected,
+                      ]}
+                    >
+                      {day}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {/* Preferred Workout Types */}
+            <View style={styles.settingGroup}>
+              <Text style={styles.settingLabel}>Preferred Workout Types</Text>
+              <View style={styles.typesRow}>
+                {WORKOUT_TYPES.map(({ type, label, color }) => (
+                  <TouchableOpacity
+                    key={type}
+                    style={[
+                      styles.typeChip,
+                      autoSettings.preferredWorkoutTypes.includes(type) && {
+                        backgroundColor: color,
+                        borderColor: color,
+                      },
+                    ]}
+                    onPress={() => togglePreferredType(type)}
+                  >
+                    <Text
+                      style={[
+                        styles.typeChipText,
+                        autoSettings.preferredWorkoutTypes.includes(type) && styles.typeChipTextSelected,
+                      ]}
+                    >
+                      {label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {/* Intensity */}
+            <View style={styles.settingGroup}>
+              <Text style={styles.settingLabel}>Intensity</Text>
+              <View style={styles.intensityRow}>
+                {INTENSITIES.map((intensity) => (
+                  <TouchableOpacity
+                    key={intensity}
+                    style={[
+                      styles.intensityChip,
+                      autoSettings.intensity === intensity && styles.intensityChipSelected,
+                    ]}
+                    onPress={() => updateAutoSettings({ intensity })}
+                  >
+                    <Text
+                      style={[
+                        styles.intensityChipText,
+                        autoSettings.intensity === intensity && styles.intensityChipTextSelected,
+                      ]}
+                    >
+                      {intensity.charAt(0).toUpperCase() + intensity.slice(1)}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {/* Duration Per Day */}
+            <View style={styles.settingGroup}>
+              <Text style={styles.settingLabel}>Duration Per Workout</Text>
+              <View style={styles.durationRow}>
+                {DURATIONS.map((duration) => (
+                  <TouchableOpacity
+                    key={duration}
+                    style={[
+                      styles.durationChip,
+                      autoSettings.durationPerDay === duration && styles.durationChipSelected,
+                    ]}
+                    onPress={() => updateAutoSettings({ durationPerDay: duration })}
+                  >
+                    <Text
+                      style={[
+                        styles.durationChipText,
+                        autoSettings.durationPerDay === duration && styles.durationChipTextSelected,
+                      ]}
+                    >
+                      {duration}m
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          </View>
+        )}
+
+        {/* Generate Button */}
+        <TouchableOpacity style={styles.generateButton} onPress={handleGenerate}>
+          <Ionicons name="sparkles" size={24} color="#121212" />
+          <Text style={styles.generateButtonText}>
+            {planMode === 'auto' ? 'Generate Plan' : 'Create Empty Plan'}
+          </Text>
+        </TouchableOpacity>
+
+        {/* Current Plan Display */}
+        {currentPlan && (
+          <>
+            <View style={styles.planHeader}>
+              <Text style={styles.planTitle}>{currentPlan.name}</Text>
+              <View style={styles.planActions}>
+                <TouchableOpacity
+                  style={styles.actionButton}
+                  onPress={() => {
+                    setPlanName(currentPlan.name);
+                    setShowSaveModal(true);
+                  }}
+                >
+                  <Ionicons name="save-outline" size={20} color="#4ECDC4" />
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.actionButton} onPress={handleExportCalendar}>
+                  <Ionicons name="calendar-outline" size={20} color="#FFE66D" />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.actionButton}
+                  onPress={() => router.push('/meal-plan' as any)}
+                >
+                  <Ionicons name="nutrition-outline" size={20} color="#95E1D3" />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Week Overview */}
+            <View style={styles.weekOverview}>
+              {currentPlan.days.map((day, index) => {
+                const typeColor = day.isRestDay
+                  ? '#2D2D2D'
+                  : WORKOUT_TYPES.find((t) => t.type === day.workoutType)?.color || '#4ECDC4';
+
+                return (
+                  <TouchableOpacity
+                    key={index}
+                    style={[styles.dayCard, { borderColor: typeColor }]}
+                    onPress={() => handleDayPress(index)}
+                  >
+                    <Text style={styles.dayName}>{DAY_NAMES[index]}</Text>
+                    {day.isRestDay ? (
+                      <View style={styles.restDayContent}>
+                        <Ionicons name="bed-outline" size={24} color="#666" />
+                        <Text style={styles.restText}>Rest</Text>
+                      </View>
+                    ) : (
+                      <View style={styles.workoutDayContent}>
+                        <View style={[styles.workoutTypeBadge, { backgroundColor: typeColor }]}>
+                          <Text style={styles.workoutTypeText}>
+                            {day.workoutType.slice(0, 3).toUpperCase()}
+                          </Text>
+                        </View>
+                        <Text style={styles.durationText}>{day.duration}m</Text>
+                        <Text style={styles.muscleCount}>
+                          {day.muscleGroups.length} muscles
+                        </Text>
+                      </View>
+                    )}
+                    {day.isCompleted && (
+                      <View style={styles.completedBadge}>
+                        <Ionicons name="checkmark-circle" size={16} color="#4ECDC4" />
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {/* Weekly Summary */}
+            <View style={styles.weeklySummary}>
+              <Text style={styles.summaryTitle}>Weekly Summary</Text>
+              <View style={styles.summaryStats}>
+                <View style={styles.summaryStat}>
+                  <Ionicons name="fitness" size={24} color="#4ECDC4" />
+                  <Text style={styles.summaryValue}>
+                    {currentPlan.days.filter((d) => !d.isRestDay).length}
+                  </Text>
+                  <Text style={styles.summaryLabel}>Workouts</Text>
+                </View>
+                <View style={styles.summaryStat}>
+                  <Ionicons name="time" size={24} color="#FFE66D" />
+                  <Text style={styles.summaryValue}>
+                    {currentPlan.days.reduce((sum, d) => sum + d.duration, 0)}
+                  </Text>
+                  <Text style={styles.summaryLabel}>Minutes</Text>
+                </View>
+                <View style={styles.summaryStat}>
+                  <Ionicons name="bed" size={24} color="#95E1D3" />
+                  <Text style={styles.summaryValue}>
+                    {currentPlan.days.filter((d) => d.isRestDay).length}
+                  </Text>
+                  <Text style={styles.summaryLabel}>Rest Days</Text>
+                </View>
+              </View>
+            </View>
+          </>
+        )}
+
+        <View style={styles.bottomSpacer} />
+      </ScrollView>
+
+      {/* Day Edit Modal */}
+      <Modal visible={showDayModal} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            {selectedDay && selectedDayIndex !== null && (
+              <>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>{FULL_DAY_NAMES[selectedDayIndex]}</Text>
+                  <TouchableOpacity onPress={() => setShowDayModal(false)}>
+                    <Ionicons name="close" size={24} color="#FFFFFF" />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Rest Day Toggle */}
+                <TouchableOpacity
+                  style={styles.restDayToggle}
+                  onPress={() => toggleRestDay(selectedDayIndex)}
+                >
+                  <Ionicons
+                    name={selectedDay.isRestDay ? 'checkbox' : 'square-outline'}
+                    size={24}
+                    color={selectedDay.isRestDay ? '#FFE66D' : '#666'}
+                  />
+                  <Text style={styles.restDayToggleText}>Rest Day</Text>
+                </TouchableOpacity>
+
+                {!selectedDay.isRestDay && (
+                  <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+                    {/* Workout Type */}
+                    <View style={styles.modalSection}>
+                      <Text style={styles.modalSectionTitle}>Workout Type</Text>
+                      <View style={styles.modalTypesRow}>
+                        {WORKOUT_TYPES.map(({ type, label, color }) => (
+                          <TouchableOpacity
+                            key={type}
+                            style={[
+                              styles.modalTypeChip,
+                              selectedDay.workoutType === type && {
+                                backgroundColor: color,
+                                borderColor: color,
+                              },
+                            ]}
+                            onPress={() =>
+                              updateDayPlan(selectedDayIndex, { workoutType: type })
+                            }
+                          >
+                            <Text
+                              style={[
+                                styles.modalTypeText,
+                                selectedDay.workoutType === type && styles.modalTypeTextSelected,
+                              ]}
+                            >
+                              {label}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </View>
+
+                    {/* Duration */}
+                    <View style={styles.modalSection}>
+                      <Text style={styles.modalSectionTitle}>Duration</Text>
+                      <View style={styles.modalDurationRow}>
+                        {DURATIONS.map((duration) => (
+                          <TouchableOpacity
+                            key={duration}
+                            style={[
+                              styles.modalDurationChip,
+                              selectedDay.duration === duration && styles.modalDurationChipSelected,
+                            ]}
+                            onPress={() =>
+                              updateDayPlan(selectedDayIndex, { duration })
+                            }
+                          >
+                            <Text
+                              style={[
+                                styles.modalDurationText,
+                                selectedDay.duration === duration && styles.modalDurationTextSelected,
+                              ]}
+                            >
+                              {duration}m
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </View>
+
+                    {/* Muscle Groups */}
+                    <View style={styles.modalSection}>
+                      <Text style={styles.modalSectionTitle}>Target Muscles</Text>
+                      {BODY_PARTS.map((bodyPart) => (
+                        <View key={bodyPart} style={styles.muscleGroupSection}>
+                          <Text style={styles.bodyPartLabel}>{bodyPart}</Text>
+                          <View style={styles.muscleChipsRow}>
+                            {getMuscleGroupsByBodyPart(bodyPart).map((mg) => (
+                              <TouchableOpacity
+                                key={mg}
+                                style={[
+                                  styles.muscleChip,
+                                  selectedDay.muscleGroups.includes(mg) && styles.muscleChipSelected,
+                                ]}
+                                onPress={() => {
+                                  const newMuscles = selectedDay.muscleGroups.includes(mg)
+                                    ? selectedDay.muscleGroups.filter((m) => m !== mg)
+                                    : [...selectedDay.muscleGroups, mg];
+                                  updateDayPlan(selectedDayIndex, { muscleGroups: newMuscles });
+                                }}
+                              >
+                                <Text
+                                  style={[
+                                    styles.muscleChipText,
+                                    selectedDay.muscleGroups.includes(mg) && styles.muscleChipTextSelected,
+                                  ]}
+                                >
+                                  {MUSCLE_GROUP_DISPLAY[mg].name}
+                                </Text>
+                              </TouchableOpacity>
+                            ))}
+                          </View>
+                        </View>
+                      ))}
+                    </View>
+
+                    {/* Exercises Preview */}
+                    <View style={styles.modalSection}>
+                      <Text style={styles.modalSectionTitle}>
+                        Exercises ({selectedDay.exercises.length})
+                      </Text>
+                      <TouchableOpacity
+                        style={styles.viewExercisesButton}
+                        onPress={() => {
+                          setShowDayModal(false);
+                          router.push(`/day-exercises?day=${selectedDayIndex}` as any);
+                        }}
+                      >
+                        <Text style={styles.viewExercisesText}>View & Edit Exercises</Text>
+                        <Ionicons name="chevron-forward" size={20} color="#4ECDC4" />
+                      </TouchableOpacity>
+                    </View>
+                  </ScrollView>
+                )}
+
+                <TouchableOpacity
+                  style={styles.modalDoneButton}
+                  onPress={() => setShowDayModal(false)}
+                >
+                  <Text style={styles.modalDoneText}>Done</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
+
+      {/* Save Plan Modal */}
+      <Modal visible={showSaveModal} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.saveModalContent}>
+            <Text style={styles.saveModalTitle}>Save Plan</Text>
+            <TextInput
+              style={styles.saveInput}
+              value={planName}
+              onChangeText={setPlanName}
+              placeholder="Enter plan name"
+              placeholderTextColor="#666"
+            />
+            <View style={styles.saveModalButtons}>
+              <TouchableOpacity
+                style={styles.saveCancelButton}
+                onPress={() => setShowSaveModal(false)}
+              >
+                <Text style={styles.saveCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.saveConfirmButton} onPress={handleSavePlan}>
+                <Text style={styles.saveConfirmText}>Save</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Saved Plans Modal */}
+      <Modal visible={showSavedPlansModal} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.savedPlansContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Saved Plans</Text>
+              <TouchableOpacity onPress={() => setShowSavedPlansModal(false)}>
+                <Ionicons name="close" size={24} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
+
+            {savedPlans.length === 0 ? (
+              <View style={styles.emptyPlans}>
+                <Ionicons name="folder-open-outline" size={48} color="#2D2D2D" />
+                <Text style={styles.emptyPlansText}>No saved plans yet</Text>
+              </View>
+            ) : (
+              <ScrollView style={styles.savedPlansList}>
+                {savedPlans.map((plan) => (
+                  <View key={plan.id} style={styles.savedPlanItem}>
+                    <TouchableOpacity
+                      style={styles.savedPlanInfo}
+                      onPress={() => {
+                        loadPlan(plan.id);
+                        setShowSavedPlansModal(false);
+                      }}
+                    >
+                      <Text style={styles.savedPlanName}>{plan.name}</Text>
+                      <Text style={styles.savedPlanDate}>
+                        {new Date(plan.createdAt).toLocaleDateString()}
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => {
+                        Alert.alert('Delete Plan', 'Are you sure?', [
+                          { text: 'Cancel', style: 'cancel' },
+                          { text: 'Delete', style: 'destructive', onPress: () => deletePlan(plan.id) },
+                        ]);
+                      }}
+                    >
+                      <Ionicons name="trash-outline" size={20} color="#FF6B6B" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </ScrollView>
+            )}
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#121212',
+  },
+  scrollView: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 16,
+  },
+  backButton: {
+    padding: 4,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+  },
+  savedButton: {
+    padding: 4,
+  },
+  modeToggle: {
+    flexDirection: 'row',
+    backgroundColor: '#1E1E1E',
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: 20,
+  },
+  modeButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    borderRadius: 8,
+    gap: 8,
+  },
+  modeButtonActive: {
+    backgroundColor: '#4ECDC4',
+  },
+  modeText: {
+    color: '#666',
+    fontWeight: '600',
+  },
+  modeTextActive: {
+    color: '#121212',
+  },
+  settingsSection: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 16,
+  },
+  settingGroup: {
+    marginBottom: 16,
+  },
+  settingLabel: {
+    color: '#95A5A6',
+    fontSize: 13,
+    marginBottom: 10,
+  },
+  daysRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  dayChip: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#2D2D2D',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  dayChipSelected: {
+    backgroundColor: '#4ECDC4',
+  },
+  dayChipText: {
+    color: '#666',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  dayChipTextSelected: {
+    color: '#121212',
+  },
+  typesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  typeChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 16,
+    backgroundColor: '#2D2D2D',
+    borderWidth: 1,
+    borderColor: '#3D3D3D',
+  },
+  typeChipText: {
+    color: '#CCCCCC',
+    fontSize: 13,
+  },
+  typeChipTextSelected: {
+    color: '#121212',
+    fontWeight: '600',
+  },
+  intensityRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  intensityChip: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: '#2D2D2D',
+    alignItems: 'center',
+  },
+  intensityChipSelected: {
+    backgroundColor: '#4ECDC4',
+  },
+  intensityChipText: {
+    color: '#CCCCCC',
+    fontSize: 13,
+  },
+  intensityChipTextSelected: {
+    color: '#121212',
+    fontWeight: '600',
+  },
+  durationRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  durationChip: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: '#2D2D2D',
+    alignItems: 'center',
+  },
+  durationChipSelected: {
+    backgroundColor: '#4ECDC4',
+  },
+  durationChipText: {
+    color: '#CCCCCC',
+    fontSize: 13,
+  },
+  durationChipTextSelected: {
+    color: '#121212',
+    fontWeight: '600',
+  },
+  generateButton: {
+    backgroundColor: '#4ECDC4',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 16,
+    marginBottom: 24,
+  },
+  generateButtonText: {
+    color: '#121212',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginLeft: 10,
+  },
+  planHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  planTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+  },
+  planActions: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  actionButton: {
+    padding: 8,
+    backgroundColor: '#1E1E1E',
+    borderRadius: 8,
+  },
+  weekOverview: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 20,
+  },
+  dayCard: {
+    width: (width - 48) / 4,
+    backgroundColor: '#1E1E1E',
+    borderRadius: 12,
+    padding: 10,
+    alignItems: 'center',
+    borderWidth: 2,
+    position: 'relative',
+  },
+  dayName: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 12,
+    marginBottom: 8,
+  },
+  restDayContent: {
+    alignItems: 'center',
+  },
+  restText: {
+    color: '#666',
+    fontSize: 10,
+    marginTop: 4,
+  },
+  workoutDayContent: {
+    alignItems: 'center',
+  },
+  workoutTypeBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginBottom: 4,
+  },
+  workoutTypeText: {
+    color: '#121212',
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+  durationText: {
+    color: '#CCCCCC',
+    fontSize: 11,
+  },
+  muscleCount: {
+    color: '#666',
+    fontSize: 9,
+    marginTop: 2,
+  },
+  completedBadge: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+  },
+  weeklySummary: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+  },
+  summaryTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    marginBottom: 16,
+  },
+  summaryStats: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  summaryStat: {
+    alignItems: 'center',
+  },
+  summaryValue: {
+    color: '#FFFFFF',
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginTop: 8,
+  },
+  summaryLabel: {
+    color: '#666',
+    fontSize: 11,
+    marginTop: 4,
+  },
+  bottomSpacer: {
+    height: 40,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: '#1E1E1E',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 20,
+    maxHeight: '85%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+  },
+  restDayToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#2D2D2D',
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 16,
+  },
+  restDayToggleText: {
+    color: '#FFFFFF',
+    marginLeft: 12,
+    fontSize: 16,
+  },
+  modalScroll: {
+    maxHeight: 400,
+  },
+  modalSection: {
+    marginBottom: 20,
+  },
+  modalSectionTitle: {
+    color: '#4ECDC4',
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 12,
+  },
+  modalTypesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  modalTypeChip: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: '#2D2D2D',
+    borderWidth: 1,
+    borderColor: '#3D3D3D',
+  },
+  modalTypeText: {
+    color: '#CCCCCC',
+    fontSize: 14,
+  },
+  modalTypeTextSelected: {
+    color: '#121212',
+    fontWeight: '600',
+  },
+  modalDurationRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  modalDurationChip: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 10,
+    backgroundColor: '#2D2D2D',
+    alignItems: 'center',
+  },
+  modalDurationChipSelected: {
+    backgroundColor: '#4ECDC4',
+  },
+  modalDurationText: {
+    color: '#CCCCCC',
+    fontSize: 14,
+  },
+  modalDurationTextSelected: {
+    color: '#121212',
+    fontWeight: '600',
+  },
+  muscleGroupSection: {
+    marginBottom: 12,
+  },
+  bodyPartLabel: {
+    color: '#95A5A6',
+    fontSize: 12,
+    marginBottom: 8,
+  },
+  muscleChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  muscleChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 12,
+    backgroundColor: '#2D2D2D',
+  },
+  muscleChipSelected: {
+    backgroundColor: '#4ECDC4',
+  },
+  muscleChipText: {
+    color: '#CCCCCC',
+    fontSize: 12,
+  },
+  muscleChipTextSelected: {
+    color: '#121212',
+    fontWeight: '600',
+  },
+  viewExercisesButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#2D2D2D',
+    padding: 14,
+    borderRadius: 12,
+  },
+  viewExercisesText: {
+    color: '#4ECDC4',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  modalDoneButton: {
+    backgroundColor: '#4ECDC4',
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  modalDoneText: {
+    color: '#121212',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  saveModalContent: {
+    backgroundColor: '#1E1E1E',
+    margin: 20,
+    borderRadius: 20,
+    padding: 20,
+  },
+  saveModalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 16,
+  },
+  saveInput: {
+    backgroundColor: '#2D2D2D',
+    borderRadius: 12,
+    padding: 14,
+    color: '#FFFFFF',
+    fontSize: 16,
+  },
+  saveModalButtons: {
+    flexDirection: 'row',
+    marginTop: 16,
+    gap: 12,
+  },
+  saveCancelButton: {
+    flex: 1,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: '#2D2D2D',
+    alignItems: 'center',
+  },
+  saveCancelText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+  },
+  saveConfirmButton: {
+    flex: 1,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: '#4ECDC4',
+    alignItems: 'center',
+  },
+  saveConfirmText: {
+    color: '#121212',
+    fontWeight: 'bold',
+  },
+  savedPlansContent: {
+    backgroundColor: '#1E1E1E',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 20,
+    maxHeight: '60%',
+  },
+  emptyPlans: {
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyPlansText: {
+    color: '#666',
+    marginTop: 12,
+  },
+  savedPlansList: {
+    marginTop: 16,
+  },
+  savedPlanItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#2D2D2D',
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 10,
+  },
+  savedPlanInfo: {
+    flex: 1,
+  },
+  savedPlanName: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  savedPlanDate: {
+    color: '#666',
+    fontSize: 12,
+    marginTop: 4,
+  },
+});
