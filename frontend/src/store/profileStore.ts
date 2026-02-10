@@ -9,16 +9,32 @@ export interface UserProfile {
   weight: number | null; // in kg
   gender: 'male' | 'female' | 'other' | null;
   fitnessGoal: 'lose_weight' | 'build_muscle' | 'maintain' | 'improve_endurance' | null;
+  avatar: string | null; // base64 image
+  customMotivationalMessages: string[];
+  reminderEnabled: boolean;
+  reminderTime: string; // HH:MM format
+  reminderDays: number[]; // 0=Sunday, 1=Monday, etc.
+}
+
+export interface WeightEntry {
+  date: string;
+  weight: number;
 }
 
 interface ProfileState {
   profile: UserProfile;
   isProfileComplete: boolean;
+  weightHistory: WeightEntry[];
   
   // Actions
   updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
   loadProfile: () => Promise<void>;
   clearProfile: () => Promise<void>;
+  setAvatar: (base64: string | null) => Promise<void>;
+  addCustomMessage: (message: string) => Promise<void>;
+  removeCustomMessage: (index: number) => Promise<void>;
+  addWeightEntry: (weight: number) => Promise<void>;
+  loadWeightHistory: () => Promise<void>;
   
   // Calculations
   getBMI: () => number | null;
@@ -29,6 +45,7 @@ interface ProfileState {
 }
 
 const PROFILE_KEY = 'user_profile';
+const WEIGHT_HISTORY_KEY = 'weight_history';
 
 // MET values for different workout types and intensities
 // MET = Metabolic Equivalent of Task
