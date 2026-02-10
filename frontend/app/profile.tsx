@@ -497,6 +497,15 @@ export default function Profile() {
             <Text style={styles.sectionTitle}>
               <Ionicons name="notifications-outline" size={18} color="#4ECDC4" /> Workout Reminders
             </Text>
+            
+            {Platform.OS === 'web' && (
+              <View style={styles.webNotice}>
+                <Ionicons name="information-circle-outline" size={16} color="#FFE66D" />
+                <Text style={styles.webNoticeText}>
+                  Reminders only work on mobile devices. Your settings will be saved.
+                </Text>
+              </View>
+            )}
 
             <View style={styles.reminderToggle}>
               <View style={styles.reminderToggleLeft}>
