@@ -174,18 +174,9 @@ function FindPeople() {
 
   const addFriend = async (username: string) => {
       try {
-        const token = await getToken();
-        const res = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/social/friends/${username}`, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) {
-            Alert.alert('Success', `Added ${username} as a friend!`);
-            // Refresh or update UI
-        } else {
-            const data = await res.json();
-            Alert.alert('Error', data.detail);
-        }
+        // TODO: Implement proper authentication
+        console.log(`Adding friend: ${username}`);
+        Alert.alert('Info', 'Friend functionality not yet implemented');
       } catch (err) {
           Alert.alert('Error', 'Failed to add friend');
       }
