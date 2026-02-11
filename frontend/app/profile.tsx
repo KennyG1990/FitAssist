@@ -289,6 +289,9 @@ export default function Profile() {
             </TouchableOpacity>
             <Text style={styles.headerTitle}>My Profile</Text>
             {user ? (
+              <TouchableOpacity onPress={() => router.push('/subscription' as any)} style={styles.clearButton}>
+                <Ionicons name="star" size={20} color="#FFD700" />
+              </TouchableOpacity>
               <TouchableOpacity onPress={() => logout()} style={styles.clearButton}>
                 <Ionicons name="log-out-outline" size={20} color="#FF6B6B" />
               </TouchableOpacity>
