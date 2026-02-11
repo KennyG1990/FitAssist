@@ -80,6 +80,12 @@ interface WeeklyPlanState {
   // Macro calculations
   getDayMacros: (dayIndex: number, userWeight: number, userGoal: string) => MacroRecommendation;
   getWeeklyMacros: (userWeight: number, userGoal: string) => MacroRecommendation[];
+  
+  // Calendar-aware helpers
+  getTodayWorkout: () => DayPlan | null;
+  isCurrentWeek: () => boolean;
+  getTodayDayIndex: () => number;
+  getDateForDay: (dayIndex: number) => string; // Returns formatted date like "Feb 10"
 }
 
 const PLANS_KEY = 'weekly_plans';
