@@ -162,12 +162,15 @@ function formatDate(date: Date): string {
 
 function generateExercisesForDay(
   muscleGroups: MuscleGroup[],
-  workoutType: WorkoutType,
+  workoutTypes: WorkoutType | WorkoutType[],
   intensity: Intensity,
   duration: number
 ): Exercise[] {
-  // Get timing for this workout type
-  const timing = TIMING_BY_WORKOUT_TYPE[workoutType];
+  const primaryType = Array.isArray(workoutTypes) ? workoutTypes[0] : workoutTypes;
+  const allTypes = Array.isArray(workoutTypes) ? workoutTypes : [workoutTypes];
+
+  // Get timing for the primary workout type
+  const timing = TIMING_BY_WORKOUT_TYPE[primaryType];
   const exerciseTime = timing.workDuration + timing.restDuration;
   const warmupTime = 3 * 30;
   const cooldownTime = 3 * 30;
@@ -180,11 +183,11 @@ function generateExercisesForDay(
   );
   const selectedWarmup = shuffleArray(warmupExercises).slice(0, 3);
 
-  // Get main exercises
+  // Get main exercises - check if ANY of the selected types match
   const mainExercises = EXERCISES.filter(
     (ex) =>
       ex.category === 'main' &&
-      ex.workoutTypes.includes(workoutType) &&
+      ex.workoutTypes.some(t => allTypes.includes(t)) &&
       ex.intensity.includes(intensity) &&
       ex.muscleGroups.some((mg) => muscleGroups.includes(mg))
   );
@@ -297,7 +300,7 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
         // Generate exercises
         const exercises = generateExercisesForDay(
           finalMuscles,
-          workoutType,
+          [workoutType], // Pass as array
           intensity,
           durationPerDay
         );
@@ -307,6 +310,7 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
           isRestDay: false,
           muscleGroups: finalMuscles,
           workoutType,
+          workoutTypes: [workoutType],
           intensity,
           duration: durationPerDay,
           exercises,
@@ -322,6 +326,7 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
           isRestDay: true,
           muscleGroups: [],
           workoutType: 'mobility',
+          workoutTypes: ['mobility'],
           intensity: 'beginner',
           duration: 0,
           exercises: [],
@@ -350,6 +355,7 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
       isRestDay: true,
       muscleGroups: [],
       workoutType: 'strength',
+      workoutTypes: ['strength'],
       intensity: 'intermediate',
       duration: 30,
       exercises: [],
@@ -362,6 +368,7 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
       days,
       createdAt: new Date().toISOString(),
       name: 'Custom Plan',
+      name: 'Custom Plan',
     };
 
     set({ currentPlan: plan });
@@ -373,15 +380,26 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
     if (!currentPlan) return;
 
     const newDays = [...currentPlan.days];
-    newDays[dayIndex] = { ...newDays[dayIndex], ...updates };
+    // Helper to ensure workoutTypes matches workoutType if only one is updated
+    let refinedUpdates = { ...updates };
+    if (updates.workoutType && !updates.workoutTypes) {
+        refinedUpdates.workoutTypes = [updates.workoutType];
+    }
+    
+    newDays[dayIndex] = { ...newDays[dayIndex], ...refinedUpdates };
 
     // If muscle groups or workout type changed, regenerate exercises
-    if (updates.muscleGroups || updates.workoutType || updates.intensity || updates.duration) {
+    if (updates.muscleGroups || updates.workoutType || updates.workoutTypes || updates.intensity || updates.duration) {
       const day = newDays[dayIndex];
       if (!day.isRestDay && day.muscleGroups.length > 0) {
+        // Use workoutTypes if available (Combo), otherwise fallback to single type
+        const typesToUse = day.workoutTypes && day.workoutTypes.length > 0 
+          ? day.workoutTypes 
+          : [day.workoutType];
+
         day.exercises = generateExercisesForDay(
           day.muscleGroups,
-          day.workoutType,
+          typesToUse,
           day.intensity,
           day.duration
         );
@@ -411,16 +429,18 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
     
     if (day.isRestDay) {
       // Make it a workout day
+      const primaryType = autoSettings.preferredWorkoutTypes[0] || 'strength';
       newDays[dayIndex] = {
         ...day,
         isRestDay: false,
         muscleGroups: ['chest', 'upper_back', 'quads'],
-        workoutType: autoSettings.preferredWorkoutTypes[0] || 'strength',
+        workoutType: primaryType,
+        workoutTypes: [primaryType],
         intensity: autoSettings.intensity,
         duration: autoSettings.durationPerDay,
         exercises: generateExercisesForDay(
           ['chest', 'upper_back', 'quads'],
-          autoSettings.preferredWorkoutTypes[0] || 'strength',
+          [primaryType],
           autoSettings.intensity,
           autoSettings.durationPerDay
         ),
