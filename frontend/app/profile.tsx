@@ -627,11 +627,11 @@ export default function Profile() {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
       <FeedbackModal 
         visible={showFeedbackModal} 
         onClose={() => setShowFeedbackModal(false)} 
       />
+    </SafeAreaView>
   );
 }
 
