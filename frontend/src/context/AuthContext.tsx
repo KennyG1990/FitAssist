@@ -42,17 +42,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (Platform.OS === 'web') {
       return localStorage.getItem('auth_token');
     }
-    return await SecureStore.getItemAsync('auth_token');
-  };
-    if (!token && Platform.OS !== 'web') {
-      try {
-        const secureToken = await SecureStore.getItemAsync('auth_token');
-        return secureToken;
-      } catch (error) {
-        console.error('SecureStore error:', error);
-        return null;
-      }
+    try {
+      return await SecureStore.getItemAsync('auth_token');
+    } catch (error) {
+      console.error('SecureStore error:', error);
+      return null;
     }
+  };
 
   const setToken = async (token: string) => {
     if (Platform.OS === 'web') {
