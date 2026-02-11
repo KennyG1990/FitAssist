@@ -277,23 +277,23 @@ export default function WeeklyPlanner() {
       return;
     }
     
-    // Load this day's workout into the workout store
-    const { setWorkoutConfig } = useWorkoutStore.getState();
-    setWorkoutConfig(
-      day.muscleGroups,
-      day.workoutType,
-      day.intensity,
-      day.duration
-    );
+    // Load this day's workout configuration into the workout store
+    const store = useWorkoutStore.getState();
     
-    // Generate and start the workout
-    const { generateWorkout } = useWorkoutStore.getState();
-    generateWorkout();
+    // Set all workout parameters
+    set({ 
+      selectedMuscleGroups: day.muscleGroups,
+      selectedWorkoutType: day.workoutType,
+      selectedIntensity: day.intensity,
+      selectedDuration: day.duration
+    });
     
-    // Close modal and navigate
+    // Generate the workout with these settings
+    store.generateWorkout();
+    
+    // Close modal and navigate to preview
     setShowDayModal(false);
     
-    // Small delay to ensure workout is generated
     setTimeout(() => {
       router.push('/workout-preview');
     }, 100);
