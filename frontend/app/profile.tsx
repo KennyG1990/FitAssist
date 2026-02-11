@@ -341,6 +341,13 @@ export default function Profile() {
             <Text style={styles.sectionTitle}>
               <Ionicons name="person-outline" size={18} color="#4ECDC4" /> Personal Info
             </Text>
+          <TouchableOpacity 
+            style={[styles.progressButton, { backgroundColor: '#FFD700', borderColor: '#FFD700', marginTop: 12, borderWidth: 0 }]}
+            onPress={() => router.push('/subscription' as any)}
+          >
+            <Ionicons name="star" size={16} color="#121212" />
+            <Text style={[styles.progressButtonText, { color: '#121212' }]}>Upgrade to Premium</Text>
+          </TouchableOpacity>
             
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Name</Text>
