@@ -365,6 +365,16 @@ export default function Profile() {
                     />
                     <Text
                       style={[
+                        styles.optionText,
+                        gender === option.value && styles.optionTextSelected,
+                      ]}
+                    >
+                      {option.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
 
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Dietary Preference</Text>
@@ -396,16 +406,6 @@ export default function Profile() {
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
-              </View>
-            </View>
-                        styles.optionText,
-                        gender === option.value && styles.optionTextSelected,
-                      ]}
-                    >
-                      {option.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
               </View>
             </View>
           </View>
@@ -491,31 +491,6 @@ export default function Profile() {
                                   profile.fitnessGoal === 'build_strength' ? 250 :
                                   profile.fitnessGoal === 'improve_endurance' ? 200 : 0;
                                   
-
-            {dietaryPreference && dietaryPreference !== 'none' && (
-              <View style={[styles.nutritionCard, { marginTop: 12 }]}>
-                <View style={[styles.nutritionRow, { marginBottom: 8 }]}>
-                  <Ionicons name="leaf" size={20} color="#4ECDC4" />
-                  <Text style={[styles.nutritionValue, { fontSize: 16, marginLeft: 10, marginBottom: 0 }]}>
-                    {dietaryPreference.charAt(0).toUpperCase() + dietaryPreference.slice(1)} Tips
-                  </Text>
-                </View>
-                <View style={{ gap: 8 }}>
-                  {dietaryPreference === 'vegan' && (
-                    <>
-                      <Text style={styles.optionText}>• Focus on lentil, tofu, and quinoa sources for protein.</Text>
-                      <Text style={styles.optionText}>• Consider supplementing B12 and Iron.</Text>
-                    </>
-                  )}
-                  {dietaryPreference === 'vegetarian' && (
-                    <Text style={styles.optionText}>• Eggs and Greek yogurt are excellent protein sources.</Text>
-                  )}
-                  {dietaryPreference === 'pescatarian' && (
-                    <Text style={styles.optionText}>• Fatty fish like salmon provides essential Omega-3s.</Text>
-                  )}
-                </View>
-              </View>
-            )}
                const dailyCals = Math.round(tdee + adjustment);
                
                // Macro Split (approximate)
@@ -556,6 +531,30 @@ export default function Profile() {
                    <Text style={styles.nutritionNote}>
                      *Estimated daily targets based on your goal: {profile.fitnessGoal ? profile.fitnessGoal.replace('_', ' ').toUpperCase() : 'MAINTAIN'}
                    </Text>
+                    {dietaryPreference && dietaryPreference !== 'none' && (
+                      <View style={[styles.nutritionCard, { marginTop: 12, borderWidth: 0, padding: 0 }]}>
+                        <View style={[styles.nutritionRow, { marginBottom: 8 }]}>
+                          <Ionicons name="leaf" size={20} color="#4ECDC4" />
+                          <Text style={[styles.nutritionValue, { fontSize: 16, marginLeft: 10, marginBottom: 0 }]}>
+                            {dietaryPreference.charAt(0).toUpperCase() + dietaryPreference.slice(1)} Tips
+                          </Text>
+                        </View>
+                        <View style={{ gap: 8 }}>
+                          {dietaryPreference === 'vegan' && (
+                            <>
+                              <Text style={styles.optionText}>• Focus on lentil, tofu, and quinoa sources for protein.</Text>
+                              <Text style={styles.optionText}>• Consider supplementing B12 and Iron.</Text>
+                            </>
+                          )}
+                          {dietaryPreference === 'vegetarian' && (
+                            <Text style={styles.optionText}>• Eggs and Greek yogurt are excellent protein sources.</Text>
+                          )}
+                          {dietaryPreference === 'pescatarian' && (
+                            <Text style={styles.optionText}>• Fatty fish like salmon provides essential Omega-3s.</Text>
+                          )}
+                        </View>
+                      </View>
+                    )}
                  </View>
                );
             })()}
@@ -1234,6 +1233,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalCancelText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+  },
   feedbackButton: {
     backgroundColor: '#1E1E1E',
     flexDirection: 'row',
@@ -1250,9 +1252,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 18,
     fontWeight: 'bold',
-  },
-    color: '#FFFFFF',
-    fontWeight: '600',
   },
   modalAddButton: {
     flex: 1,
