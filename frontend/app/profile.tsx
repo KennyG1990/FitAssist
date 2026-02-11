@@ -290,24 +290,29 @@ export default function Profile() {
             <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
               <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
             </TouchableOpacity>
-            <Text style={styles.headerTitle}>My Profile</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ alignItems: 'center' }}>
+              <Text style={styles.headerTitle}>My Profile</Text>
+              <Text style={{ color: user ? '#4ECDC4' : '#666', fontSize: 10 }}>
+                {user ? (user.is_premium ? 'Premium Member' : 'Free Account') : 'Guest (Not Logged In)'}
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               {user ? (
                 <>
-                  <TouchableOpacity onPress={() => router.push('/subscription' as any)}>
+                  <TouchableOpacity onPress={() => router.push('/subscription' as any)} style={{ padding: 4, marginRight: 8 }}>
                     <Ionicons name="star" size={24} color="#FFD700" />
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => logout()}>
+                  <TouchableOpacity onPress={() => logout()} style={{ padding: 4, marginRight: 8 }}>
                     <Ionicons name="log-out-outline" size={24} color="#FF6B6B" />
                   </TouchableOpacity>
                 </>
               ) : (
-                <TouchableOpacity onPress={() => router.push('/auth/login' as any)} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <TouchableOpacity onPress={() => router.push('/auth/login' as any)} style={{ flexDirection: 'row', alignItems: 'center', padding: 4, marginRight: 8 }}>
                   <Text style={{ color: '#4ECDC4', fontWeight: 'bold', marginRight: 4 }}>Sign In</Text>
                   <Ionicons name="log-in-outline" size={24} color="#4ECDC4" />
                 </TouchableOpacity>
               )}
-              <TouchableOpacity onPress={handleClearProfile}>
+              <TouchableOpacity onPress={handleClearProfile} style={{ padding: 4 }}>
                 <Ionicons name="trash-outline" size={24} color="#FF6B6B" />
               </TouchableOpacity>
             </View>
