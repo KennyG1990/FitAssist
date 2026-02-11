@@ -1392,11 +1392,37 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     position: 'relative',
   },
+  todayCard: {
+    borderWidth: 3,
+    backgroundColor: '#2D2820',
+  },
+  dayHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 8,
+  },
   dayName: {
     color: '#FFFFFF',
     fontWeight: '600',
     fontSize: 12,
-    marginBottom: 8,
+    marginBottom: 2,
+  },
+  dateText: {
+    color: '#95A5A6',
+    fontSize: 11,
+    marginTop: 2,
+  },
+  todayBadge: {
+    backgroundColor: '#FFE66D',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  todayText: {
+    color: '#121212',
+    fontSize: 10,
+    fontWeight: 'bold',
   },
   restDayContent: {
     alignItems: 'center',
