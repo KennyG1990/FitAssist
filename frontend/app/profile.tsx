@@ -288,6 +288,15 @@ export default function Profile() {
               <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>My Profile</Text>
+            {user ? (
+              <TouchableOpacity onPress={() => logout()} style={styles.clearButton}>
+                <Ionicons name="log-out-outline" size={20} color="#FF6B6B" />
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity onPress={() => router.push('/auth/login' as any)} style={styles.clearButton}>
+                <Ionicons name="log-in-outline" size={20} color="#4ECDC4" />
+              </TouchableOpacity>
+            )}
             <TouchableOpacity onPress={handleClearProfile} style={styles.clearButton}>
               <Ionicons name="trash-outline" size={20} color="#FF6B6B" />
             </TouchableOpacity>
