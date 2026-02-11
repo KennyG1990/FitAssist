@@ -125,10 +125,23 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     const timing = TIMING_BY_WORKOUT_TYPE[selectedWorkoutType];
 
     // Filter exercises by workout type and intensity
+    // Compatibility map for workout types
+    const compatibleTypes: Record<WorkoutType, WorkoutType[]> = {
+      hiit: ['hiit', 'interval', 'power', 'cardio'],
+      cardio: ['cardio', 'hiit', 'interval'],
+      power: ['power', 'strength', 'hiit', 'interval'],
+      strength: ['strength', 'power', 'interval'],
+      interval: ['interval', 'hiit', 'cardio', 'power', 'strength'],
+      mobility: ['mobility']
+    };
+
+    // Filter exercises by workout type and intensity
+    const allowedTypes = compatibleTypes[selectedWorkoutType] || [selectedWorkoutType];
+    
     const allMainExercises = EXERCISES.filter(
       (ex) =>
         ex.category === 'main' &&
-        ex.workoutTypes.includes(selectedWorkoutType) &&
+        ex.workoutTypes.some(t => allowedTypes.includes(t)) &&
         ex.intensity.includes(selectedIntensity)
     );
 
@@ -468,7 +481,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
   getRecentMuscleGroups: () => {
     const { workoutHistory } = get();
     const threeDaysAgo = new Date();
-    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+    threeDaysAgo.setDate(threeDaysAgo.getDate() - 2);
 
     const recentWorkouts = workoutHistory.filter(
       (w) => new Date(w.date) >= threeDaysAgo
