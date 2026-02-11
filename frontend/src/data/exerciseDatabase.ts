@@ -95,7 +95,7 @@ export const EXERCISES: Exercise[] = [
     id: 'warmup_arm_circles',
     name: 'Arm Circles',
     muscleGroups: ['front_delts', 'side_delts', 'rear_delts'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'warmup',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -111,7 +111,7 @@ export const EXERCISES: Exercise[] = [
     id: 'warmup_chest_opener',
     name: 'Chest Opener Stretch',
     muscleGroups: ['chest', 'front_delts'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'warmup',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -127,7 +127,7 @@ export const EXERCISES: Exercise[] = [
     id: 'warmup_wrist_rotations',
     name: 'Wrist Rotations',
     muscleGroups: ['forearms'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'warmup',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -143,7 +143,7 @@ export const EXERCISES: Exercise[] = [
     id: 'warmup_band_pull_aparts',
     name: 'Band Pull Aparts (or Towel)',
     muscleGroups: ['rear_delts', 'upper_back'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'warmup',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -160,7 +160,7 @@ export const EXERCISES: Exercise[] = [
     id: 'warmup_cat_cow',
     name: 'Cat-Cow Stretch',
     muscleGroups: ['abs', 'lower_back', 'transverse_abdominis'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'warmup',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -176,7 +176,7 @@ export const EXERCISES: Exercise[] = [
     id: 'warmup_torso_twists',
     name: 'Standing Torso Twists',
     muscleGroups: ['obliques', 'lower_back'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'warmup',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -192,7 +192,7 @@ export const EXERCISES: Exercise[] = [
     id: 'warmup_dead_bug_slow',
     name: 'Slow Dead Bug',
     muscleGroups: ['abs', 'transverse_abdominis'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'warmup',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -209,7 +209,7 @@ export const EXERCISES: Exercise[] = [
     id: 'warmup_leg_swings',
     name: 'Leg Swings',
     muscleGroups: ['hip_flexors', 'hamstrings', 'glutes'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'warmup',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -225,7 +225,7 @@ export const EXERCISES: Exercise[] = [
     id: 'warmup_hip_circles',
     name: 'Hip Circles',
     muscleGroups: ['hip_flexors', 'glutes', 'adductors', 'abductors'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'warmup',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -241,7 +241,7 @@ export const EXERCISES: Exercise[] = [
     id: 'warmup_ankle_rotations',
     name: 'Ankle Rotations',
     muscleGroups: ['calves'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'warmup',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -257,7 +257,7 @@ export const EXERCISES: Exercise[] = [
     id: 'warmup_bodyweight_squats',
     name: 'Bodyweight Squats (Warmup)',
     muscleGroups: ['quads', 'glutes', 'hamstrings'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'warmup',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -274,7 +274,7 @@ export const EXERCISES: Exercise[] = [
     id: 'warmup_lateral_lunges',
     name: 'Lateral Lunge Stretch',
     muscleGroups: ['adductors', 'quads', 'glutes'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'warmup',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -294,7 +294,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Standard Push-Ups',
     muscleGroups: ['chest'],
     secondaryMuscles: ['triceps', 'front_delts'],
-    workoutTypes: ['strength', 'hiit'],
+    workoutTypes: ['strength', 'hiit', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -311,7 +311,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Wide Push-Ups',
     muscleGroups: ['chest'],
     secondaryMuscles: ['front_delts'],
-    workoutTypes: ['strength', 'hiit'],
+    workoutTypes: ['strength', 'hiit', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -328,7 +328,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Incline Push-Ups',
     muscleGroups: ['chest'],
     secondaryMuscles: ['triceps', 'front_delts'],
-    workoutTypes: ['strength'],
+    workoutTypes: ['strength', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -345,7 +345,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Decline Push-Ups',
     muscleGroups: ['chest', 'front_delts'],
     secondaryMuscles: ['triceps'],
-    workoutTypes: ['strength', 'power'],
+    workoutTypes: ['strength', 'power', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -362,7 +362,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Chest Dips (Chair)',
     muscleGroups: ['chest'],
     secondaryMuscles: ['triceps', 'front_delts'],
-    workoutTypes: ['strength', 'power'],
+    workoutTypes: ['strength', 'power', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -382,7 +382,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Superman Hold',
     muscleGroups: ['upper_back', 'lower_back'],
     secondaryMuscles: ['glutes'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -399,7 +399,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Reverse Snow Angels',
     muscleGroups: ['upper_back', 'rear_delts'],
     secondaryMuscles: ['lower_back'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -415,7 +415,7 @@ export const EXERCISES: Exercise[] = [
     id: 'prone_y_raises',
     name: 'Prone Y Raises',
     muscleGroups: ['upper_back', 'rear_delts'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -432,7 +432,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Inverted Rows (Table)',
     muscleGroups: ['lats', 'upper_back'],
     secondaryMuscles: ['biceps', 'rear_delts'],
-    workoutTypes: ['strength', 'power'],
+    workoutTypes: ['strength', 'power', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -450,7 +450,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Doorway Rows',
     muscleGroups: ['lats', 'upper_back'],
     secondaryMuscles: ['biceps'],
-    workoutTypes: ['strength'],
+    workoutTypes: ['strength', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -469,7 +469,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Towel Lat Pulldown',
     muscleGroups: ['lats'],
     secondaryMuscles: ['biceps', 'upper_back'],
-    workoutTypes: ['strength'],
+    workoutTypes: ['strength', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -487,7 +487,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Straight Arm Pulldown (Towel)',
     muscleGroups: ['lats'],
     secondaryMuscles: ['triceps'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -507,7 +507,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Pike Push-Ups',
     muscleGroups: ['front_delts'],
     secondaryMuscles: ['triceps', 'upper_back'],
-    workoutTypes: ['strength', 'power'],
+    workoutTypes: ['strength', 'power', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -523,7 +523,7 @@ export const EXERCISES: Exercise[] = [
     id: 'lateral_raises_iso',
     name: 'Isometric Lateral Raises',
     muscleGroups: ['side_delts'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -539,7 +539,7 @@ export const EXERCISES: Exercise[] = [
     id: 'front_raises',
     name: 'Front Raises',
     muscleGroups: ['front_delts'],
-    workoutTypes: ['strength'],
+    workoutTypes: ['strength', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -556,7 +556,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Bent Over Rear Delt Fly',
     muscleGroups: ['rear_delts'],
     secondaryMuscles: ['upper_back'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -573,7 +573,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Plank Shoulder Taps',
     muscleGroups: ['front_delts', 'side_delts'],
     secondaryMuscles: ['abs', 'obliques'],
-    workoutTypes: ['hiit', 'strength'],
+    workoutTypes: ['hiit', 'strength', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -592,7 +592,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Diamond Push-Ups',
     muscleGroups: ['triceps'],
     secondaryMuscles: ['chest', 'front_delts'],
-    workoutTypes: ['strength', 'power'],
+    workoutTypes: ['strength', 'power', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -609,7 +609,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Tricep Dips (Chair)',
     muscleGroups: ['triceps'],
     secondaryMuscles: ['front_delts'],
-    workoutTypes: ['strength'],
+    workoutTypes: ['strength', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -627,7 +627,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Chin-Up Negatives',
     muscleGroups: ['biceps'],
     secondaryMuscles: ['lats', 'forearms'],
-    workoutTypes: ['strength', 'power'],
+    workoutTypes: ['strength', 'power', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -644,7 +644,7 @@ export const EXERCISES: Exercise[] = [
     id: 'bicep_iso_hold',
     name: 'Bicep Isometric Hold',
     muscleGroups: ['biceps'],
-    workoutTypes: ['strength'],
+    workoutTypes: ['strength', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -660,7 +660,7 @@ export const EXERCISES: Exercise[] = [
     id: 'wrist_curls',
     name: 'Wrist Curls (Bodyweight)',
     muscleGroups: ['forearms'],
-    workoutTypes: ['strength'],
+    workoutTypes: ['strength', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -679,7 +679,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Standard Plank',
     muscleGroups: ['abs', 'transverse_abdominis'],
     secondaryMuscles: ['lower_back', 'front_delts'],
-    workoutTypes: ['strength', 'hiit'],
+    workoutTypes: ['strength', 'hiit', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -696,7 +696,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Side Plank',
     muscleGroups: ['obliques'],
     secondaryMuscles: ['abs', 'side_delts'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -712,7 +712,7 @@ export const EXERCISES: Exercise[] = [
     id: 'bicycle_crunches',
     name: 'Bicycle Crunches',
     muscleGroups: ['abs', 'obliques'],
-    workoutTypes: ['hiit', 'cardio', 'strength'],
+    workoutTypes: ['hiit', 'cardio', 'strength', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -729,7 +729,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Mountain Climbers',
     muscleGroups: ['abs', 'hip_flexors'],
     secondaryMuscles: ['quads', 'front_delts'],
-    workoutTypes: ['hiit', 'cardio'],
+    workoutTypes: ['hiit', 'cardio', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -746,7 +746,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Dead Bug',
     muscleGroups: ['transverse_abdominis', 'abs'],
     secondaryMuscles: ['hip_flexors'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -763,7 +763,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Russian Twists',
     muscleGroups: ['obliques'],
     secondaryMuscles: ['abs'],
-    workoutTypes: ['strength', 'hiit'],
+    workoutTypes: ['strength', 'hiit', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -780,7 +780,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Back Extensions',
     muscleGroups: ['lower_back'],
     secondaryMuscles: ['glutes'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -797,7 +797,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Hollow Body Hold',
     muscleGroups: ['abs', 'transverse_abdominis'],
     secondaryMuscles: ['hip_flexors'],
-    workoutTypes: ['strength', 'power'],
+    workoutTypes: ['strength', 'power', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -816,7 +816,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Bodyweight Squats',
     muscleGroups: ['quads', 'glutes'],
     secondaryMuscles: ['hamstrings', 'calves'],
-    workoutTypes: ['strength', 'hiit', 'cardio'],
+    workoutTypes: ['strength', 'hiit', 'cardio', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -833,7 +833,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Jump Squats',
     muscleGroups: ['quads', 'glutes'],
     secondaryMuscles: ['calves', 'hamstrings'],
-    workoutTypes: ['hiit', 'power', 'cardio'],
+    workoutTypes: ['hiit', 'power', 'cardio', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -850,7 +850,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Forward Lunges',
     muscleGroups: ['quads', 'glutes'],
     secondaryMuscles: ['hamstrings', 'hip_flexors'],
-    workoutTypes: ['strength', 'cardio'],
+    workoutTypes: ['strength', 'cardio', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -867,7 +867,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Reverse Lunges',
     muscleGroups: ['quads', 'glutes'],
     secondaryMuscles: ['hamstrings'],
-    workoutTypes: ['strength'],
+    workoutTypes: ['strength', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -883,7 +883,7 @@ export const EXERCISES: Exercise[] = [
     id: 'walking_lunges',
     name: 'Walking Lunges',
     muscleGroups: ['quads', 'glutes', 'hamstrings'],
-    workoutTypes: ['strength', 'cardio', 'hiit'],
+    workoutTypes: ['strength', 'cardio', 'hiit', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -900,7 +900,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Glute Bridges',
     muscleGroups: ['glutes'],
     secondaryMuscles: ['hamstrings', 'lower_back'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -917,7 +917,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Single Leg Glute Bridge',
     muscleGroups: ['glutes'],
     secondaryMuscles: ['hamstrings', 'transverse_abdominis'],
-    workoutTypes: ['strength', 'power'],
+    workoutTypes: ['strength', 'power', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -934,7 +934,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Hip Thrusts (Elevated)',
     muscleGroups: ['glutes'],
     secondaryMuscles: ['hamstrings'],
-    workoutTypes: ['strength', 'power'],
+    workoutTypes: ['strength', 'power', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -952,7 +952,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Single Leg Romanian Deadlift',
     muscleGroups: ['hamstrings', 'glutes'],
     secondaryMuscles: ['lower_back'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -969,7 +969,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Sliding Hamstring Curls',
     muscleGroups: ['hamstrings'],
     secondaryMuscles: ['glutes'],
-    workoutTypes: ['strength'],
+    workoutTypes: ['strength', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -986,7 +986,7 @@ export const EXERCISES: Exercise[] = [
     id: 'calf_raises',
     name: 'Calf Raises',
     muscleGroups: ['calves'],
-    workoutTypes: ['strength'],
+    workoutTypes: ['strength', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -1002,7 +1002,7 @@ export const EXERCISES: Exercise[] = [
     id: 'single_leg_calf_raise',
     name: 'Single Leg Calf Raises',
     muscleGroups: ['calves'],
-    workoutTypes: ['strength', 'power'],
+    workoutTypes: ['strength', 'power', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -1019,7 +1019,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Standing Hip Flexor Raises',
     muscleGroups: ['hip_flexors'],
     secondaryMuscles: ['abs'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -1035,7 +1035,7 @@ export const EXERCISES: Exercise[] = [
     id: 'sumo_squats',
     name: 'Sumo Squats',
     muscleGroups: ['adductors', 'quads', 'glutes'],
-    workoutTypes: ['strength'],
+    workoutTypes: ['strength', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -1051,7 +1051,7 @@ export const EXERCISES: Exercise[] = [
     id: 'clamshells',
     name: 'Clamshells',
     muscleGroups: ['abductors', 'glutes'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -1068,7 +1068,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Fire Hydrants',
     muscleGroups: ['abductors', 'glutes'],
     secondaryMuscles: ['hip_flexors'],
-    workoutTypes: ['strength', 'mobility'],
+    workoutTypes: ['strength', 'mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -1084,7 +1084,7 @@ export const EXERCISES: Exercise[] = [
     id: 'lateral_band_walks',
     name: 'Lateral Walks',
     muscleGroups: ['abductors', 'glutes'],
-    workoutTypes: ['strength', 'cardio'],
+    workoutTypes: ['strength', 'cardio', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -1103,7 +1103,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Burpees',
     muscleGroups: ['quads', 'chest', 'front_delts'],
     secondaryMuscles: ['abs', 'triceps', 'glutes'],
-    workoutTypes: ['hiit', 'cardio'],
+    workoutTypes: ['hiit', 'cardio', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -1120,7 +1120,7 @@ export const EXERCISES: Exercise[] = [
     name: 'High Knees',
     muscleGroups: ['hip_flexors', 'quads'],
     secondaryMuscles: ['calves', 'abs'],
-    workoutTypes: ['hiit', 'cardio'],
+    workoutTypes: ['hiit', 'cardio', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1137,7 +1137,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Jumping Jacks',
     muscleGroups: ['calves', 'side_delts'],
     secondaryMuscles: ['quads', 'adductors'],
-    workoutTypes: ['hiit', 'cardio'],
+    workoutTypes: ['hiit', 'cardio', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -1154,7 +1154,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Skaters',
     muscleGroups: ['glutes', 'quads', 'abductors'],
     secondaryMuscles: ['calves', 'hip_flexors'],
-    workoutTypes: ['hiit', 'cardio'],
+    workoutTypes: ['hiit', 'cardio', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -1170,7 +1170,7 @@ export const EXERCISES: Exercise[] = [
     id: 'box_jumps_step',
     name: 'Step-Up Jumps',
     muscleGroups: ['quads', 'glutes', 'calves'],
-    workoutTypes: ['power', 'hiit'],
+    workoutTypes: ['power', 'hiit', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -1188,7 +1188,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Tuck Jumps',
     muscleGroups: ['quads', 'hip_flexors', 'calves'],
     secondaryMuscles: ['glutes', 'abs'],
-    workoutTypes: ['power', 'hiit'],
+    workoutTypes: ['power', 'hiit', 'interval'],
     category: 'main',
     intensity: ['advanced'],
     instructions: [
@@ -1205,7 +1205,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Butt Kicks',
     muscleGroups: ['hamstrings', 'calves'],
     secondaryMuscles: ['quads'],
-    workoutTypes: ['cardio', 'hiit'],
+    workoutTypes: ['cardio', 'hiit', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -1221,7 +1221,7 @@ export const EXERCISES: Exercise[] = [
     id: 'squat_jacks',
     name: 'Squat Jacks',
     muscleGroups: ['quads', 'glutes', 'adductors'],
-    workoutTypes: ['hiit', 'cardio'],
+    workoutTypes: ['hiit', 'cardio', 'interval'],
     category: 'main',
     intensity: ['intermediate'],
     instructions: [
@@ -1240,7 +1240,7 @@ export const EXERCISES: Exercise[] = [
     name: 'World Greatest Stretch',
     muscleGroups: ['hip_flexors', 'hamstrings', 'obliques'],
     secondaryMuscles: ['glutes', 'quads', 'chest'],
-    workoutTypes: ['mobility'],
+    workoutTypes: ['mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1257,7 +1257,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Deep Squat Hold',
     muscleGroups: ['hip_flexors', 'adductors', 'glutes'],
     secondaryMuscles: ['calves', 'lower_back'],
-    workoutTypes: ['mobility'],
+    workoutTypes: ['mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -1274,7 +1274,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Pigeon Pose',
     muscleGroups: ['glutes', 'hip_flexors'],
     secondaryMuscles: ['lower_back'],
-    workoutTypes: ['mobility'],
+    workoutTypes: ['mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1290,7 +1290,7 @@ export const EXERCISES: Exercise[] = [
     id: '90_90_stretch',
     name: '90/90 Hip Stretch',
     muscleGroups: ['glutes', 'hip_flexors', 'adductors'],
-    workoutTypes: ['mobility'],
+    workoutTypes: ['mobility', 'interval'],
     category: 'main',
     intensity: ['intermediate', 'advanced'],
     instructions: [
@@ -1307,7 +1307,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Thoracic Rotations',
     muscleGroups: ['upper_back', 'obliques'],
     secondaryMuscles: ['chest'],
-    workoutTypes: ['mobility'],
+    workoutTypes: ['mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -1323,7 +1323,7 @@ export const EXERCISES: Exercise[] = [
     id: 'shoulder_dislocates',
     name: 'Shoulder Pass-Throughs',
     muscleGroups: ['front_delts', 'rear_delts', 'chest'],
-    workoutTypes: ['mobility'],
+    workoutTypes: ['mobility', 'interval'],
     category: 'main',
     intensity: ['beginner', 'intermediate'],
     instructions: [
@@ -1343,7 +1343,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Childs Pose',
     muscleGroups: ['lower_back', 'lats'],
     secondaryMuscles: ['glutes'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1359,7 +1359,7 @@ export const EXERCISES: Exercise[] = [
     id: 'cooldown_quad_stretch',
     name: 'Standing Quad Stretch',
     muscleGroups: ['quads', 'hip_flexors'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1375,7 +1375,7 @@ export const EXERCISES: Exercise[] = [
     id: 'cooldown_hamstring_stretch',
     name: 'Seated Hamstring Stretch',
     muscleGroups: ['hamstrings', 'lower_back'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1391,7 +1391,7 @@ export const EXERCISES: Exercise[] = [
     id: 'cooldown_hip_flexor_stretch',
     name: 'Kneeling Hip Flexor Stretch',
     muscleGroups: ['hip_flexors', 'quads'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1407,7 +1407,7 @@ export const EXERCISES: Exercise[] = [
     id: 'cooldown_figure_four',
     name: 'Figure Four Stretch',
     muscleGroups: ['glutes', 'hip_flexors'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1423,7 +1423,7 @@ export const EXERCISES: Exercise[] = [
     id: 'cooldown_chest_stretch',
     name: 'Doorway Chest Stretch',
     muscleGroups: ['chest', 'front_delts'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1440,7 +1440,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Overhead Tricep Stretch',
     muscleGroups: ['triceps'],
     secondaryMuscles: ['lats'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1456,7 +1456,7 @@ export const EXERCISES: Exercise[] = [
     id: 'cooldown_shoulder_stretch',
     name: 'Cross-Body Shoulder Stretch',
     muscleGroups: ['rear_delts', 'upper_back'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1473,7 +1473,7 @@ export const EXERCISES: Exercise[] = [
     name: 'Cat-Cow Cooldown',
     muscleGroups: ['lower_back', 'abs'],
     secondaryMuscles: ['upper_back'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1489,7 +1489,7 @@ export const EXERCISES: Exercise[] = [
     id: 'cooldown_seated_twist',
     name: 'Seated Spinal Twist',
     muscleGroups: ['obliques', 'lower_back'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1505,7 +1505,7 @@ export const EXERCISES: Exercise[] = [
     id: 'cooldown_calf_stretch',
     name: 'Wall Calf Stretch',
     muscleGroups: ['calves'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1521,7 +1521,7 @@ export const EXERCISES: Exercise[] = [
     id: 'cooldown_neck_stretch',
     name: 'Neck Stretches',
     muscleGroups: ['upper_back'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
@@ -1537,7 +1537,7 @@ export const EXERCISES: Exercise[] = [
     id: 'cooldown_corpse_pose',
     name: 'Corpse Pose (Savasana)',
     muscleGroups: ['abs', 'lower_back'],
-    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility'],
+    workoutTypes: ['hiit', 'cardio', 'power', 'strength', 'mobility', 'interval'],
     category: 'cooldown',
     intensity: ['beginner', 'intermediate', 'advanced'],
     instructions: [
