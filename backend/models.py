@@ -31,6 +31,10 @@ class UserInDB(UserBase):
     # Relations (stored as lists of IDs for simplicity in MVP)
     friends: List[str] = []
     badges: List[str] = []
+    
+    # Premium Status
+    is_premium: bool = False
+    premium_until: Optional[datetime] = None
 
 class UserResponse(UserBase):
     id: str
@@ -41,6 +45,7 @@ class UserResponse(UserBase):
     fit_coins: int
     streak_days: int
     friends_count: int = 0
+    is_premium: bool = False
     
     class Config:
         from_attributes = True
