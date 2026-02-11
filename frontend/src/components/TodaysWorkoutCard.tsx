@@ -33,7 +33,7 @@ export default function TodaysWorkoutCard() {
       <View style={styles.card}>
         <View style={styles.header}>
           <Ionicons name="calendar-outline" size={24} color="#FFE66D" />
-          <Text style={styles.title}>Today's Schedule</Text>
+          <Text style={styles.title}>Today&apos;s Schedule</Text>
         </View>
         <View style={styles.restDayContent}>
           <Ionicons name="bed" size={48} color="#FFE66D" />
@@ -71,7 +71,7 @@ export default function TodaysWorkoutCard() {
     <View style={styles.card}>
       <View style={styles.header}>
         <Ionicons name="calendar-outline" size={24} color="#4ECDC4" />
-        <Text style={styles.title}>Today's Workout</Text>
+        <Text style={styles.title}>Today&apos;s Workout</Text>
       </View>
       
       <View style={styles.workoutContent}>
