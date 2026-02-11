@@ -50,6 +50,13 @@ export default function CommunityScreen() {
   if (!user) {
     return (
       <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+            <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Community</Text>
+          <View style={{ width: 24 }} />
+        </View>
         <View style={styles.centerContent}>
           <Ionicons name="people-outline" size={64} color="#666" />
           <Text style={styles.loginTitle}>Join the Community</Text>
