@@ -183,7 +183,6 @@ const DEFAULT_PROFILE: UserProfile = {
   height: null,
   weight: null,
   gender: null,
-    dietaryPreference: 'none' | 'vegan' | 'vegetarian' | 'pescatarian';
   fitnessGoal: null,
   dietaryPreference: 'none',
   avatar: null,
