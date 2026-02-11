@@ -236,9 +236,7 @@ const MUSCLE_GROUP_SPLITS: Record<string, MuscleGroup[][]> = {
   ],
 };
 
-export const useWeeklyPlanStore = create<WeeklyPlanState>()(
-  persist(
-    (set, get) => ({
+export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
   currentPlan: null,
   savedPlans: [],
   planMode: 'auto',
