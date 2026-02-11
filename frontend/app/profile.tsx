@@ -1050,6 +1050,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalCancelText: {
+  feedbackButton: {
+    backgroundColor: '#1E1E1E',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 16,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: '#4ECDC4',
+    gap: 10,
+  },
+  feedbackButtonText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
     color: '#FFFFFF',
     fontWeight: '600',
   },
