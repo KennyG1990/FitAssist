@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Easing } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Audio } from 'expo-av';
 
 interface TimerProps {
   duration: number;
@@ -23,6 +24,33 @@ export default function Timer({
 }: TimerProps) {
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
+  
+  const [countdownSound, setCountdownSound] = useState<Audio.Sound | null>(null);
+  const [finishedSound, setFinishedSound] = useState<Audio.Sound | null>(null);
+
+  useEffect(() => {
+    async function loadSounds() {
+      try {
+        const { sound: countdown } = await Audio.Sound.createAsync(
+          require('../../assets/sounds/countdown.mp3')
+        );
+        const { sound: finished } = await Audio.Sound.createAsync(
+          require('../../assets/sounds/finished.mp3')
+        );
+        setCountdownSound(countdown);
+        setFinishedSound(finished);
+      } catch (error) {
+        console.log('Error loading sounds', error);
+      }
+    }
+    loadSounds();
+
+    return () => {
+      // Unload sounds
+      if (countdownSound) countdownSound.unloadAsync();
+      if (finishedSound) finishedSound.unloadAsync();
+    };
+  }, []);
 
   useEffect(() => {
     if (isPaused) return;
@@ -30,13 +58,23 @@ export default function Timer({
     const interval = setInterval(() => {
       if (timeRemaining > 0) {
         onTimeUpdate(timeRemaining - 1);
+        
+        // Play countdown sound for last 5 seconds (5, 4, 3, 2, 1)
+        if (timeRemaining <= 6 && timeRemaining > 1 && countdownSound) {
+           countdownSound.replayAsync();
+        }
+        
       } else {
+        // Play finished sound at 0
+        if (finishedSound) {
+            finishedSound.replayAsync();
+        }
         onComplete();
       }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [timeRemaining, isPaused]);
+  }, [timeRemaining, isPaused, countdownSound, finishedSound]);
 
   useEffect(() => {
     // Pulse animation when time is low
