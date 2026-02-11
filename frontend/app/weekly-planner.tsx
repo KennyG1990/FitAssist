@@ -76,6 +76,8 @@ export default function WeeklyPlanner() {
   const [dayIntensities, setDayIntensities] = useState<{ [key: number]: Intensity }>({});
   const [dayDurations, setDayDurations] = useState<{ [key: number]: number }>({});
   const [dayMuscleGroups, setDayMuscleGroups] = useState<{ [key: number]: MuscleGroup[] }>({});
+  const [showMuscleSelectorModal, setShowMuscleSelectorModal] = useState(false);
+  const [activeMuscleSelectorDay, setActiveMuscleSelectorDay] = useState<number | null>(null);
 
   useEffect(() => {
     loadProfile();
