@@ -34,6 +34,8 @@ export default function CalendarScreen() {
     const today = new Date().toISOString().split('T')[0];
     setCurrentMonth(today);
     setSelectedDate(today);
+    // Force re-render by updating key
+    setMarkedDates({ ...markedDates });
   };
 
   useEffect(() => {
