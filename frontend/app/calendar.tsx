@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useWeeklyPlanStore } from '../src/store/weeklyPlanStore';
 import { useWorkoutStore } from '../src/store/workoutStore';
+import { useProfileStore } from '../src/store/profileStore';
 
 const WORKOUT_TYPE_COLORS: Record<string, string> = {
   hiit: '#FF6B6B',
@@ -16,7 +17,8 @@ const WORKOUT_TYPE_COLORS: Record<string, string> = {
 };
 
 export default function CalendarScreen() {
-  const { currentPlan, getTodayDayIndex, isCurrentWeek } = useWeeklyPlanStore();
+  const { currentPlan, getTodayDayIndex, isCurrentWeek, getDayMacros } = useWeeklyPlanStore();
+  const { profile } = useProfileStore();
   const [selectedDate, setSelectedDate] = useState('');
   const [markedDates, setMarkedDates] = useState<any>({});
   const [currentMonth, setCurrentMonth] = useState('');
@@ -115,9 +117,19 @@ export default function CalendarScreen() {
       ? dayPlan.workoutTypes.join(' + ')
       : dayPlan.workoutType;
 
+    // Get nutritional info
+    const macros = getDayMacros(dayIndex, profile.weight || 70, profile.fitnessGoal || 'maintain');
+    const nutritionInfo = `
+
+🥗 Nutrition Target:
+${macros.calories} kcal • ${macros.protein}g Protein • ${macros.carbs}g Carbs • ${macros.fats}g Fats`;
+
     Alert.alert(
       `Workout Details`,
-      `Type: ${typeNames.toUpperCase()}\nIntensity: ${dayPlan.intensity}\nDuration: ${dayPlan.duration} min\nMuscles: ${dayPlan.muscleGroups.length} groups`,
+      `Type: ${typeNames.toUpperCase()}
+Intensity: ${dayPlan.intensity}
+Duration: ${dayPlan.duration} min
+Muscles: ${dayPlan.muscleGroups.length} groups${nutritionInfo}`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
