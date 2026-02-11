@@ -23,9 +23,17 @@ export default function CalendarScreen() {
 
   const todayString = new Date().toISOString().split('T')[0];
 
+  useEffect(() => {
+    if (!currentMonth) {
+      setCurrentMonth(todayString);
+      setSelectedDate(todayString);
+    }
+  }, []);
+
   const handleReturnToToday = () => {
-    setCurrentMonth(todayString);
-    setSelectedDate(todayString);
+    const today = new Date().toISOString().split('T')[0];
+    setCurrentMonth(today);
+    setSelectedDate(today);
   };
 
   useEffect(() => {
