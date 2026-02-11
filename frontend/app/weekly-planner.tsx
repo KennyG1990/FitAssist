@@ -759,11 +759,31 @@ export default function WeeklyPlanner() {
                       </View>
                     ) : (
                       <View style={styles.workoutDayContent}>
-                        <View style={[styles.workoutTypeBadge, { backgroundColor: typeColor }]}>
-                          <Text style={styles.workoutTypeText}>
-                            {day.workoutType.slice(0, 3).toUpperCase()}
-                          </Text>
-                        </View>
+                        {day.workoutTypes && day.workoutTypes.length > 1 ? (
+                          // Show multiple type badges for combo workouts
+                          <View style={styles.comboTypeBadges}>
+                            {day.workoutTypes.map((type, idx) => {
+                              const typeInfo = WORKOUT_TYPES.find(t => t.type === type);
+                              return (
+                                <View 
+                                  key={idx}
+                                  style={[styles.miniWorkoutTypeBadge, { backgroundColor: typeInfo?.color || '#4ECDC4' }]}
+                                >
+                                  <Text style={styles.miniWorkoutTypeText}>
+                                    {type.slice(0, 3).toUpperCase()}
+                                  </Text>
+                                </View>
+                              );
+                            })}
+                          </View>
+                        ) : (
+                          // Show single type badge
+                          <View style={[styles.workoutTypeBadge, { backgroundColor: typeColor }]}>
+                            <Text style={styles.workoutTypeText}>
+                              {day.workoutType.slice(0, 3).toUpperCase()}
+                            </Text>
+                          </View>
+                        )}
                         <Text style={styles.durationText}>{day.duration}m</Text>
                         <Text style={styles.muscleCount}>
                           {day.muscleGroups.length} muscles
