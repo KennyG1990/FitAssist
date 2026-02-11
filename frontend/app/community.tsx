@@ -10,6 +10,7 @@ const API_URL = Constants.expoConfig?.extra?.apiUrl || 'http://localhost:8001/ap
 
 export default function CommunityScreen() {
   const { user } = useAuth();
+  const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<'friends' | 'find'>('friends');
   const [searchQuery, setSearchQuery] = useState('');
   const [friends, setFriends] = useState<any[]>([]);
