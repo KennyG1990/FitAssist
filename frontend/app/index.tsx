@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useWorkoutStore } from '../src/store/workoutStore';
+import { useWeeklyPlanStore } from '../src/store/weeklyPlanStore';
 import {
   MuscleGroup,
   WorkoutType,
@@ -20,6 +21,7 @@ import {
   BODY_PARTS,
   getMuscleGroupsByBodyPart,
 } from '../src/data/exerciseDatabase';
+import TodaysWorkoutCard from '../src/components/TodaysWorkoutCard';
 
 const { width } = Dimensions.get('window');
 
