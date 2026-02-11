@@ -51,6 +51,13 @@ export default function SubscriptionScreen() {
       // Universal token retrieval (Web & Native)
       let token = null;
       if (Platform.OS === 'web') {
+        token = localStorage.getItem('auth_token');
+      } else {
+        token = await SecureStore.getItemAsync('auth_token');
+      }
+      // Universal token retrieval (Web & Native)
+      let token = null;
+      if (Platform.OS === 'web') {
         const secureToken = await SecureStore.getItemAsync('auth_token');
         if (!secureToken) {
           Alert.alert('Error', 'Please login first');
