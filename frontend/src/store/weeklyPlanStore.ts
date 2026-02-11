@@ -339,6 +339,9 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
     };
 
     set({ currentPlan: plan });
+    
+    // Save to AsyncStorage
+    AsyncStorage.setItem(CURRENT_PLAN_KEY, JSON.stringify(plan)).catch(console.error);
   },
 
   createEmptyPlan: () => {
