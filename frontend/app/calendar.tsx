@@ -158,6 +158,7 @@ export default function CalendarScreen() {
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <Calendar
+          key={currentMonth || selectedDate}
           current={currentMonth || selectedDate}
           onDayPress={handleDatePress}
           onMonthChange={(month) => setCurrentMonth(month.dateString)}
