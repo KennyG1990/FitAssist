@@ -52,7 +52,7 @@ async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
 from routes import auth_routes
-from .routes import social_routes
+from routes import social_routes
 app.include_router(social_routes.router, prefix="/api")
 app.include_router(auth_routes.router, prefix="/api")
 
