@@ -12,7 +12,9 @@
       "supportsTablet": true,
       "infoPlist": {
         "NSCameraUsageDescription": "Take a profile photo to personalize your workout experience",
-        "NSPhotoLibraryUsageDescription": "Choose a profile photo from your gallery"
+        "NSPhotoLibraryUsageDescription": "Choose a profile photo from your gallery",
+        "NSCalendarsUsageDescription": "Allow FitAssist to add workout events to your calendar",
+        "NSRemindersUsageDescription": "Allow FitAssist to schedule workout reminders"
       }
     },
     "android": {
@@ -25,7 +27,9 @@
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.SCHEDULE_EXACT_ALARM",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR"
       ]
     },
     "web": {
