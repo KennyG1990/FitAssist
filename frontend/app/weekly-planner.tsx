@@ -1108,22 +1108,19 @@ export default function WeeklyPlanner() {
                       </Text>
                     </TouchableOpacity>
                     <TouchableOpacity
+                      style={{ padding: 10 }}
                       onPress={() => {
                         Alert.alert('Delete Plan', 'Are you sure you want to delete this plan?', [
                           { text: 'Cancel', style: 'cancel' },
                           { 
                             text: 'Delete', 
                             style: 'destructive', 
-                            onPress: async () => {
-                              await deletePlan(plan.id);
-                              // Reload plans to update the UI
-                              await loadPlans();
-                            }
+                            onPress: () => deletePlan(plan.id)
                           },
                         ]);
                       }}
                     >
-                      <Ionicons name="trash-outline" size={20} color="#FF6B6B" />
+                      <Ionicons name="trash-outline" size={22} color="#FF6B6B" />
                     </TouchableOpacity>
                   </View>
                 ))}
