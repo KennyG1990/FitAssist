@@ -260,6 +260,13 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
     })),
 
   generateAutoPlan: (userWeight) => {
+    // ... existing generation logic ...
+    const newPlan = { /* ... */ };
+    set({ currentPlan: newPlan });
+    
+    // Save to AsyncStorage
+    AsyncStorage.setItem(CURRENT_PLAN_KEY, JSON.stringify(newPlan)).catch(console.error);
+  },
     const { autoSettings } = get();
     const { workoutDays, focusAreas, preferredWorkoutTypes, intensity, durationPerDay, goal } = autoSettings;
 
