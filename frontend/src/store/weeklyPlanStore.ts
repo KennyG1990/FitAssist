@@ -668,4 +668,16 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
     const date = getDateForDayIndex(currentPlan.weekStartDate, dayIndex);
     return formatDate(date);
   },
+  
+  // Load current plan from storage on init
+  loadCurrentPlan: async () => {
+    try {
+      const data = await AsyncStorage.getItem(CURRENT_PLAN_KEY);
+      if (data) {
+        set({ currentPlan: JSON.parse(data) });
+      }
+    } catch (error) {
+      console.error('Failed to load current plan:', error);
+    }
+  },
 }));
