@@ -673,4 +673,16 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>()(
     const date = getDateForDayIndex(currentPlan.weekStartDate, dayIndex);
     return formatDate(date);
   },
-}));
+}),
+{
+  name: 'weekly-plan-storage',
+  storage: createJSONStorage(() => AsyncStorage),
+  partialize: (state) => ({
+    currentPlan: state.currentPlan,
+    savedPlans: state.savedPlans,
+    autoSettings: state.autoSettings,
+    planMode: state.planMode,
+  }),
+}
+)
+);
