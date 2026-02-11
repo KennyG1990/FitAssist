@@ -6,7 +6,7 @@ from passlib.context import CryptContext
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from motor.motor_asyncio import AsyncIOMotorClient
-from .models import TokenData, UserInDB
+from models import TokenData, UserInDB
 from dotenv import load_dotenv
 from pathlib import Path
 
