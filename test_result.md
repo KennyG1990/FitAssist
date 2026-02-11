@@ -104,6 +104,43 @@
 
 user_problem_statement: "Exercise assistant android app - asks body parts, intensity, duration, generates 4-5 exercises covering input selection, context aware of last 3 days exercises to avoid overlap, includes warm up and cool down, covers HIIT, cardio, power, strength, mobility"
 
+backend:
+  - task: "Authentication Signup API"
+    implemented: true
+    working: true
+    file: "/app/backend/routes/auth_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/auth/signup endpoint tested successfully. Creates user with username, email, password. Returns user data with fit_coins=50 as expected. Handles duplicate email/username validation correctly."
+
+  - task: "Authentication Login API"
+    implemented: true
+    working: true
+    file: "/app/backend/routes/auth_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/auth/token endpoint tested successfully. Accepts form-data with username/email and password. Returns JWT access_token with token_type='bearer'. Supports login with both username and email."
+
+  - task: "Authentication Profile API"
+    implemented: true
+    working: true
+    file: "/app/backend/routes/auth_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/auth/me endpoint tested successfully. Requires Bearer token authorization. Returns complete user profile with fit_coins=50 verification passed. All required fields present in response."
+
 frontend:
   - task: "Home Screen - Muscle Group Selection"
     implemented: true
