@@ -195,6 +195,13 @@ export default function Index() {
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.quickAccessButton}
+            onPress={() => router.push('/calendar' as any)}
+          >
+            <Ionicons name="calendar-outline" size={22} color="#9B59B6" />
+            <Text style={styles.quickAccessText}>Calendar</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.quickAccessButton}
             onPress={() => router.push('/progress')}
           >
             <Ionicons name="trending-up" size={22} color="#FFE66D" />
