@@ -84,6 +84,7 @@ export default function SubscriptionScreen() {
       }
 
       // Call our mock upgrade endpoint
+  const insets = useSafeAreaInsets();
       const response = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/auth/upgrade`, {
         method: 'POST',
         headers: {
