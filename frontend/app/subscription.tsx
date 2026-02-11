@@ -41,14 +41,14 @@ export default function SubscriptionScreen() {
     try {
       
       // Universal token retrieval (Web & Native) 
-      let token = null;
+      let authToken = null;
       if (Platform.OS === 'web') {
-        token = localStorage.getItem('auth_token');
+        authToken = localStorage.getItem('auth_token');
       } else {
-        token = await SecureStore.getItemAsync('auth_token');
+        authToken = await SecureStore.getItemAsync('auth_token');
       }
       
-      if (!token) {
+      if (!authToken) {
         Alert.alert('Error', 'Please login first');
         router.push('/auth/login' as any);
         return;
@@ -58,7 +58,7 @@ export default function SubscriptionScreen() {
       const response = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/auth/upgrade`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${token}`
+          'Authorization': `Bearer ${authToken}`
         }
       });
 
