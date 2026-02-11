@@ -375,11 +375,6 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
     const newDays = [...currentPlan.days];
     newDays[dayIndex] = { ...newDays[dayIndex], ...updates };
 
-    const newPlan = { ...currentPlan, days: newDays };
-    set({ currentPlan: newPlan });
-    AsyncStorage.setItem(CURRENT_PLAN_KEY, JSON.stringify(newPlan)).catch(console.error);
-  },
-
     // If muscle groups or workout type changed, regenerate exercises
     if (updates.muscleGroups || updates.workoutType || updates.intensity || updates.duration) {
       const day = newDays[dayIndex];
@@ -392,6 +387,11 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
         );
       }
     }
+
+    const newPlan = { ...currentPlan, days: newDays };
+    set({ currentPlan: newPlan });
+    AsyncStorage.setItem(CURRENT_PLAN_KEY, JSON.stringify(newPlan)).catch(console.error);
+  },
 
     set({ currentPlan: { ...currentPlan, days: newDays } });
   },
