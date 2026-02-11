@@ -59,6 +59,9 @@ export default function WeeklyPlanner() {
     deletePlan,
     exportToCalendar,
     getDayMacros,
+    getTodayDayIndex,
+    isCurrentWeek,
+    getDateForDay,
   } = useWeeklyPlanStore();
 
   const { profile, loadProfile } = useProfileStore();
