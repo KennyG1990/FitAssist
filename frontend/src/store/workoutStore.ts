@@ -56,6 +56,7 @@ interface WorkoutState {
   setIntensity: (intensity: Intensity) => void;
   setDuration: (duration: number) => void;
   generateWorkout: () => void;
+  setGeneratedWorkout: (workout: GeneratedWorkout) => void;
   generateBlindWorkout: () => void;
   startWorkout: () => void;
   nextExercise: () => void;
