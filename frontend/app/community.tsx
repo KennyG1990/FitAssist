@@ -162,14 +162,9 @@ function FindPeople() {
     if (query.length < 3) return;
     setLoading(true);
     try {
-        const token = await getToken();
-        const res = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/social/search?q=${query}`, {
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) {
-            const data = await res.json();
-            setResults(data);
-        }
+        // TODO: Implement proper authentication
+        console.log('Searching for users...');
+        setResults([]);
     } catch (err) {
         console.error(err);
     } finally {
