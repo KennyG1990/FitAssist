@@ -277,11 +277,8 @@ export default function WeeklyPlanner() {
       return;
     }
     
-    // Load this day's workout configuration into the workout store
-    const store = useWorkoutStore.getState();
-    
-    // Set all workout parameters
-    set({ 
+    // Load this day's workout configuration using useWorkoutStore
+    useWorkoutStore.setState({ 
       selectedMuscleGroups: day.muscleGroups,
       selectedWorkoutType: day.workoutType,
       selectedIntensity: day.intensity,
@@ -289,7 +286,8 @@ export default function WeeklyPlanner() {
     });
     
     // Generate the workout with these settings
-    store.generateWorkout();
+    const { generateWorkout } = useWorkoutStore.getState();
+    generateWorkout();
     
     // Close modal and navigate to preview
     setShowDayModal(false);
