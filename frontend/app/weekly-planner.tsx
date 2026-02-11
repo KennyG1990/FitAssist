@@ -267,6 +267,37 @@ export default function WeeklyPlanner() {
     setSelectedDayIndex(dayIndex);
     setShowDayModal(true);
   };
+  
+  const handleStartWorkout = (dayIndex: number) => {
+    if (!currentPlan) return;
+    
+    const day = currentPlan.days[dayIndex];
+    if (day.isRestDay) {
+      Alert.alert('Rest Day', 'This is a rest day! Take it easy and recover. 😊');
+      return;
+    }
+    
+    // Load this day's workout into the workout store
+    const { setWorkoutConfig } = useWorkoutStore.getState();
+    setWorkoutConfig(
+      day.muscleGroups,
+      day.workoutType,
+      day.intensity,
+      day.duration
+    );
+    
+    // Generate and start the workout
+    const { generateWorkout } = useWorkoutStore.getState();
+    generateWorkout();
+    
+    // Close modal and navigate
+    setShowDayModal(false);
+    
+    // Small delay to ensure workout is generated
+    setTimeout(() => {
+      router.push('/workout-preview');
+    }, 100);
+  };
 
   const selectedDay = selectedDayIndex !== null && currentPlan ? currentPlan.days[selectedDayIndex] : null;
 
