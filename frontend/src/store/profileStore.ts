@@ -8,7 +8,7 @@ export interface UserProfile {
   height: number | null; // in cm
   weight: number | null; // in kg
   gender: 'male' | 'female' | 'other' | null;
-  fitnessGoal: 'lose_weight' | 'build_muscle' | 'maintain' | 'improve_endurance' | null;
+  fitnessGoal: 'lose_weight' | 'build_muscle' | 'build_strength' | 'maintain' | 'improve_endurance' | null;
   avatar: string | null; // base64 image
   customMotivationalMessages: string[];
   reminderEnabled: boolean;
