@@ -17,6 +17,7 @@ export interface DayPlan {
   isRestDay: boolean;
   muscleGroups: MuscleGroup[];
   workoutType: WorkoutType;
+  workoutTypes?: WorkoutType[]; // For combo workouts
   intensity: Intensity;
   duration: number; // minutes
   exercises: Exercise[];
