@@ -280,6 +280,7 @@ export default function Profile() {
 
   return (
     <SafeAreaView style={styles.container}>
+  const insets = useSafeAreaInsets();
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
