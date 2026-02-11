@@ -248,7 +248,7 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
 
   autoSettings: {
     workoutDays: [1, 2, 4, 5], // Mon, Tue, Thu, Fri
-    focusAreas: ['chest', 'upper_back', 'quads', 'glutes', 'abs'],
+    focusAreas: [], // Empty means full body / no specific restriction
     preferredWorkoutTypes: ['strength', 'hiit'],
     intensity: 'intermediate',
     durationPerDay: 30,
