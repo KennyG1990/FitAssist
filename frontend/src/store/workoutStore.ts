@@ -275,10 +275,23 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     const timing = TIMING_BY_WORKOUT_TYPE[randomWorkoutType];
 
     // Filter exercises by workout type and intensity
+    // Compatibility map for workout types
+    const compatibleTypes: Record<WorkoutType, WorkoutType[]> = {
+      hiit: ['hiit', 'interval', 'power', 'cardio'],
+      cardio: ['cardio', 'hiit', 'interval'],
+      power: ['power', 'strength', 'hiit', 'interval'],
+      strength: ['strength', 'power', 'interval'],
+      interval: ['interval', 'hiit', 'cardio', 'power', 'strength'],
+      mobility: ['mobility']
+    };
+
+    // Filter exercises by workout type and intensity
+    const allowedTypes = compatibleTypes[randomWorkoutType] || [randomWorkoutType];
+
     const allMainExercises = EXERCISES.filter(
       (ex) =>
         ex.category === 'main' &&
-        ex.workoutTypes.includes(randomWorkoutType) &&
+        ex.workoutTypes.some(t => allowedTypes.includes(t)) &&
         ex.intensity.includes(randomIntensity)
     );
 
