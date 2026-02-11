@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Calendar from 'expo-calendar';
 import { Platform } from 'react-native';
-import { persist, createJSONStorage } from 'zustand/middleware';
 import {
   Exercise,
   MuscleGroup,
