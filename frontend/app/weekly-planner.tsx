@@ -667,14 +667,31 @@ export default function WeeklyPlanner() {
                 const typeColor = day.isRestDay
                   ? '#2D2D2D'
                   : WORKOUT_TYPES.find((t) => t.type === day.workoutType)?.color || '#4ECDC4';
+                
+                const isToday = isCurrentWeek() && getTodayDayIndex() === index;
+                const dateStr = getDateForDay(index);
 
                 return (
                   <TouchableOpacity
                     key={index}
-                    style={[styles.dayCard, { borderColor: typeColor }]}
+                    style={[
+                      styles.dayCard, 
+                      { borderColor: isToday ? '#FFE66D' : typeColor },
+                      isToday && styles.todayCard
+                    ]}
                     onPress={() => handleDayPress(index)}
                   >
-                    <Text style={styles.dayName}>{DAY_NAMES[index]}</Text>
+                    <View style={styles.dayHeader}>
+                      <View>
+                        <Text style={styles.dayName}>{DAY_NAMES[index]}</Text>
+                        {dateStr && <Text style={styles.dateText}>{dateStr}</Text>}
+                      </View>
+                      {isToday && (
+                        <View style={styles.todayBadge}>
+                          <Text style={styles.todayText}>TODAY</Text>
+                        </View>
+                      )}
+                    </View>
                     {day.isRestDay ? (
                       <View style={styles.restDayContent}>
                         <Ionicons name="bed-outline" size={24} color="#666" />
