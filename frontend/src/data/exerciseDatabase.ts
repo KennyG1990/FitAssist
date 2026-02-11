@@ -23,7 +23,16 @@ export type MuscleGroup =
   | 'calves'
   | 'hip_flexors'
   | 'adductors'
-  | 'abductors';
+    | 'abductors'
+  // Other
+  | 'shoulders'
+  | 'serratus_anterior'
+  | 'shins'
+  | 'full_body'
+  | 'mobility'
+  | 'core'
+  | 'balance'
+  | 'cardio';
 
 export type WorkoutType = 'hiit' | 'cardio' | 'power' | 'strength' | 'mobility' | 'interval';
 export type Intensity = 'beginner' | 'intermediate' | 'advanced';
@@ -82,7 +91,16 @@ export const MUSCLE_GROUP_DISPLAY: Record<MuscleGroup, { name: string; bodyPart:
   calves: { name: 'Calves', bodyPart: 'Lower Body' },
   hip_flexors: { name: 'Hip Flexors', bodyPart: 'Lower Body' },
   adductors: { name: 'Adductors', bodyPart: 'Lower Body' },
-  abductors: { name: 'Abductors', bodyPart: 'Lower Body' },
+    abductors: { name: 'Abductors', bodyPart: 'Lower Body' },
+  // Other / Compound
+  shoulders: { name: 'Shoulders', bodyPart: 'Upper Body' },
+  serratus_anterior: { name: 'Serratus', bodyPart: 'Upper Body' },
+  shins: { name: 'Shins', bodyPart: 'Lower Body' },
+  full_body: { name: 'Full Body', bodyPart: 'Core' },
+  mobility: { name: 'Mobility', bodyPart: 'Core' },
+  core: { name: 'Core', bodyPart: 'Core' },
+  balance: { name: 'Balance', bodyPart: 'Core' },
+  cardio: { name: 'Cardio', bodyPart: 'Core' },
 };
 
 export const BODY_PARTS = ['Upper Body', 'Core', 'Lower Body'] as const;
