@@ -90,6 +90,7 @@ interface WeeklyPlanState {
 }
 
 const PLANS_KEY = 'weekly_plans';
+const CURRENT_PLAN_KEY = 'current_plan';
 
 // MET values for calorie calculation
 const MET_VALUES: Record<WorkoutType, Record<Intensity, number>> = {
