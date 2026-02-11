@@ -393,9 +393,6 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
     AsyncStorage.setItem(CURRENT_PLAN_KEY, JSON.stringify(newPlan)).catch(console.error);
   },
 
-    set({ currentPlan: { ...currentPlan, days: newDays } });
-  },
-
   setDayExercises: (dayIndex, exercises) => {
     const { currentPlan } = get();
     if (!currentPlan) return;
