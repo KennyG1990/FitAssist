@@ -74,6 +74,7 @@ interface WeeklyPlanState {
   savePlan: (name: string) => Promise<void>;
   loadPlans: () => Promise<void>;
   loadPlan: (planId: string) => void;
+  loadCurrentPlan: () => Promise<void>;
   deletePlan: (planId: string) => Promise<void>;
   markDayCompleted: (dayIndex: number) => void;
   exportToCalendar: () => Promise<boolean>;
