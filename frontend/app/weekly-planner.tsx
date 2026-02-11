@@ -84,6 +84,21 @@ export default function WeeklyPlanner() {
     loadPlans();
   }, []);
 
+  const handleMuscleGroupToggle = (dayIndex: number, muscle: MuscleGroup) => {
+    const currentMuscles = dayMuscleGroups[dayIndex] || [];
+    const newMuscles = currentMuscles.includes(muscle)
+      ? currentMuscles.filter((m) => m !== muscle)
+      : [...currentMuscles, muscle];
+    
+    if (newMuscles.length === 0) {
+      const updated = { ...dayMuscleGroups };
+      delete updated[dayIndex];
+      setDayMuscleGroups(updated);
+    } else {
+      setDayMuscleGroups({ ...dayMuscleGroups, [dayIndex]: newMuscles });
+    }
+  };
+
   const handleGenerate = () => {
     const weight = profile.weight || 70;
     if (planMode === 'auto') {
