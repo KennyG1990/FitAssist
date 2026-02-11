@@ -24,7 +24,7 @@ export default function CommunityScreen() {
   const loadFriends = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('auth_token'); // Or use SecureStore helper in context
+      const token = await getToken();
       // For simplicity in this screen, assuming token is available via context or storage.
       // Ideally use an authenticated fetch wrapper.
       // Re-using the logic from AuthContext implicitly via fetch
