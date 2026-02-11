@@ -12,6 +12,7 @@ interface User {
   fit_coins: number;
   streak_days: number;
   avatar?: string;
+  is_premium?: boolean;
 }
 
 interface AuthContextType {
