@@ -20,6 +20,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Notifications from 'expo-notifications';
 import { useProfileStore } from '../src/store/profileStore';
 
+import FeedbackModal from '../src/components/FeedbackModal';
 // Configure notifications
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
