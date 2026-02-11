@@ -51,9 +51,7 @@ export default function CommunityScreen() {
   // Let's render a "Login Required" view if not logged in
   if (!user) {
     return (
-      <View style={[styles.container, { paddingTop: insets.top }]}>
       <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
             <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
