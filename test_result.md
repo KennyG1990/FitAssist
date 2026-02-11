@@ -270,13 +270,15 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Home Screen - Muscle Group Selection"
-    - "Smart Exercise Generation"
-    - "Active Workout Screen with Timer"
+    - "Authentication Signup API"
+    - "Authentication Login API" 
+    - "Authentication Profile API"
   stuck_tasks: []
-  test_all: true
+  test_all: false
   test_priority: "high_first"
 
 agent_communication:
   - agent: "main"
     message: "Initial implementation complete. App compiles and exports successfully. Preview system has caching issue - app works on Expo Go. Need testing on actual device or when preview refreshes."
+  - agent: "testing"
+    message: "Authentication API testing completed successfully. All 3 endpoints (signup, login, profile) are working correctly. Fixed import issues in backend code. Signup creates users with fit_coins=50, login returns JWT tokens, profile endpoint requires Bearer auth and returns correct user data. Backend is fully functional for authentication flow."
