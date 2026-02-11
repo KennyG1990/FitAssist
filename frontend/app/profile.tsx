@@ -22,13 +22,17 @@ import { useProfileStore } from '../src/store/profileStore';
 
 import FeedbackModal from '../src/components/FeedbackModal';
 // Configure notifications
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
+try {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowAlert: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+  });
+} catch (error) {
+  console.warn('Notification handler setup failed:', error);
+}
 
 const GENDER_OPTIONS = [
   { value: 'male', label: 'Male', icon: 'male' as const },
