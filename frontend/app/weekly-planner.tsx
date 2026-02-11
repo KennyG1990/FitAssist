@@ -1109,6 +1109,62 @@ export default function WeeklyPlanner() {
           </View>
         </View>
       </Modal>
+      {/* Muscle Selector Modal */}
+      <Modal visible={showMuscleSelectorModal} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>
+                Select Muscles {activeMuscleSelectorDay !== null ? `for ${FULL_DAY_NAMES[activeMuscleSelectorDay]}` : ''}
+              </Text>
+              <TouchableOpacity onPress={() => setShowMuscleSelectorModal(false)}>
+                <Ionicons name="close" size={24} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+              {BODY_PARTS.map((bodyPart) => (
+                <View key={bodyPart} style={styles.muscleGroupSection}>
+                  <Text style={styles.bodyPartLabel}>{bodyPart}</Text>
+                  <View style={styles.muscleChipsRow}>
+                    {getMuscleGroupsByBodyPart(bodyPart).map((mg) => {
+                      const isSelected = activeMuscleSelectorDay !== null && 
+                        dayMuscleGroups[activeMuscleSelectorDay]?.includes(mg);
+                      
+                      return (
+                        <TouchableOpacity
+                          key={mg}
+                          style={[
+                            styles.muscleChip,
+                            isSelected && styles.muscleChipSelected,
+                          ]}
+                          onPress={() => activeMuscleSelectorDay !== null && handleMuscleGroupToggle(activeMuscleSelectorDay, mg)}
+                        >
+                          <Text
+                            style={[
+                              styles.muscleChipText,
+                              isSelected && styles.muscleChipTextSelected,
+                            ]}
+                          >
+                            {MUSCLE_GROUP_DISPLAY[mg].name}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+              ))}
+            </ScrollView>
+
+            <TouchableOpacity
+              style={styles.modalDoneButton}
+              onPress={() => setShowMuscleSelectorModal(false)}
+            >
+              <Text style={styles.modalDoneText}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
