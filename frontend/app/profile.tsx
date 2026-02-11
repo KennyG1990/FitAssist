@@ -566,6 +566,14 @@ export default function Profile() {
               </>
             )}
           </View>
+          {/* Feedback Button */}
+          <TouchableOpacity 
+            style={styles.feedbackButton} 
+            onPress={() => setShowFeedbackModal(true)}
+          >
+            <Ionicons name="chatbox-ellipses-outline" size={24} color="#FFFFFF" />
+            <Text style={styles.feedbackButtonText}>Send Feedback</Text>
+          </TouchableOpacity>
 
           {/* Save Button */}
           <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
