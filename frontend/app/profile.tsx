@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
   ScrollView,
   TouchableOpacity,
   SafeAreaView,
