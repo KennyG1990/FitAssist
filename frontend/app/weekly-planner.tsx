@@ -1059,9 +1059,17 @@ export default function WeeklyPlanner() {
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => {
-                        Alert.alert('Delete Plan', 'Are you sure?', [
+                        Alert.alert('Delete Plan', 'Are you sure you want to delete this plan?', [
                           { text: 'Cancel', style: 'cancel' },
-                          { text: 'Delete', style: 'destructive', onPress: () => deletePlan(plan.id) },
+                          { 
+                            text: 'Delete', 
+                            style: 'destructive', 
+                            onPress: async () => {
+                              await deletePlan(plan.id);
+                              // Reload plans to update the UI
+                              await loadPlans();
+                            }
+                          },
                         ]);
                       }}
                     >
