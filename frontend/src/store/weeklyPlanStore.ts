@@ -184,10 +184,30 @@ function generateExercisesForDay(
   const selectedWarmup = shuffleArray(warmupExercises).slice(0, 3);
 
   // Get main exercises - check if ANY of the selected types match
+  // Compatibility map for workout types
+  const compatibleTypes: Record<WorkoutType, WorkoutType[]> = {
+    hiit: ['hiit', 'interval', 'power', 'cardio'],
+    cardio: ['cardio', 'hiit', 'interval'],
+    power: ['power', 'strength', 'hiit', 'interval'],
+    strength: ['strength', 'power', 'interval'],
+    interval: ['interval', 'hiit', 'cardio', 'power', 'strength'],
+    mobility: ['mobility']
+  };
+
+  // Expand allowed types based on compatibility
+  const expandedTypes = new Set<WorkoutType>();
+  allTypes.forEach(type => {
+    expandedTypes.add(type);
+    const compatible = compatibleTypes[type] || [];
+    compatible.forEach(t => expandedTypes.add(t));
+  });
+  const finalAllowedTypes = Array.from(expandedTypes);
+
+  // Get main exercises - check if ANY of the selected types match
   const mainExercises = EXERCISES.filter(
     (ex) =>
       ex.category === 'main' &&
-      ex.workoutTypes.some(t => allTypes.includes(t)) &&
+      ex.workoutTypes.some(t => finalAllowedTypes.includes(t)) &&
       ex.intensity.includes(intensity) &&
       ex.muscleGroups.some((mg) => muscleGroups.includes(mg))
   );
