@@ -305,36 +305,6 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
-  noPlanBanner: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 40,
-    marginTop: 60,
-  },
-  noPlanText: {
-    color: '#FFFFFF',
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginTop: 16,
-  },
-  noPlanSubtext: {
-    color: '#95A5A6',
-    fontSize: 14,
-    marginTop: 8,
-    textAlign: 'center',
-  },
-  createPlanButton: {
-    backgroundColor: '#4ECDC4',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginTop: 24,
-  },
-  createPlanText: {
-    color: '#121212',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
   calendar: {
     marginBottom: 16,
     borderRadius: 12,
