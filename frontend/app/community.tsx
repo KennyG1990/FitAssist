@@ -50,6 +50,7 @@ export default function CommunityScreen() {
   // Let's render a "Login Required" view if not logged in
   if (!user) {
     return (
+  const insets = useSafeAreaInsets();
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
         <View style={styles.header}>
