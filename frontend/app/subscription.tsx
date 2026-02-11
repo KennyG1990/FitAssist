@@ -51,6 +51,11 @@ export default function SubscriptionScreen() {
       }
       
       if (!authToken) {
+      if (!authToken) {
+        Alert.alert('Error', 'Please login first');
+        router.push('/auth/login' as any);
+        return;
+      }
         Alert.alert('Error', 'Please login first');
         router.push('/auth/login' as any);
         return;
