@@ -113,14 +113,9 @@ function FriendsList() {
   const fetchFriends = async () => {
     setLoading(true);
     try {
-        const token = await getToken(); 
-        const res = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/social/friends`, {
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) {
-            const data = await res.json();
-            setFriends(data);
-        }
+        // TODO: Implement proper authentication
+        console.log('Fetching friends...');
+        setFriends([]);
     } catch (err) {
         console.error(err);
     } finally {
