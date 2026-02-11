@@ -84,6 +84,7 @@ export default function Profile() {
   const [weight, setWeight] = useState(profile.weight?.toString() || '');
   const [gender, setGender] = useState(profile.gender);
   const [fitnessGoal, setFitnessGoal] = useState(profile.fitnessGoal);
+  const [dietaryPreference, setDietaryPreference] = useState(profile.dietaryPreference);
   
   // New states
   const [newMessage, setNewMessage] = useState('');
