@@ -119,10 +119,15 @@ export default function CalendarScreen() {
 
     // Get nutritional info
     const macros = getDayMacros(dayIndex, profile.weight || 70, profile.fitnessGoal || 'maintain');
-    const nutritionInfo = `
+    
+    let dietTip = '';
+    if (profile.dietaryPreference === 'vegan') dietTip = '\n🌱 Vegan: Remember protein sources!';
+    else if (profile.dietaryPreference === 'vegetarian') dietTip = '\n🥚 Veggie: Eggs/Yogurt for protein.';
+    else if (profile.dietaryPreference === 'pescatarian') dietTip = '\n🐟 Pesc: Fish for Omega-3s.';
 
+    const nutritionInfo = `
 🥗 Nutrition Target:
-${macros.calories} kcal • ${macros.protein}g Protein • ${macros.carbs}g Carbs • ${macros.fats}g Fats`;
+${macros.calories} kcal • ${macros.protein}g Protein • ${macros.carbs}g Carbs • ${macros.fats}g Fats${dietTip}`;
 
     Alert.alert(
       `Workout Details`,
