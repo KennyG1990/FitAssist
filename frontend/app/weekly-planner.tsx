@@ -103,8 +103,9 @@ export default function WeeklyPlanner() {
           const updates: any = {};
           
           if (customTypes && customTypes.length > 0) {
-            // Use first selected type as primary (for now)
-            updates.workoutType = customTypes[0];
+            // Store ALL selected types for combo workouts
+            updates.workoutTypes = customTypes;
+            updates.workoutType = customTypes[0]; // Keep first as primary for display
           }
           
           if (customIntensity) {
@@ -124,10 +125,68 @@ export default function WeeklyPlanner() {
             updateDayPlan(dayIndex, updates);
           }
         });
+        
+        // Regenerate exercises for days with combo workouts
+        setTimeout(() => {
+          autoSettings.workoutDays.forEach((dayIndex) => {
+            const day = currentPlan!.days[dayIndex];
+            if (day.workoutTypes && day.workoutTypes.length > 1 && !day.isRestDay) {
+              // Generate mixed workout exercises
+              generateMixedWorkout(dayIndex, day.workoutTypes, day.muscleGroups, day.intensity, day.duration);
+            }
+          });
+        }, 100);
       }, 200);
     } else {
       createEmptyPlan();
     }
+  };
+  
+  const generateMixedWorkout = (
+    dayIndex: number, 
+    types: WorkoutType[], 
+    muscles: MuscleGroup[], 
+    intensity: Intensity, 
+    duration: number
+  ) => {
+    const { EXERCISES, TIMING_BY_WORKOUT_TYPE } = require('../src/data/exerciseDatabase');
+    
+    // Split duration between workout types
+    const timePerType = Math.floor(duration / types.length);
+    const warmupTime = 3 * 30; // 3 warmup exercises
+    const cooldownTime = 3 * 30;
+    
+    // Generate warmup (general for all muscle groups)
+    const warmupExercises = EXERCISES
+      .filter((e: any) => e.muscleGroups.some((m: any) => muscles.includes(m)))
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+    
+    // Generate cooldown (mobility)
+    const cooldownExercises = EXERCISES
+      .filter((e: any) => e.muscleGroups.some((m: any) => muscles.includes(m)))
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+    
+    // Generate exercises for each type
+    const mainExercises: any[] = [];
+    types.forEach((type) => {
+      const timing = TIMING_BY_WORKOUT_TYPE[type];
+      const exerciseTime = timing.workDuration + timing.restDuration;
+      const exercisesForType = Math.floor((timePerType * 60 - warmupTime / types.length - cooldownTime / types.length) / exerciseTime);
+      const numExercises = Math.max(2, Math.min(5, exercisesForType));
+      
+      const typeExercises = EXERCISES
+        .filter((e: any) => e.muscleGroups.some((m: any) => muscles.includes(m)))
+        .sort(() => Math.random() - 0.5)
+        .slice(0, numExercises);
+      
+      mainExercises.push(...typeExercises);
+    });
+    
+    // Update the day with mixed exercises
+    const allExercises = [...warmupExercises, ...mainExercises, ...cooldownExercises];
+    updateDayPlan(dayIndex, { exercises: allExercises });
   };
 
   const handleDayTypeSelect = (dayIndex: number, type: WorkoutType) => {
