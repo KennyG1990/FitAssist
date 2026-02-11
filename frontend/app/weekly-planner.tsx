@@ -375,9 +375,32 @@ export default function WeeklyPlanner() {
       selectedDuration: day.duration
     });
     
-    // Generate the workout with these settings
-    const { generateWorkout } = useWorkoutStore.getState();
-    generateWorkout();
+    // Construct the generated workout object from the saved day plan
+    const { TIMING_BY_WORKOUT_TYPE } = require('../src/data/exerciseDatabase');
+    const timing = TIMING_BY_WORKOUT_TYPE[day.workoutType];
+    
+    // Split exercises into categories
+    const warmup = day.exercises.filter(e => e.category === 'warmup');
+    const main = day.exercises.filter(e => e.category === 'main');
+    const cooldown = day.exercises.filter(e => e.category === 'cooldown');
+    
+    // Calculate total duration (approximate)
+    const totalDuration = 
+      warmup.reduce((sum, ex) => sum + (ex.duration || 30), 0) +
+      main.length * (timing.workDuration + timing.restDuration) +
+      cooldown.reduce((sum, ex) => sum + (ex.duration || 30), 0);
+
+    const generatedWorkout = {
+      warmup,
+      main,
+      cooldown,
+      timing,
+      totalDuration
+    };
+
+    // Use the specific exercises from the plan instead of regenerating
+    const { setGeneratedWorkout } = useWorkoutStore.getState();
+    setGeneratedWorkout(generatedWorkout);
     
     // Close modal and navigate to preview
     setShowDayModal(false);
