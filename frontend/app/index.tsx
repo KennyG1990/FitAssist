@@ -22,6 +22,7 @@ import {
   getMuscleGroupsByBodyPart,
 } from '../src/data/exerciseDatabase';
 import TodaysWorkoutCard from '../src/components/TodaysWorkoutCard';
+import BodyPartQuickSelect from '../src/components/BodyPartQuickSelect';
 
 const { width } = Dimensions.get('window');
 
