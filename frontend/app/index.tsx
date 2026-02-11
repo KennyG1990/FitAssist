@@ -209,6 +209,9 @@ export default function Index() {
           </TouchableOpacity>
         </View>
 
+        {/* Today's Workout Card */}
+        <TodaysWorkoutCard />
+
         {/* Blind Workout Button - Quick Start */}
         <TouchableOpacity style={styles.blindWorkoutButton} onPress={handleBlindWorkout}>
           <View style={styles.blindWorkoutContent}>
