@@ -31,6 +31,8 @@ export default function RootLayout() {
         />
         <Stack.Screen name="history" />
         <Stack.Screen name="profile" />
+        <Stack.Screen name="subscription" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="legal/terms" options={{ presentation: 'modal' }} />
         <Stack.Screen name="progress" />
         <Stack.Screen name="community" />
         <Stack.Screen name="auth/login" options={{ presentation: 'modal' }} />
