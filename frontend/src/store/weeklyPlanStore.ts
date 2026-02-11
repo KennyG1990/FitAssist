@@ -522,16 +522,20 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
         if (fitAssistCalendar) {
           calendarId = fitAssistCalendar.id;
         } else {
-          // Create new calendar
-          const defaultSource = calendars[0]?.source;
+          // Create new calendar for Android
+          const defaultSource = calendars.find(c => c.source.type === 'com.google')?.source || calendars[0]?.source;
+          if (!defaultSource) {
+            console.error('No calendar source found');
+            return false;
+          }
           calendarId = await Calendar.createCalendarAsync({
             title: 'FitAssist Workouts',
             color: '#4ECDC4',
             entityType: Calendar.EntityTypes.EVENT,
-            sourceId: defaultSource?.id,
+            sourceId: defaultSource.id,
             source: defaultSource,
-            name: 'FitAssist',
-            ownerAccount: 'FitAssist',
+            name: 'fitassist',
+            ownerAccount: 'local',
             accessLevel: Calendar.CalendarAccessLevel.OWNER,
           });
         }
@@ -540,11 +544,12 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
       // Create events for each workout day
       const weekStart = new Date(currentPlan.weekStartDate);
 
-      for (const day of currentPlan.days) {
+      for (let dayIndex = 0; dayIndex < currentPlan.days.length; dayIndex++) {
+        const day = currentPlan.days[dayIndex];
         if (day.isRestDay) continue;
 
         const eventDate = new Date(weekStart);
-        eventDate.setDate(eventDate.getDate() + day.dayIndex);
+        eventDate.setDate(eventDate.getDate() + dayIndex);
         eventDate.setHours(9, 0, 0, 0); // Default to 9 AM
 
         const endDate = new Date(eventDate);
@@ -555,12 +560,17 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
           .map((mg) => MUSCLE_GROUP_DISPLAY[mg].name)
           .join(', ');
 
+        const workoutTypes = day.workoutTypes && day.workoutTypes.length > 1
+          ? day.workoutTypes.map(t => t.toUpperCase()).join(' + ')
+          : day.workoutType.toUpperCase();
+
         await Calendar.createEventAsync(calendarId, {
-          title: `💪 ${day.workoutType.toUpperCase()} Workout`,
+          title: `💪 ${workoutTypes} Workout`,
           notes: `Muscles: ${muscleNames}\nDuration: ${day.duration} min\nIntensity: ${day.intensity}\n\nExercises:\n${day.exercises.map((e) => `• ${e.name}`).join('\n')}`,
           startDate: eventDate,
           endDate: endDate,
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          alarms: [{ relativeOffset: -30 }], // 30 min reminder
         });
       }
 
