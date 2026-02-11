@@ -27,7 +27,6 @@ try {
     handleNotification: async () => ({
       shouldShowAlert: true,
       shouldPlaySound: true,
-import { useAuth } from '../src/context/AuthContext';
       shouldSetBadge: false,
     }),
   });
