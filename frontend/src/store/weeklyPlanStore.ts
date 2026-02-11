@@ -131,6 +131,27 @@ function getWeekStartDate(): string {
   return sunday.toISOString();
 }
 
+function getTodayDayIndex(): number {
+  return new Date().getDay(); // 0 = Sunday, 1 = Monday, etc.
+}
+
+function isCurrentWeek(weekStartDate: string): boolean {
+  const currentWeekStart = getWeekStartDate();
+  return weekStartDate === currentWeekStart;
+}
+
+function getDateForDayIndex(weekStartDate: string, dayIndex: number): Date {
+  const startDate = new Date(weekStartDate);
+  const targetDate = new Date(startDate);
+  targetDate.setDate(startDate.getDate() + dayIndex);
+  return targetDate;
+}
+
+function formatDate(date: Date): string {
+  const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
+  return date.toLocaleDateString('en-US', options);
+}
+
 function generateExercisesForDay(
   muscleGroups: MuscleGroup[],
   workoutType: WorkoutType,
