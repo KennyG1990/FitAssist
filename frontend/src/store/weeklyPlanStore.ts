@@ -629,4 +629,33 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
     const { getDayMacros } = get();
     return Array.from({ length: 7 }, (_, i) => getDayMacros(i, userWeight, userGoal));
   },
+  
+  // Calendar-aware helpers
+  getTodayWorkout: () => {
+    const { currentPlan } = get();
+    if (!currentPlan) return null;
+    
+    // Check if the plan is for the current week
+    if (!isCurrentWeek(currentPlan.weekStartDate)) return null;
+    
+    const todayIndex = getTodayDayIndex();
+    return currentPlan.days[todayIndex];
+  },
+  
+  isCurrentWeek: () => {
+    const { currentPlan } = get();
+    if (!currentPlan) return false;
+    return isCurrentWeek(currentPlan.weekStartDate);
+  },
+  
+  getTodayDayIndex: () => {
+    return getTodayDayIndex();
+  },
+  
+  getDateForDay: (dayIndex: number) => {
+    const { currentPlan } = get();
+    if (!currentPlan) return '';
+    const date = getDateForDayIndex(currentPlan.weekStartDate, dayIndex);
+    return formatDate(date);
+  },
 }));
