@@ -212,8 +212,9 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
         totalDuration,
       },
     });
-  setGeneratedWorkout: (workout: GeneratedWorkout) => set({ currentWorkout: workout }),
   },
+
+  setGeneratedWorkout: (workout: GeneratedWorkout) => set({ currentWorkout: workout }),
 
   generateBlindWorkout: () => {
     const { getRecentMuscleGroups } = get();
