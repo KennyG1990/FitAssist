@@ -162,8 +162,9 @@ export default function CalendarScreen() {
         ) : (
           <>
             <Calendar
-              current={selectedDate}
+              current={currentMonth || selectedDate}
               onDayPress={handleDatePress}
+              onMonthChange={(month) => setCurrentMonth(month.dateString)}
               markedDates={markedDates}
               theme={{
                 calendarBackground: '#1E1E1E',
@@ -183,6 +184,14 @@ export default function CalendarScreen() {
               }}
               style={styles.calendar}
             />
+
+            {/* Return to Today Button */}
+            {currentMonth !== todayString && (
+              <TouchableOpacity style={styles.returnToTodayButton} onPress={handleReturnToToday}>
+                <Ionicons name="today" size={20} color="#FFFFFF" />
+                <Text style={styles.returnToTodayText}>Today</Text>
+              </TouchableOpacity>
+            )}
 
             {/* Legend */}
             <View style={styles.legend}>
