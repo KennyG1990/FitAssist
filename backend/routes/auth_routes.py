@@ -68,3 +68,28 @@ async def read_users_me(current_user: UserInDB = Depends(get_current_user)):
         friends_count=friends_count
     )
     return response
+
+@router.post("/upgrade", response_model=UserResponse)
+async def upgrade_to_premium(current_user: UserInDB = Depends(get_current_user)):
+    """
+    Mock endpoint to upgrade user to premium.
+    In production, this would verify a purchase receipt from App Store/Stripe.
+    """
+    if current_user.is_premium:
+        # Re-fetch to ensure we have latest structure
+        updated_user = await db.users.find_one({"username": current_user.username})
+        friends_count = len(updated_user.get("friends", []))
+        return UserResponse(**updated_user, friends_count=friends_count)
+        
+    await db.users.update_one(
+        {"username": current_user.username},
+        {"$set": {"is_premium": True, "premium_until": datetime(2099, 12, 31)}} # Lifetime for MVP
+    )
+    
+    updated_user = await db.users.find_one({"username": current_user.username})
+    friends_count = len(updated_user.get("friends", []))
+    
+    return UserResponse(
+        **updated_user,
+        friends_count=friends_count
+    )
