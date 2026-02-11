@@ -365,6 +365,39 @@ export default function Profile() {
                     />
                     <Text
                       style={[
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Dietary Preference</Text>
+              <View style={styles.optionsRow}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  {DIETARY_OPTIONS.map((option) => (
+                    <TouchableOpacity
+                      key={option.value}
+                      style={[
+                        styles.optionButton,
+                        dietaryPreference === option.value && styles.optionButtonSelected,
+                        { marginRight: 8, minWidth: 100 }
+                      ]}
+                      onPress={() => setDietaryPreference(option.value as any)}
+                    >
+                      <Ionicons
+                        name={option.icon}
+                        size={20}
+                        color={dietaryPreference === option.value ? '#121212' : '#CCCCCC'}
+                      />
+                      <Text
+                        style={[
+                          styles.optionText,
+                          dietaryPreference === option.value && styles.optionTextSelected,
+                        ]}
+                      >
+                        {option.label}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
+            </View>
                         styles.optionText,
                         gender === option.value && styles.optionTextSelected,
                       ]}
