@@ -19,6 +19,14 @@ export default function CalendarScreen() {
   const { currentPlan, getTodayDayIndex, isCurrentWeek } = useWeeklyPlanStore();
   const [selectedDate, setSelectedDate] = useState('');
   const [markedDates, setMarkedDates] = useState<any>({});
+  const [currentMonth, setCurrentMonth] = useState('');
+
+  const todayString = new Date().toISOString().split('T')[0];
+
+  const handleReturnToToday = () => {
+    setCurrentMonth(todayString);
+    setSelectedDate(todayString);
+  };
 
   useEffect(() => {
     if (currentPlan && isCurrentWeek()) {
