@@ -25,19 +25,19 @@ export default function Timer({
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
   
-  const [countdownSound, setCountdownSound] = useState<Audio.Sound | null>(null);
+  const [tickSound, setTickSound] = useState<Audio.Sound | null>(null);
   const [finishedSound, setFinishedSound] = useState<Audio.Sound | null>(null);
 
   useEffect(() => {
     async function loadSounds() {
       try {
-        const { sound: countdown } = await Audio.Sound.createAsync(
-          require('../../assets/sounds/countdown.mp3')
+        const { sound: tick } = await Audio.Sound.createAsync(
+          require('../../assets/sounds/tick.mp3')
         );
         const { sound: finished } = await Audio.Sound.createAsync(
-          require('../../assets/sounds/finished.mp3')
+          require('../../assets/sounds/finished_subtle.mp3')
         );
-        setCountdownSound(countdown);
+        setTickSound(tick);
         setFinishedSound(finished);
       } catch (error) {
         console.log('Error loading sounds', error);
@@ -47,7 +47,7 @@ export default function Timer({
 
     return () => {
       // Unload sounds
-      if (countdownSound) countdownSound.unloadAsync();
+      if (tickSound) tickSound.unloadAsync();
       if (finishedSound) finishedSound.unloadAsync();
     };
   }, []);
@@ -59,9 +59,9 @@ export default function Timer({
       if (timeRemaining > 0) {
         onTimeUpdate(timeRemaining - 1);
         
-        // Play countdown sound for last 5 seconds (5, 4, 3, 2, 1)
-        if (timeRemaining <= 6 && timeRemaining > 1 && countdownSound) {
-           countdownSound.replayAsync();
+        // Play tick sound every second
+        if (tickSound) {
+           tickSound.replayAsync();
         }
         
       } else {
@@ -74,7 +74,7 @@ export default function Timer({
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [timeRemaining, isPaused, countdownSound, finishedSound]);
+  }, [timeRemaining, isPaused, tickSound, finishedSound]);
 
   useEffect(() => {
     // Pulse animation when time is low
