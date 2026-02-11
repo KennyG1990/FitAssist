@@ -8,6 +8,7 @@ export interface UserProfile {
   height: number | null; // in cm
   weight: number | null; // in kg
   gender: 'male' | 'female' | 'other' | null;
+    dietaryPreference: 'none' | 'vegan' | 'vegetarian' | 'pescatarian';
   fitnessGoal: 'lose_weight' | 'build_muscle' | 'build_strength' | 'maintain' | 'improve_endurance' | null;
   avatar: string | null; // base64 image
   customMotivationalMessages: string[];
@@ -182,7 +183,9 @@ const DEFAULT_PROFILE: UserProfile = {
   height: null,
   weight: null,
   gender: null,
+    dietaryPreference: 'none' | 'vegan' | 'vegetarian' | 'pescatarian';
   fitnessGoal: null,
+  dietaryPreference: 'none',
   avatar: null,
   customMotivationalMessages: [],
   reminderEnabled: false,
@@ -369,7 +372,19 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
   },
 
   getNutritionalAdvice: (workoutType) => {
-    return NUTRITIONAL_ADVICE[workoutType] || [];
+    const { dietaryPreference } = get().profile;
+    const advice = [...(NUTRITIONAL_ADVICE[workoutType] || [])];
+    
+    if (dietaryPreference === 'vegan') {
+      advice.push("🌱 Vegan Tip: Focus on lentil, tofu, and quinoa sources.");
+      advice.push("🌱 Supplement B12 and Iron if needed.");
+    } else if (dietaryPreference === 'vegetarian') {
+      advice.push("🥚 Vegetarian Tip: Eggs and Greek yogurt are great protein sources.");
+    } else if (dietaryPreference === 'pescatarian') {
+      advice.push("🐟 Pescatarian Tip: Fatty fish is excellent for Omega-3s.");
+    }
+    
+    return advice;
   },
 
   getMotivationalPrompt: (context) => {
