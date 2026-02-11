@@ -1593,6 +1593,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
+  startWorkoutButton: {
+    backgroundColor: '#FF6B6B',
+    padding: 16,
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 16,
+    gap: 8,
+  },
+  startWorkoutText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
   saveModalContent: {
     backgroundColor: '#1E1E1E',
     margin: 20,
