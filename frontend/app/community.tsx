@@ -26,16 +26,9 @@ export default function CommunityScreen() {
   const loadFriends = async () => {
     setLoading(true);
     try {
-      const token = await getToken();
-      // For simplicity in this screen, assuming token is available via context or storage.
-      // Ideally use an authenticated fetch wrapper.
-      // Re-using the logic from AuthContext implicitly via fetch
-      
-      // We need the token. Let's get it from storage for now as we are inside a component
-      // NOTE: Ideally AuthContext exposes an authenticated fetch client.
-      
-      // Fallback manual token retrieval for MVP
-      // In production, pass authFetch from context
+      // TODO: Implement proper token-based API call
+      // For now, just simulate loading
+      console.log('Loading friends...');
     } catch (error) {
       console.error(error);
     } finally {
