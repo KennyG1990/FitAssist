@@ -68,6 +68,7 @@ const DAYS_OF_WEEK = [
 ];
 
 export default function Profile() {
+  const insets = useSafeAreaInsets();
   const { 
     profile, 
     updateProfile, 
