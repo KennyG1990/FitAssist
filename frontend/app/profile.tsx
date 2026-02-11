@@ -81,6 +81,7 @@ export default function Profile() {
   
   const [name, setName] = useState(profile.name);
   const [age, setAge] = useState(profile.age?.toString() || '');
+  const { user, logout } = useAuth();
   const [height, setHeight] = useState(profile.height?.toString() || '');
   const [weight, setWeight] = useState(profile.weight?.toString() || '');
   const [gender, setGender] = useState(profile.gender);
