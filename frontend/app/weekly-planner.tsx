@@ -1526,6 +1526,22 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 'bold',
   },
+  comboTypeBadges: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+    marginRight: 8,
+  },
+  miniWorkoutTypeBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 4,
+  },
+  miniWorkoutTypeText: {
+    color: '#121212',
+    fontSize: 9,
+    fontWeight: 'bold',
+  },
   durationText: {
     color: '#CCCCCC',
     fontSize: 11,
