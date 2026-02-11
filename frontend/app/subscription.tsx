@@ -38,8 +38,6 @@ export default function SubscriptionScreen() {
   const handleSubscribe = async () => {
     setLoading(true);
     try {
-      // Get token from storage (using our manual method since we don't have authenticated fetch wrapper yet)
-      const token = localStorage.getItem('auth_token'); // Or secure store
       
       // Universal token retrieval (Web & Native)
       let token = null;
