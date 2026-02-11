@@ -8,8 +8,11 @@ import {
   TextInput,
   Linking,
   Alert,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as Device from 'expo-device';
+import * as MailComposer from 'expo-mail-composer';
 
 interface FeedbackModalProps {
   visible: boolean;
@@ -19,24 +22,48 @@ interface FeedbackModalProps {
 export default function FeedbackModal({ visible, onClose }: FeedbackModalProps) {
   const [feedback, setFeedback] = useState('');
 
+  const getDeviceInfo = () => {
+    return `
+    
+-----------------------------------
+Device: ${Device.modelName || 'Unknown'}
+OS: ${Device.osName || Platform.OS} ${Device.osVersion || 'Unknown'}
+-----------------------------------`;
+  };
+
   const handleSend = async () => {
     if (!feedback.trim()) {
       Alert.alert('Empty Feedback', 'Please enter some feedback before sending.');
       return;
     }
 
-    const subject = encodeURIComponent('FitPlanner App Feedback');
-    const body = encodeURIComponent(feedback);
-    const mailtoUrl = `mailto:RLm4a1@hotmail.com?subject=${subject}&body=${body}`;
+    const subject = 'FitPlanner App Feedback';
+    const body = feedback + getDeviceInfo();
+    const recipient = 'RLm4a1@hotmail.com';
 
     try {
-      const canOpen = await Linking.canOpenURL(mailtoUrl);
-      if (canOpen) {
-        await Linking.openURL(mailtoUrl);
+      const isAvailable = await MailComposer.isAvailableAsync();
+
+      if (isAvailable) {
+        await MailComposer.composeAsync({
+          recipients: [recipient],
+          subject: subject,
+          body: body,
+        });
         setFeedback('');
         onClose();
       } else {
-        Alert.alert('Error', 'Could not open email client.');
+        // Fallback to Linking if MailComposer is not available
+        const mailtoUrl = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        const canOpen = await Linking.canOpenURL(mailtoUrl);
+        
+        if (canOpen) {
+          await Linking.openURL(mailtoUrl);
+          setFeedback('');
+          onClose();
+        } else {
+          Alert.alert('Error', 'No email app found. Please set up an email account.');
+        }
       }
     } catch (error) {
       console.error('Error sending feedback:', error);
