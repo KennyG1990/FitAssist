@@ -47,6 +47,13 @@ const FITNESS_GOALS = [
   { value: 'maintain', label: 'Maintain', icon: 'shield-checkmark' as const },
   { value: 'improve_endurance', label: 'Improve Endurance', icon: 'heart' as const },
 ];
+const DIETARY_OPTIONS = [
+  { value: 'none', label: 'Omnivore', icon: 'restaurant' as const },
+  { value: 'vegetarian', label: 'Vegetarian', icon: 'leaf' as const },
+  { value: 'vegan', label: 'Vegan', icon: 'nutrition' as const },
+  { value: 'pescatarian', label: 'Pescatarian', icon: 'fish' as const },
+];
+
 
 const DAYS_OF_WEEK = [
   { value: 0, label: 'Sun' },
