@@ -255,6 +255,7 @@ export default function Index() {
           <Text style={styles.sectionSubtitle}>
             Select the areas you want to focus on
           </Text>
+          <BodyPartQuickSelect />
           {renderMuscleGroupSelector()}
         </View>
 
