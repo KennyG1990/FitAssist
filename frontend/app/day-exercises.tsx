@@ -31,7 +31,23 @@ export default function DayExercises() {
   const [selectedExerciseIndex, setSelectedExerciseIndex] = useState<number | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
 
-  if (!currentPlan) {
+  const day = currentPlan ? currentPlan.days[dayIndex] : null;
+  const exercises = day ? day.exercises : [];
+
+  // Get all available exercises for adding
+  const availableExercises = useMemo(() => {
+    if (!day) return [];
+    const existingIds = new Set(exercises.map((e) => e.id));
+    return EXERCISES.filter(
+      (ex) =>
+        !existingIds.has(ex.id) &&
+        ex.category === 'main' &&
+        ex.workoutTypes.includes(day.workoutType) &&
+        ex.muscleGroups.some((mg) => day.muscleGroups.includes(mg))
+    ).slice(0, 20);
+  }, [exercises, day]);
+
+  if (!currentPlan || !day) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.emptyContainer}>
@@ -44,9 +60,6 @@ export default function DayExercises() {
     );
   }
 
-  const day = currentPlan.days[dayIndex];
-  const exercises = day.exercises;
-
   // Get alternative exercises for swapping
   const getAlternativeExercises = (exercise: Exercise): Exercise[] => {
     return EXERCISES.filter(
@@ -57,18 +70,6 @@ export default function DayExercises() {
         ex.intensity.some((i) => exercise.intensity.includes(i))
     ).slice(0, 10);
   };
-
-  // Get all available exercises for adding
-  const availableExercises = useMemo(() => {
-    const existingIds = new Set(exercises.map((e) => e.id));
-    return EXERCISES.filter(
-      (ex) =>
-        !existingIds.has(ex.id) &&
-        ex.category === 'main' &&
-        ex.workoutTypes.includes(day.workoutType) &&
-        ex.muscleGroups.some((mg) => day.muscleGroups.includes(mg))
-    ).slice(0, 20);
-  }, [exercises, day]);
 
   const handleSwapExercise = (newExercise: Exercise) => {
     if (selectedExerciseIndex === null) return;
