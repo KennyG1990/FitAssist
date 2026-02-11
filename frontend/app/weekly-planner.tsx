@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useWeeklyPlanStore, DayPlan } from '../src/store/weeklyPlanStore';
 import { useProfileStore } from '../src/store/profileStore';
+import { useWorkoutStore } from '../src/store/workoutStore';
 import {
   MuscleGroup,
   WorkoutType,
