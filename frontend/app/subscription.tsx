@@ -41,6 +41,13 @@ export default function SubscriptionScreen() {
       // Get token from storage (using our manual method since we don't have authenticated fetch wrapper yet)
       const token = localStorage.getItem('auth_token'); // Or secure store
       
+      // Universal token retrieval (Web & Native)
+      let token = null;
+      if (Platform.OS === 'web') {
+        token = localStorage.getItem('auth_token');
+      } else {
+        token = await SecureStore.getItemAsync('auth_token');
+      }
       if (!token) {
       // Native compatibility for SecureStore
       if (Platform.OS !== 'web') {
