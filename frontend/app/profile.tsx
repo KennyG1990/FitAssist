@@ -79,6 +79,7 @@ export default function Profile() {
   const [reminderEnabled, setReminderEnabled] = useState(profile.reminderEnabled);
   const [reminderTime, setReminderTime] = useState(profile.reminderTime);
   const [reminderDays, setReminderDays] = useState(profile.reminderDays);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
 
   useEffect(() => {
     loadProfile();
