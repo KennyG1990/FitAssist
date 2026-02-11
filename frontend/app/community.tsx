@@ -51,6 +51,7 @@ export default function CommunityScreen() {
   if (!user) {
     return (
   const insets = useSafeAreaInsets();
+      <View style={[styles.container, { paddingTop: insets.top }]}>
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
         <View style={styles.header}>
