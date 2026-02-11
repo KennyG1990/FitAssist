@@ -368,7 +368,6 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
       days,
       createdAt: new Date().toISOString(),
       name: 'Custom Plan',
-      name: 'Custom Plan',
     };
 
     set({ currentPlan: plan });
