@@ -126,7 +126,7 @@ export default function SubscriptionScreen() {
         <View style={styles.pricingContainer}>
           <View style={styles.priceCard}>
             <Text style={styles.period}>Monthly</Text>
-            <Text style={styles.price}>$4.99<Text style={styles.priceUnit}>/mo</Text></Text>
+            <Text style={styles.price}>$1.99<Text style={styles.priceUnit}>/mo</Text></Text>
             <Text style={styles.trialText}>7-day free trial</Text>
           </View>
         </View>
