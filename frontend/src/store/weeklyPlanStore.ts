@@ -502,6 +502,7 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
     const plan = savedPlans.find((p) => p.id === planId);
     if (plan) {
       set({ currentPlan: plan });
+      AsyncStorage.setItem(CURRENT_PLAN_KEY, JSON.stringify(plan)).catch(console.error);
     }
   },
 
