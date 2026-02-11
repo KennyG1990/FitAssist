@@ -318,7 +318,7 @@ export default function MealPlan() {
                   <Text style={styles.adviceTip}>• Slight calorie surplus (300-500 kcal)</Text>
                   <Text style={styles.adviceTip}>• 1.6-2.2g protein per kg bodyweight</Text>
                   <Text style={styles.adviceTip}>• Time carbs around workouts</Text>
-                  <Text style={styles.adviceTip}>• Don't fear healthy fats</Text>
+                  <Text style={styles.adviceTip}>• Don&apos;t fear healthy fats</Text>
                 </>
               )}
               {userGoal === 'improve_endurance' && (
