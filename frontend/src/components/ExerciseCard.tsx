@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Exercise, MUSCLE_GROUP_DISPLAY } from '../data/exerciseDatabase';
+import StickFigure, { getPoseForExercise } from './StickFigure';
 
 interface ExerciseCardProps {
   exercise: Exercise;
@@ -18,6 +19,7 @@ interface ExerciseCardProps {
 const { width } = Dimensions.get('window');
 
 // Exercise icon mapping based on muscle group or exercise type
+// Fallback for when stick figures aren't enough or for non-pose exercises
 const getExerciseIcon = (exercise: Exercise): keyof typeof Ionicons.glyphMap => {
   const primaryMuscle = exercise.muscleGroups[0];
   
@@ -68,6 +70,7 @@ const getExerciseIcon = (exercise: Exercise): keyof typeof Ionicons.glyphMap => 
 
 export default function ExerciseCard({ exercise, index, isActive = false, showDetails = true }: ExerciseCardProps) {
   const icon = getExerciseIcon(exercise);
+  const poseName = getPoseForExercise(exercise.name);
   
   return (
     <View style={[styles.card, isActive && styles.activeCard]}>
@@ -81,7 +84,7 @@ export default function ExerciseCard({ exercise, index, isActive = false, showDe
             {exercise.muscleGroups.slice(0, 3).map((mg) => (
               <View key={mg} style={styles.muscleTag}>
                 <Text style={styles.muscleTagText}>
-                  {MUSCLE_GROUP_DISPLAY[mg].name}
+                  {MUSCLE_GROUP_DISPLAY[mg]?.name || mg}
                 </Text>
               </View>
             ))}
@@ -89,10 +92,10 @@ export default function ExerciseCard({ exercise, index, isActive = false, showDe
         </View>
       </View>
 
-      {/* Exercise Illustration */}
+      {/* Exercise Illustration - Stick Figure */}
       <View style={styles.illustrationContainer}>
-        <View style={styles.iconCircle}>
-          <Ionicons name={icon} size={48} color="#4ECDC4" />
+        <View style={styles.stickFigureWrapper}>
+          <StickFigure poseName={poseName} size={120} color="#4ECDC4" />
         </View>
         <Text style={styles.imageDescription}>{exercise.imageDescription}</Text>
       </View>
@@ -195,7 +198,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#252525',
     borderRadius: 12,
   },
-  iconCircle: {
+  stickFigureWrapper: {
+    width: 140,
+    height: 140,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
+    backgroundColor: '#1A2A2A',
+    borderRadius: 70,
+    borderWidth: 2,
+    borderColor: '#4ECDC4',
+  },
+  iconCircle: { // Legacy fallback style
     width: 100,
     height: 100,
     borderRadius: 50,
