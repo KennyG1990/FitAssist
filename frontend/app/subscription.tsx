@@ -48,6 +48,13 @@ export default function SubscriptionScreen() {
       } else {
         token = await SecureStore.getItemAsync('auth_token');
       }
+      // Universal token retrieval (Web & Native)
+      let token = null;
+      if (Platform.OS === 'web') {
+        token = localStorage.getItem('auth_token');
+      } else {
+        token = await SecureStore.getItemAsync('auth_token');
+      }
       if (!token) {
       // Native compatibility for SecureStore
       if (Platform.OS !== 'web') {
