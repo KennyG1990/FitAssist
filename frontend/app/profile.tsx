@@ -127,6 +127,7 @@ export default function Profile() {
       weight: weight ? parseFloat(weight) : null,
       gender,
       fitnessGoal,
+      dietaryPreference,
       reminderEnabled,
       reminderTime,
       reminderDays,
