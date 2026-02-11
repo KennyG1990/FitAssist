@@ -252,17 +252,6 @@ function FindPeople() {
   );
 }
 
-// Helper to get token (Duplicate from AuthContext, ideally shared)
-import * as SecureStore from 'expo-secure-store';
-import { Platform } from 'react-native';
-
-const getToken = async () => {
-    if (Platform.OS === 'web') {
-      return localStorage.getItem('auth_token');
-    }
-    return await SecureStore.getItemAsync('auth_token');
-};
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
