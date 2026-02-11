@@ -155,124 +155,126 @@ export default function CalendarScreen() {
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {!currentPlan || !isCurrentWeek() ? (
-          <View style={styles.noPlanBanner}>
-            <Ionicons name="calendar-outline" size={48} color="#666" />
-            <Text style={styles.noPlanText}>No Active Weekly Plan</Text>
-            <Text style={styles.noPlanSubtext}>Create a weekly plan to see your scheduled workouts</Text>
+        <Calendar
+          current={currentMonth || selectedDate}
+          onDayPress={handleDatePress}
+          onMonthChange={(month) => setCurrentMonth(month.dateString)}
+          markedDates={markedDates}
+          theme={{
+            calendarBackground: '#1E1E1E',
+            textSectionTitleColor: '#95A5A6',
+            selectedDayBackgroundColor: '#4ECDC4',
+            selectedDayTextColor: '#121212',
+            todayTextColor: '#FFE66D',
+            dayTextColor: '#FFFFFF',
+            textDisabledColor: '#666',
+            dotColor: '#4ECDC4',
+            selectedDotColor: '#121212',
+            arrowColor: '#4ECDC4',
+            monthTextColor: '#FFFFFF',
+            textDayFontWeight: '400',
+            textMonthFontWeight: 'bold',
+            textDayHeaderFontWeight: '600',
+          }}
+          style={styles.calendar}
+        />
+
+        {/* Return to Today Button - Bottom Right */}
+        {currentMonth && currentMonth.substring(0, 7) !== todayString.substring(0, 7) && (
+          <TouchableOpacity style={styles.returnToTodayButton} onPress={handleReturnToToday}>
+            <Ionicons name="today" size={20} color="#FFFFFF" />
+            <Text style={styles.returnToTodayText}>Today</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Legend */}
+        <View style={styles.legend}>
+          <Text style={styles.legendTitle}>Workout Types</Text>
+          <View style={styles.legendRow}>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: '#4ECDC4' }]} />
+              <Text style={styles.legendText}>Cardio</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: '#FF6B6B' }]} />
+              <Text style={styles.legendText}>HIIT</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: '#9B59B6' }]} />
+              <Text style={styles.legendText}>Interval</Text>
+            </View>
+          </View>
+          <View style={styles.legendRow}>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: '#FFE66D' }]} />
+              <Text style={styles.legendText}>Power</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: '#95E1D3' }]} />
+              <Text style={styles.legendText}>Strength</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: '#666' }]} />
+              <Text style={styles.legendText}>Rest</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* This Week's Schedule - Only show if plan exists */}
+        {currentPlan && isCurrentWeek() && (
+          <View style={styles.scheduleSection}>
+            <Text style={styles.scheduleTitle}>This Week's Schedule</Text>
+            {currentPlan.days.map((day, index) => {
+              const weekStart = new Date(currentPlan.weekStartDate);
+              const dayDate = new Date(weekStart);
+              dayDate.setDate(weekStart.getDate() + index);
+              const dateStr = dayDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+              
+              const isToday = getTodayDayIndex() === index;
+
+              return (
+                <View key={index} style={[styles.scheduleCard, isToday && styles.todayScheduleCard]}>
+                  <View style={styles.scheduleLeft}>
+                    <Text style={styles.scheduleDay}>{dateStr}</Text>
+                    {isToday && <Text style={styles.todayBadgeSmall}>TODAY</Text>}
+                  </View>
+                  {day.isRestDay ? (
+                    <View style={styles.scheduleRest}>
+                      <Ionicons name="bed-outline" size={20} color="#666" />
+                      <Text style={styles.scheduleRestText}>Rest Day</Text>
+                    </View>
+                  ) : (
+                    <View style={styles.scheduleWorkout}>
+                      <Text style={styles.scheduleWorkoutType}>
+                        {day.workoutTypes && day.workoutTypes.length > 1
+                          ? day.workoutTypes.map(t => t.toUpperCase()).join(' + ')
+                          : day.workoutType.toUpperCase()}
+                      </Text>
+                      <Text style={styles.scheduleWorkoutDetails}>
+                        {day.duration}min • {day.intensity}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        )}
+
+        {/* No Plan Message */}
+        {(!currentPlan || !isCurrentWeek()) && (
+          <View style={styles.noPlanSection}>
+            <Ionicons name="calendar-outline" size={32} color="#666" />
+            <Text style={styles.noPlanTitle}>No Active Weekly Plan</Text>
+            <Text style={styles.noPlanText}>Create a weekly plan to schedule your workouts</Text>
             <TouchableOpacity
-              style={styles.createPlanButton}
+              style={styles.createPlanButtonSmall}
               onPress={() => router.push('/weekly-planner' as any)}
             >
-              <Text style={styles.createPlanText}>Create Weekly Plan</Text>
+              <Ionicons name="add-circle" size={20} color="#FFFFFF" />
+              <Text style={styles.createPlanTextSmall}>Create Plan</Text>
             </TouchableOpacity>
           </View>
-        ) : (
-          <>
-            <Calendar
-              current={currentMonth || selectedDate}
-              onDayPress={handleDatePress}
-              onMonthChange={(month) => setCurrentMonth(month.dateString)}
-              markedDates={markedDates}
-              theme={{
-                calendarBackground: '#1E1E1E',
-                textSectionTitleColor: '#95A5A6',
-                selectedDayBackgroundColor: '#4ECDC4',
-                selectedDayTextColor: '#121212',
-                todayTextColor: '#FFE66D',
-                dayTextColor: '#FFFFFF',
-                textDisabledColor: '#666',
-                dotColor: '#4ECDC4',
-                selectedDotColor: '#121212',
-                arrowColor: '#4ECDC4',
-                monthTextColor: '#FFFFFF',
-                textDayFontWeight: '400',
-                textMonthFontWeight: 'bold',
-                textDayHeaderFontWeight: '600',
-              }}
-              style={styles.calendar}
-            />
-
-            {/* Return to Today Button */}
-            {currentMonth !== todayString && (
-              <TouchableOpacity style={styles.returnToTodayButton} onPress={handleReturnToToday}>
-                <Ionicons name="today" size={20} color="#FFFFFF" />
-                <Text style={styles.returnToTodayText}>Today</Text>
-              </TouchableOpacity>
-            )}
-
-            {/* Legend */}
-            <View style={styles.legend}>
-              <Text style={styles.legendTitle}>Legend</Text>
-              <View style={styles.legendRow}>
-                <View style={styles.legendItem}>
-                  <View style={[styles.legendDot, { backgroundColor: '#4ECDC4' }]} />
-                  <Text style={styles.legendText}>Cardio</Text>
-                </View>
-                <View style={styles.legendItem}>
-                  <View style={[styles.legendDot, { backgroundColor: '#FF6B6B' }]} />
-                  <Text style={styles.legendText}>HIIT</Text>
-                </View>
-                <View style={styles.legendItem}>
-                  <View style={[styles.legendDot, { backgroundColor: '#9B59B6' }]} />
-                  <Text style={styles.legendText}>Interval</Text>
-                </View>
-              </View>
-              <View style={styles.legendRow}>
-                <View style={styles.legendItem}>
-                  <View style={[styles.legendDot, { backgroundColor: '#FFE66D' }]} />
-                  <Text style={styles.legendText}>Power</Text>
-                </View>
-                <View style={styles.legendItem}>
-                  <View style={[styles.legendDot, { backgroundColor: '#95E1D3' }]} />
-                  <Text style={styles.legendText}>Strength</Text>
-                </View>
-                <View style={styles.legendItem}>
-                  <View style={[styles.legendDot, { backgroundColor: '#666' }]} />
-                  <Text style={styles.legendText}>Rest</Text>
-                </View>
-              </View>
-            </View>
-
-            {/* This Week's Schedule */}
-            <View style={styles.scheduleSection}>
-              <Text style={styles.scheduleTitle}>This Week's Schedule</Text>
-              {currentPlan.days.map((day, index) => {
-                const weekStart = new Date(currentPlan.weekStartDate);
-                const dayDate = new Date(weekStart);
-                dayDate.setDate(weekStart.getDate() + index);
-                const dateStr = dayDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-                
-                const isToday = getTodayDayIndex() === index;
-
-                return (
-                  <View key={index} style={[styles.scheduleCard, isToday && styles.todayScheduleCard]}>
-                    <View style={styles.scheduleLeft}>
-                      <Text style={styles.scheduleDay}>{dateStr}</Text>
-                      {isToday && <Text style={styles.todayBadgeSmall}>TODAY</Text>}
-                    </View>
-                    {day.isRestDay ? (
-                      <View style={styles.scheduleRest}>
-                        <Ionicons name="bed-outline" size={20} color="#666" />
-                        <Text style={styles.scheduleRestText}>Rest Day</Text>
-                      </View>
-                    ) : (
-                      <View style={styles.scheduleWorkout}>
-                        <Text style={styles.scheduleWorkoutType}>
-                          {day.workoutTypes && day.workoutTypes.length > 1
-                            ? day.workoutTypes.map(t => t.toUpperCase()).join(' + ')
-                            : day.workoutType.toUpperCase()}
-                        </Text>
-                        <Text style={styles.scheduleWorkoutDetails}>
-                          {day.duration}min • {day.intensity}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                );
-              })}
-            </View>
-          </>
         )}
       </ScrollView>
     </SafeAreaView>
