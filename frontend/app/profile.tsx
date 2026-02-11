@@ -291,23 +291,26 @@ export default function Profile() {
               <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>My Profile</Text>
-            {user ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <TouchableOpacity onPress={() => router.push('/subscription' as any)} style={styles.clearButton}>
-                  <Ionicons name="star" size={20} color="#FFD700" />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              {user ? (
+                <>
+                  <TouchableOpacity onPress={() => router.push('/subscription' as any)}>
+                    <Ionicons name="star" size={24} color="#FFD700" />
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => logout()}>
+                    <Ionicons name="log-out-outline" size={24} color="#FF6B6B" />
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <TouchableOpacity onPress={() => router.push('/auth/login' as any)} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Text style={{ color: '#4ECDC4', fontWeight: 'bold', marginRight: 4 }}>Sign In</Text>
+                  <Ionicons name="log-in-outline" size={24} color="#4ECDC4" />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => logout()} style={styles.clearButton}>
-                  <Ionicons name="log-out-outline" size={20} color="#FF6B6B" />
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <TouchableOpacity onPress={() => router.push('/auth/login' as any)} style={styles.clearButton}>
-                <Ionicons name="log-in-outline" size={20} color="#4ECDC4" />
+              )}
+              <TouchableOpacity onPress={handleClearProfile}>
+                <Ionicons name="trash-outline" size={24} color="#FF6B6B" />
               </TouchableOpacity>
-            )}
-            <TouchableOpacity onPress={handleClearProfile} style={styles.clearButton}>
-              <Ionicons name="trash-outline" size={20} color="#FF6B6B" />
-            </TouchableOpacity>
+            </View>
           </View>
 
           {/* Avatar Section */}
