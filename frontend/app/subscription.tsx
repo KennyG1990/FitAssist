@@ -40,7 +40,7 @@ export default function SubscriptionScreen() {
     setLoading(true);
     try {
       
-      // Universal token retrieval (Web & Native)
+      // Universal token retrieval (Web & Native) 
       let token = null;
       if (Platform.OS === 'web') {
         token = localStorage.getItem('auth_token');
