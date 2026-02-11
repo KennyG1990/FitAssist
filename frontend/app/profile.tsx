@@ -164,10 +164,11 @@ export default function Profile() {
           sound: true,
         },
         trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.CALENDAR,
+          // On native (Android/iOS), using weekday+hour+minute with repeats: true works for daily/weekly schedules
           weekday: day + 1, // Expo uses 1-7 for Sun-Sat
           hour: hours,
           minute: minutes,
+          repeats: true,
         },
       });
     }
