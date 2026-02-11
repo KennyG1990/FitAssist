@@ -288,11 +288,11 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
       if (isWorkoutDay) {
         // Get muscle groups for this day
         const baseMuscles = muscleGroupRotation[muscleGroupIndex % muscleGroupRotation.length];
-        // Filter to only include focus areas if specified
-        const dayMuscles = focusAreas.length > 0
-          ? baseMuscles.filter((mg) => focusAreas.includes(mg))
-          : baseMuscles;
-        const finalMuscles = dayMuscles.length > 0 ? dayMuscles : baseMuscles.slice(0, 4);
+        
+        // Use the full split for the day to ensure balanced, comprehensive workouts.
+        // Previously this filtered by 'focusAreas', but without a UI to select them, 
+        // it arbitrarily restricted workouts to a small subset of muscles.
+        const finalMuscles = baseMuscles;
 
         // Get workout type for this day
         const workoutType = workoutTypesCycle[workoutTypeIndex % workoutTypesCycle.length];
