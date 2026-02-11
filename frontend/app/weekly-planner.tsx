@@ -689,8 +689,8 @@ export default function WeeklyPlanner() {
                     <TouchableOpacity 
                       style={styles.muscleGroupsExpander}
                       onPress={() => {
-                        // TODO: Open modal or expand to show muscle group selection
-                        Alert.alert('Muscle Groups', `Select specific muscle groups for ${FULL_DAY_NAMES[dayIndex]} (Feature coming soon)`);
+                        setActiveMuscleSelectorDay(dayIndex);
+                        setShowMuscleSelectorModal(true);
                       }}
                     >
                       <Text style={styles.muscleGroupsExpanderText}>
