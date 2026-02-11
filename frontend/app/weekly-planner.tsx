@@ -90,7 +90,11 @@ export default function WeeklyPlanner() {
       
       // Then apply user customizations after a brief delay to ensure plan is created
       setTimeout(() => {
-        if (!currentPlan) return;
+        // Fix: Get the latest state directly from the store to avoid stale closure issues
+        const latestState = useWeeklyPlanStore.getState();
+        const latestPlan = latestState.currentPlan;
+        
+        if (!latestPlan) return;
         
         // Apply custom settings for each day
         autoSettings.workoutDays.forEach((dayIndex) => {
@@ -128,8 +132,14 @@ export default function WeeklyPlanner() {
         
         // Regenerate exercises for days with combo workouts
         setTimeout(() => {
+          // Get latest state again to ensure we have the updates from above
+          const updatedState = useWeeklyPlanStore.getState();
+          const updatedPlan = updatedState.currentPlan;
+          
+          if (!updatedPlan) return;
+
           autoSettings.workoutDays.forEach((dayIndex) => {
-            const day = currentPlan!.days[dayIndex];
+            const day = updatedPlan.days[dayIndex];
             if (day.workoutTypes && day.workoutTypes.length > 1 && !day.isRestDay) {
               // Generate mixed workout exercises
               generateMixedWorkout(dayIndex, day.workoutTypes, day.muscleGroups, day.intensity, day.duration);
