@@ -226,7 +226,7 @@ export default function CalendarScreen() {
         {/* This Week's Schedule - Only show if plan exists */}
         {currentPlan && isCurrentWeek() && (
           <View style={styles.scheduleSection}>
-            <Text style={styles.scheduleTitle}>This Week's Schedule</Text>
+            <Text style={styles.scheduleTitle}>This Week&apos;s Schedule</Text>
             {currentPlan.days.map((day, index) => {
               const weekStart = new Date(currentPlan.weekStartDate);
               const dayDate = new Date(weekStart);
