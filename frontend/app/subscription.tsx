@@ -84,6 +84,7 @@ export default function SubscriptionScreen() {
           router.push('/auth/login' as any);
           return;
         }
+  const insets = useSafeAreaInsets();
         // Use secureToken for native fetch
         const response = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/auth/upgrade`, {
           method: 'POST',
