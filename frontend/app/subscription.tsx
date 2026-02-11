@@ -78,6 +78,40 @@ export default function SubscriptionScreen() {
         }
         return; // Exit function for native
       }
+      // Native compatibility for SecureStore
+      if (Platform.OS !== 'web') {
+        const secureToken = await SecureStore.getItemAsync('auth_token');
+        if (!secureToken) {
+          Alert.alert('Error', 'Please login first');
+          router.push('/auth/login' as any);
+          return;
+        }
+        // Use secureToken for native fetch
+        const response = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/auth/upgrade`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${secureToken}`
+          }
+        });
+        if (response.ok) {
+          Alert.alert(
+            '🎉 Welcome to Pro!',
+            'You are now a Premium member. Enjoy all the exclusive benefits!',
+            [
+              { 
+                text: 'Awesome!', 
+                onPress: async () => {
+                  await fetchUser();
+                  router.back();
+                }
+              }
+            ]
+          );
+        } else {
+          Alert.alert('Error', 'Purchase failed. Please try again.');
+        }
+        return; // Exit function for native
+      }
         const secureToken = await SecureStore.getItemAsync('auth_token');
         if (!secureToken) {
           Alert.alert('Error', 'Please login first');
