@@ -875,6 +875,17 @@ export default function WeeklyPlanner() {
                   </ScrollView>
                 )}
 
+                {/* Action Buttons */}
+                {!selectedDay?.isRestDay && (
+                  <TouchableOpacity
+                    style={styles.startWorkoutButton}
+                    onPress={() => handleStartWorkout(selectedDayIndex!)}
+                  >
+                    <Ionicons name="play-circle" size={24} color="#FFFFFF" />
+                    <Text style={styles.startWorkoutText}>Start This Workout</Text>
+                  </TouchableOpacity>
+                )}
+
                 <TouchableOpacity
                   style={styles.modalDoneButton}
                   onPress={() => setShowDayModal(false)}
