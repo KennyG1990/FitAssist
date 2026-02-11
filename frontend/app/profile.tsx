@@ -491,6 +491,31 @@ export default function Profile() {
                                   profile.fitnessGoal === 'build_strength' ? 250 :
                                   profile.fitnessGoal === 'improve_endurance' ? 200 : 0;
                                   
+
+            {dietaryPreference && dietaryPreference !== 'none' && (
+              <View style={[styles.nutritionCard, { marginTop: 12 }]}>
+                <View style={[styles.nutritionRow, { marginBottom: 8 }]}>
+                  <Ionicons name="leaf" size={20} color="#4ECDC4" />
+                  <Text style={[styles.nutritionValue, { fontSize: 16, marginLeft: 10, marginBottom: 0 }]}>
+                    {dietaryPreference.charAt(0).toUpperCase() + dietaryPreference.slice(1)} Tips
+                  </Text>
+                </View>
+                <View style={{ gap: 8 }}>
+                  {dietaryPreference === 'vegan' && (
+                    <>
+                      <Text style={styles.optionText}>• Focus on lentil, tofu, and quinoa sources for protein.</Text>
+                      <Text style={styles.optionText}>• Consider supplementing B12 and Iron.</Text>
+                    </>
+                  )}
+                  {dietaryPreference === 'vegetarian' && (
+                    <Text style={styles.optionText}>• Eggs and Greek yogurt are excellent protein sources.</Text>
+                  )}
+                  {dietaryPreference === 'pescatarian' && (
+                    <Text style={styles.optionText}>• Fatty fish like salmon provides essential Omega-3s.</Text>
+                  )}
+                </View>
+              </View>
+            )}
                const dailyCals = Math.round(tdee + adjustment);
                
                // Macro Split (approximate)
