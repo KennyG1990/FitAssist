@@ -2163,8 +2163,7 @@ export const EXERCISES: Exercise[] = [
     ],
     reps: '10-12 reps',
     imageDescription: 'Person jumping up from deep squat position',
-  }
-    
+  },
   {
     id: 'archer_pushups',
     name: 'Archer Push-Ups',
