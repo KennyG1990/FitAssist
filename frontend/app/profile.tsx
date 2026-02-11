@@ -106,6 +106,7 @@ export default function Profile() {
     setWeight(profile.weight?.toString() || '');
     setGender(profile.gender);
     setFitnessGoal(profile.fitnessGoal);
+    setDietaryPreference(profile.dietaryPreference);
     setReminderEnabled(profile.reminderEnabled);
     setReminderTime(profile.reminderTime || '08:00');
     setReminderDays(profile.reminderDays || [1, 2, 3, 4, 5]);
