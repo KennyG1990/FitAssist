@@ -191,13 +191,6 @@ export default function WorkoutComplete() {
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-        {/* Coins Earned Badge */}
-        {coinsEarned > 0 && (
-            <Animated.View style={[styles.coinsBadge, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
-                <Ionicons name="cash" size={24} color="#FFD700" />
-                <Text style={styles.coinsText}>+{coinsEarned} Coins!</Text>
-            </Animated.View>
-        )}
               <Ionicons name="flame-outline" size={28} color="#FF6B6B" />
               <Text style={styles.statValue}>{streak}</Text>
               <Text style={styles.statLabel}>Day Streak</Text>
