@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Exercise assistant android app - asks body parts, intensity, duration, generates 4-5 exercises covering input selection, context aware of last 3 days exercises to avoid overlap, includes warm up and cool down, covers HIIT, cardio, power, strength, mobility"
+user_problem_statement: "Exercise assistant android app - asks body parts, intensity, duration, generates 4-5 exercises covering input selection, context aware of last 3 days exercises to avoid overlap, includes warm up and cool down, covers HIIT, cardio, power, strength, mobility. NOW ADDED: Social features, FitCoins, Feed."
 
 backend:
   - task: "Authentication Signup API"
@@ -115,7 +115,7 @@ backend:
     status_history:
       - working: true
         agent: "testing"
-        comment: "POST /api/auth/signup endpoint tested successfully. Creates user with username, email, password. Returns user data with fit_coins=50 as expected. Handles duplicate email/username validation correctly."
+        comment: "POST /api/auth/signup endpoint tested successfully."
 
   - task: "Authentication Login API"
     implemented: true
@@ -127,7 +127,7 @@ backend:
     status_history:
       - working: true
         agent: "testing"
-        comment: "POST /api/auth/token endpoint tested successfully. Accepts form-data with username/email and password. Returns JWT access_token with token_type='bearer'. Supports login with both username and email."
+        comment: "POST /api/auth/token endpoint tested successfully."
 
   - task: "Authentication Profile API"
     implemented: true
@@ -139,146 +139,120 @@ backend:
     status_history:
       - working: true
         agent: "testing"
-        comment: "GET /api/auth/me endpoint tested successfully. Requires Bearer token authorization. Returns complete user profile with fit_coins=50 verification passed. All required fields present in response."
+        comment: "GET /api/auth/me endpoint tested successfully."
+
+  - task: "Social - Feed API"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/routes/social_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented GET /api/social/feed to retrieve posts from friends."
+
+  - task: "Social - Create Post API"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/routes/social_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented POST /api/social/posts."
+
+  - task: "Social - Friend Management"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/routes/social_routes.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented Add/Remove/List friends."
+
+  - task: "Workout - Complete & Coins"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/routes/workout_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented POST /api/workouts/complete for coin awarding and streak tracking."
 
 frontend:
-  - task: "Home Screen - Muscle Group Selection"
+  - task: "Community Screen - Feed"
     implemented: true
     working: "NA"
-    file: "/app/frontend/app/index.tsx"
+    file: "/app/frontend/app/community.tsx"
     stuck_count: 0
     priority: "high"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Implemented comprehensive muscle group selector with 20+ muscle groups organized by body part (Upper Body, Core, Lower Body). Includes expandable sections with visual indicators for recently trained muscles"
+        comment: "Implemented feed view with posts, likes, and timestamps."
 
-  - task: "Workout Type Selection"
+  - task: "Community Screen - Create Post"
     implemented: true
     working: "NA"
-    file: "/app/frontend/app/index.tsx"
+    file: "/app/frontend/app/community.tsx"
     stuck_count: 0
     priority: "high"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Implemented 5 workout types: HIIT, Cardio, Power, Strength, Mobility with icons and colors"
+        comment: "Implemented post creation modal."
 
-  - task: "Intensity and Duration Selection"
-    implemented: true
-    working: "NA"
-    file: "/app/frontend/app/index.tsx"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: true
-    status_history:
-      - working: "NA"
-        agent: "main"
-        comment: "Implemented 3 intensity levels (Beginner, Intermediate, Advanced) and 5 duration options (15, 20, 30, 45, 60 min)"
-
-  - task: "Smart Exercise Generation"
-    implemented: true
-    working: "NA"
-    file: "/app/frontend/src/store/workoutStore.ts"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: true
-    status_history:
-      - working: "NA"
-        agent: "main"
-        comment: "Implemented context-aware generation that avoids overlapping muscle groups from last 3 days, generates 4-8 exercises based on duration with warm-up and cool-down"
-
-  - task: "Workout Preview Screen"
-    implemented: true
-    working: "NA"
-    file: "/app/frontend/app/workout-preview.tsx"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: true
-    status_history:
-      - working: "NA"
-        agent: "main"
-        comment: "Shows full workout breakdown with timing info, exercise cards with icons and instructions, regenerate button"
-
-  - task: "Active Workout Screen with Timer"
-    implemented: true
-    working: "NA"
-    file: "/app/frontend/app/active-workout.tsx"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: true
-    status_history:
-      - working: "NA"
-        agent: "main"
-        comment: "Full workout player with timer, rest periods based on workout type, progress tracking, pause/skip functionality"
-
-  - task: "Workout Complete Celebration"
+  - task: "Workout Complete - Coin Awarding"
     implemented: true
     working: "NA"
     file: "/app/frontend/app/workout-complete.tsx"
     stuck_count: 0
-    priority: "medium"
+    priority: "high"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Celebration screen with animations, streak counter, workout stats"
-
-  - task: "Workout History Screen"
+        comment: "Integrated with backend to sync coins and show earned badge."
+  
+  - task: "Profile - Crash Fix"
     implemented: true
     working: "NA"
-    file: "/app/frontend/app/history.tsx"
-    stuck_count: 0
-    priority: "medium"
-    needs_retesting: true
-    status_history:
-      - working: "NA"
-        agent: "main"
-        comment: "Shows past workouts grouped by date, stats summary, clear history option"
-
-  - task: "Exercise Database"
-    implemented: true
-    working: "NA"
-    file: "/app/frontend/src/data/exerciseDatabase.ts"
+    file: "/app/frontend/app/profile.tsx"
     stuck_count: 0
     priority: "high"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "80+ exercises covering all muscle groups, workout types, and intensities with instructions and timing"
-
-  - task: "Local Storage Persistence"
-    implemented: true
-    working: "NA"
-    file: "/app/frontend/src/store/workoutStore.ts"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: true
-    status_history:
-      - working: "NA"
-        agent: "main"
-        comment: "AsyncStorage for workout history, tracks last 30 workouts for context-aware generation"
+        comment: "Fixed crash in scheduleWorkoutReminders by adding safety checks."
 
 metadata:
   created_by: "main_agent"
-  version: "1.0"
-  test_sequence: 0
+  version: "1.1"
+  test_sequence: 1
   run_ui: false
 
 test_plan:
   current_focus:
-    - "Authentication Signup API"
-    - "Authentication Login API" 
-    - "Authentication Profile API"
+    - "Social - Feed API"
+    - "Social - Create Post API" 
+    - "Workout - Complete & Coins"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
   - agent: "main"
-    message: "Initial implementation complete. App compiles and exports successfully. Preview system has caching issue - app works on Expo Go. Need testing on actual device or when preview refreshes."
-  - agent: "testing"
-    message: "Authentication API testing completed successfully. All 3 endpoints (signup, login, profile) are working correctly. Fixed import issues in backend code. Signup creates users with fit_coins=50, login returns JWT tokens, profile endpoint requires Bearer auth and returns correct user data. Backend is fully functional for authentication flow."
+    message: "Implemented social features and fixed critical crashes. Ready for backend testing of new routes."
