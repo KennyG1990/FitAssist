@@ -281,6 +281,11 @@ export default function Profile() {
     } else {
       setReminderDays([...reminderDays, day].sort());
     }
+  const handleReplayTutorial = () => {
+    startTutorial();
+    router.push('/' as any);
+  };
+
   };
 
   const bmi = getBMI();
