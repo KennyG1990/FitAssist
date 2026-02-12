@@ -56,3 +56,25 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     username: Optional[str] = None
+
+
+class PostBase(BaseModel):
+    content: str
+    image_url: Optional[str] = None
+
+class PostCreate(PostBase):
+    pass
+
+class PostInDB(PostBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    username: str
+    user_avatar: Optional[str] = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    likes: List[str] = []
+    comments: List[dict] = []
+    type: str = "text" # text, workout_complete, milestone
+
+class PostResponse(PostInDB):
+    is_liked_by_me: bool = False
+    likes_count: int = 0
