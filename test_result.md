@@ -158,39 +158,48 @@ backend:
 
   - task: "Social - Create Post API"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/routes/social_routes.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented POST /api/social/posts."
+      - working: true
+        agent: "testing"
+        comment: "POST /api/social/posts endpoint tested successfully. Creates posts with correct structure, returns proper response with id, content, username, created_at fields. Content matches input data."
 
   - task: "Social - Friend Management"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/routes/social_routes.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented Add/Remove/List friends."
+      - working: true
+        agent: "testing"
+        comment: "Social friend management endpoints tested successfully. GET /api/social/friends returns proper list of friends with correct structure. POST /api/social/friends/{username} adds friends correctly and handles duplicate cases appropriately."
 
   - task: "Workout - Complete & Coins"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/routes/workout_routes.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented POST /api/workouts/complete for coin awarding and streak tracking."
+      - working: true
+        agent: "testing"
+        comment: "POST /api/workouts/complete endpoint tested successfully. Awards coins correctly (10 per workout), updates streak properly, and returns updated user data. Verified coins increased from 50 to 60 and streak updated from 0 to 1. Also creates automatic workout completion post to social feed."
 
 frontend:
   - task: "Community Screen - Feed"
