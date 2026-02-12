@@ -655,5 +655,5 @@ def test_new_endpoints_flow():
         return False
 
 if __name__ == "__main__":
-    success = test_authentication_flow()
+    success = test_new_endpoints_flow()
     sys.exit(0 if success else 1)
