@@ -331,6 +331,9 @@ export default function Profile() {
     }
 
     const result = await ImagePicker.launchCameraAsync({
+              <TouchableOpacity onPress={() => setShowSettingsModal(true)} style={{ padding: 4, marginLeft: 8 }}>
+                <Ionicons name="settings-outline" size={24} color="#FFFFFF" />
+              </TouchableOpacity>
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.5,
