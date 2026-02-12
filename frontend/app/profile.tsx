@@ -100,6 +100,7 @@ const ftInToCm = (ft: string, inches: string) => {
 export default function Profile() {
   const insets = useSafeAreaInsets();
   const { 
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
     profile, 
     updateProfile, 
     loadProfile, 
