@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo } from 'react';
+import React, { useEffect, useRef, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useWorkoutStore } from '../src/store/workoutStore';
+import { useAuth } from '../src/context/AuthContext';
 import { MUSCLE_GROUP_DISPLAY } from '../src/data/exerciseDatabase';
 
 const { width } = Dimensions.get('window');
