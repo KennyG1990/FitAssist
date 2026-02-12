@@ -163,6 +163,14 @@ export default function Profile() {
     // Refresh derived states to ensure they match current metric values
     if (newSystem === 'imperial') {
         const { ft, in: inc } = cmToFtIn(height);
+    if (profile.height) {
+      const { ft, in: inc } = cmToFtIn(profile.height);
+      setHeightFt(ft);
+      setHeightIn(inc);
+    }
+    if (profile.weight) {
+      setWeightLbs(kgToLbs(profile.weight));
+    }
         setHeightFt(ft);
         setHeightIn(inc);
         setWeightLbs(kgToLbs(weight));
