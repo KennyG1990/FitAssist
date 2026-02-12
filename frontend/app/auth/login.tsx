@@ -40,11 +40,13 @@ export default function LoginScreen() {
         await login(data.access_token);
         router.replace('/');
       } else {
-        Alert.alert('Login Failed', data.detail || 'Invalid credentials');
+        const errorMsg = data.detail || 'Invalid credentials';
+        console.log('Login failed:', errorMsg);
+        Alert.alert('Login Failed', typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg));
       }
-    } catch (error) {
-      console.error(error);
-      Alert.alert('Error', 'Something went wrong. Please try again.');
+    } catch (error: any) {
+      console.error("Login error:", error);
+      Alert.alert('Error', error.message || 'Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
