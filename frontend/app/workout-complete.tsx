@@ -26,6 +26,8 @@ const CONFETTI_DATA = Array.from({ length: 20 }, (_, i) => ({
 
 export default function WorkoutComplete() {
   const { workoutHistory, selectedMuscleGroups, selectedWorkoutType, selectedDuration, resetWorkout } =
+  const { user, getToken, fetchUser } = useAuth();
+  const [coinsEarned, setCoinsEarned] = useState(0);
     useWorkoutStore();
 
   const scaleAnim = useRef(new Animated.Value(0)).current;
