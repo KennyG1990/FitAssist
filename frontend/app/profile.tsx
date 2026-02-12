@@ -465,6 +465,29 @@ export default function Profile() {
           {/* Name Input */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>
+          <View style={[styles.section, {marginBottom: 16}]}>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.sectionTitle}>
+                <Ionicons name="settings-outline" size={18} color="#4ECDC4" /> Units
+              </Text>
+              <View style={styles.toggleContainer}>
+                <TouchableOpacity
+                  style={[styles.toggleButton, measurementSystem === 'metric' && styles.toggleButtonActive]}
+                  onPress={toggleSystem}
+                  disabled={measurementSystem === 'metric'}
+                >
+                  <Text style={[styles.toggleText, measurementSystem === 'metric' && styles.toggleTextActive]}>Metric</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.toggleButton, measurementSystem === 'imperial' && styles.toggleButtonActive]}
+                  onPress={toggleSystem}
+                  disabled={measurementSystem === 'imperial'}
+                >
+                  <Text style={[styles.toggleText, measurementSystem === 'imperial' && styles.toggleTextActive]}>Imperial</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
               <Ionicons name="person-outline" size={18} color="#4ECDC4" /> Personal Info
             </Text>
             
