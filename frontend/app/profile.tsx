@@ -831,6 +831,21 @@ export default function Profile() {
               ))}
             </View>
           </View>
+      <SettingsModal
+        visible={showSettingsModal}
+        onClose={() => setShowSettingsModal(false)}
+        measurementSystem={measurementSystem}
+        setMeasurementSystem={(system) => {
+            setMeasurementSystem(system);
+            // Refresh derived states to ensure they match current metric values
+            if (system === 'imperial') {
+                const { ft, in: inc } = cmToFtIn(height);
+                setHeightFt(ft);
+                setHeightIn(inc);
+                setWeightLbs(kgToLbs(weight));
+            }
+        }}
+      />
 
           {/* Custom Motivational Messages */}
           <View style={styles.section}>
