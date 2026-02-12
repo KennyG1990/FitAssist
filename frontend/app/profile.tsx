@@ -22,6 +22,7 @@ import * as Notifications from 'expo-notifications';
 import { useProfileStore } from '../src/store/profileStore';
 
 import { useAuth } from '../src/context/AuthContext';
+import { useTutorialStore } from '../src/store/tutorialStore';
 import FeedbackModal from '../src/components/FeedbackModal';
 // Configure notifications
 try {
