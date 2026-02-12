@@ -24,6 +24,7 @@ import { useProfileStore } from '../src/store/profileStore';
 import { useAuth } from '../src/context/AuthContext';
 import { useTutorialStore } from '../src/store/tutorialStore';
 import FeedbackModal from '../src/components/FeedbackModal';
+import SettingsModal from '../src/components/SettingsModal';
 // Configure notifications
 try {
   Notifications.setNotificationHandler({
