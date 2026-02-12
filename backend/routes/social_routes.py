@@ -71,3 +71,67 @@ async def get_friends(current_user: UserInDB = Depends(get_current_user)):
     friends_cursor = db.users.find({"username": {"$in": current_user.friends}})
     friends = await friends_cursor.to_list(length=100)
     return [UserInDB(**f) for f in friends]
+
+
+@router.post("/posts", response_model=PostResponse)
+async def create_post(post: PostCreate, current_user: UserInDB = Depends(get_current_user)):
+    new_post = PostInDB(
+        **post.dict(),
+        user_id=current_user.id,
+        username=current_user.username,
+        user_avatar=current_user.avatar
+    )
+    
+    await db.posts.insert_one(new_post.dict())
+    
+    return PostResponse(
+        **new_post.dict(),
+        is_liked_by_me=False,
+        likes_count=0
+    )
+
+@router.get("/feed", response_model=List[PostResponse])
+async def get_feed(current_user: UserInDB = Depends(get_current_user)):
+    # Get posts from friends and self
+    authors = current_user.friends + [current_user.username]
+    
+    posts_cursor = db.posts.find(
+        {"username": {"$in": authors}}
+    ).sort("created_at", -1).limit(50)
+    
+    posts = await posts_cursor.to_list(length=50)
+    
+    return [
+        PostResponse(
+            **p,
+            is_liked_by_me=current_user.username in p.get("likes", []),
+            likes_count=len(p.get("likes", []))
+        ) 
+        for p in posts
+    ]
+
+@router.post("/posts/{post_id}/like", response_model=PostResponse)
+async def like_post(post_id: str, current_user: UserInDB = Depends(get_current_user)):
+    post = await db.posts.find_one({"id": post_id})
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+        
+    if current_user.username in post.get("likes", []):
+        # Unlike
+        await db.posts.update_one(
+            {"id": post_id},
+            {"$pull": {"likes": current_user.username}}
+        )
+    else:
+        # Like
+        await db.posts.update_one(
+            {"id": post_id},
+            {"$addToSet": {"likes": current_user.username}}
+        )
+        
+    updated_post = await db.posts.find_one({"id": post_id})
+    return PostResponse(
+        **updated_post,
+        is_liked_by_me=current_user.username in updated_post.get("likes", []),
+        likes_count=len(updated_post.get("likes", []))
+    )
