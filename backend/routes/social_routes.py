@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from typing import List
-from models import UserResponse, UserInDB
+from models import UserResponse, UserInDB, PostCreate, PostResponse, PostInDB
 from auth import db, get_current_user
 from bson import ObjectId
 
