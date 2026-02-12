@@ -1331,6 +1331,29 @@ const styles = StyleSheet.create({
   removeButton: {
     padding: 4,
   },
+  toggleContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#1E1E1E',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#2D2D2D',
+    overflow: 'hidden',
+  },
+  toggleButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  toggleButtonActive: {
+    backgroundColor: '#4ECDC4',
+  },
+  toggleText: {
+    color: '#666',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  toggleTextActive: {
+    color: '#121212',
+  },
   reminderToggle: {
     flexDirection: 'row',
     alignItems: 'center',
