@@ -150,29 +150,43 @@ export default function Profile() {
   };
 
   const scheduleWorkoutReminders = async () => {
-    // Cancel existing notifications first
-    await Notifications.cancelAllScheduledNotificationsAsync();
-    
-    const [hours, minutes] = reminderTime.split(':').map(Number);
-    
-    // Schedule for each selected day
-    for (const day of reminderDays) {
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: "Time to Work Out! 💪",
-          body: name 
-            ? `Hey ${name}! Your workout is waiting. Let's crush it today!`
-            : "Your workout is waiting. Let's crush it today!",
-          sound: true,
-        },
-        trigger: {
-          // On native (Android/iOS), using weekday+hour+minute with repeats: true works for daily/weekly schedules
-          weekday: day + 1, // Expo uses 1-7 for Sun-Sat
-          hour: hours,
-          minute: minutes,
-          repeats: true,
-        },
-      });
+    try {
+      // Cancel existing notifications first
+      await Notifications.cancelAllScheduledNotificationsAsync();
+      
+      if (!reminderTime || typeof reminderTime !== 'string') return;
+
+      const [hours, minutes] = reminderTime.split(':').map(Number);
+      
+      if (isNaN(hours) || isNaN(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+          console.warn('Invalid time for reminder:', reminderTime);
+          return;
+      }
+
+      // Schedule for each selected day
+      for (const day of reminderDays) {
+        if (day < 0 || day > 6) continue;
+
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: "Time to Work Out! 💪",
+            body: name 
+              ? `Hey ${name}! Your workout is waiting. Let's crush it today!`
+              : "Your workout is waiting. Let's crush it today!",
+            sound: true,
+          },
+          trigger: {
+            // On native (Android/iOS), using weekday+hour+minute with repeats: true works for daily/weekly schedules
+            weekday: day + 1, // Expo uses 1-7 for Sun-Sat
+            hour: hours,
+            minute: minutes,
+            repeats: true,
+          },
+        });
+      }
+    } catch (error) {
+      console.error("Error scheduling notifications:", error);
+      Alert.alert("Notification Error", "Could not schedule reminders. Please try again.");
     }
   };
 
