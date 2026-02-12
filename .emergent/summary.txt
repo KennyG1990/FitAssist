@@ -1,210 +1,208 @@
 <analysis>
 <original_problem_statement>
-The user wants a full-featured Android exercise assistant application.
+The user initially requested a full-featured Android exercise assistant application with workout generation, history, user profiles, and a weekly planner.
 
-**PRODUCT REQUIREMENTS:**
-- Generate workouts based on user-selected body parts, intensity, and duration (4-5 exercises).
-- Avoid exercises for muscle groups worked in the last 2 days (changed from 3).
-- Include warm-ups and cool-downs.
-- Support various workout types: HIIT, cardio, power, strength, mobility, interval.
-- Store exercise history locally.
-- Display exercises with text, photos/icons, timers, and rest periods.
-- Blind Workout mode for one-tap random workout generation.
-- User profile for personal details (age, height, weight, name), fitness goals (including Build Strength), and dietary preferences (including vegan/vegetarian).
-- Calculate BMI and estimated calories burned.
-- Personalized motivational prompts.
-- General and personalized nutritional advice, visible on the profile and calendar.
-- Upload a profile photo.
-- Progress tracking screen.
-- Workout reminder notifications.
-- A weekly planner with per-day customization, macro-nutrient recommendations, and export to the user's native calendar.
-- In-app calendar to view the workout schedule.
-- Quick Select buttons for 'Upper Body', 'Core', and 'Lower Body' workouts.
-- Audible timer cues (ticks, alarms, transition sounds).
-- Visual stick-figure representations for exercises.
-- A user feedback mechanism to send an email.
+During this session, the user's requirements expanded dramatically to include a major visionary update:
+- **Online Social Platform**:
+  - User accounts (signup/login).
+  - Ability to add friends.
+  - View friends' profiles and stats.
+  - Future features: Monthly badges, milestones, workout posting, a social feed with high-fives, and a Duolingo-like reward system (streaks, daily currency).
+- **Freemium Monetization Model**:
+  - A distinction between Free and Premium user tiers.
+  - A subscription page to upgrade to FitAssist PRO.
+  - Premium-only features (to be defined).
+  - User license agreement (Terms of Service / Privacy Policy).
 </original_problem_statement>
 
 **User's preferred language**: English
 
 **what currently exists?**
-The application is a feature-rich exercise assistant built with Expo (React Native). It features workout generation, a weekly planner with per-day customization, user profiles with goal selection, local data persistence via AsyncStorage, and an in-app calendar.
+The application has been transformed from a standalone, offline tool into a full-stack social fitness platform. It now consists of an Expo (React Native) frontend and a FastAPI/MongoDB backend.
 
-Recent additions in this session include:
-- A Build Strength user goal.
-- A Quick Select for major body regions (Upper/Lower/Core).
-- A user feedback system using a  link.
-- Audible timer sounds and stick-figure exercise icons.
-- Integration of nutritional advice into the profile and calendar screens.
+**Frontend:**
+- **Authentication:** Secure signup and login screens, with global user state managed by .
+- **Community:** A  screen where users can search for other users and view their profiles (username, join date, fitCoins).
+- **Freemium Model:**
+    - A  screen detailing the benefits of FitAssist PRO with a (mocked) purchase button.
+    - Profile screen dynamically shows login prompts, Upgrade to Premium buttons, or Manage Premium status based on authentication and license type.
+    - Legal screens for Terms of Service.
+- **Dietary Preferences:** The user profile now includes a vegan/vegetarian/omnivore option that influences nutritional advice.
 
-The app has been plagued by a recurring, critical bug causing workout generation to fail (producing 0 main exercises), which has been repeatedly patched by expanding the exercise database and relaxing filtering logic. The muscle recovery period has also been correctly adjusted to 2 days throughout the app logic and UI text.
+**Backend:**
+- A FastAPI server with endpoints for:
+    - **Authentication ():** ,  using JWT for session management.
+    - **Social ():** , , .
+- A MongoDB database storing user data, including hashed passwords, friends lists, , and .
 
 **Last working item**:
-- Last item agent was working: Implementing a vegan/vegetarian dietary preference option. The agent had started by identifying the need to update  and was about to write the code to add the new state and actions.
+- Last item agent was working: Fixing a  crash occurring in  in . The crash happened when the app was backgrounded and then returned to, causing the function to be called with a notification time in the past.
 - Status: IN PROGRESS
 - Agent Testing Done: N
-- Which testing method agent to use? After implementation, manual testing. The agent should go to the Profile screen, select the new dietary option, save, and then check the nutritional advice in the Profile and Calendar screens to ensure it reflects the change.
+- Which testing method agent to use? Manual testing by user. The next agent should instruct the user to go to the profile page, then switch to another app or the phone's home screen, wait a moment, and then return to the FitAssist app to confirm the crash is resolved.
 - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-- Issue 1: Implement vegan/vegetarian dietary preference (P0)
-- Issue 2: ESLint is misconfigured and throwing TypeScript parsing errors (P2)
+- Issue 1: App crashes on switching windows (P0)
+- Issue 2: ESLint configuration is broken (P2)
+- Issue 3: Intermittent Web server returned an unknown error (P2)
 
 Issues Detail:
 - Issue 1: 
-     - Description: The user requested a vegan/vegetarian option in the profile that will affect the nutrition facts and food recommendations.
-     - Attempted fixes: The agent started the task by viewing  and creating a script  but the session ended before execution.
-     - Next debug checklist:
-         1.  Modify  to add a  state.
-         2.  Update  to include a UI element (e.g., a picker or segmented control) for selecting the dietary preference.
-         3.  Modify the nutrition generation logic (likely in  and ) to provide different recommendations based on the selected preference.
-         4.  Ensure the new preference is saved to and loaded from .
-     - Why fix this issue and what will be achieved with the fix?: This is a user-requested feature to enhance the personalization of nutritional advice.
+     - Description: The user reported a crash when switching away from and back to the app. Logs indicated a  in  () when trying to schedule a notification with a time in the past.
+     - Attempted fixes: The agent added a condition  before the  call in  to prevent scheduling past events.
+     - Next debug checklist: 
+        1. Ask the user to test the fix by switching app windows.
+        2. If the crash persists, review the logic in  again. Check how  is being calculated and if it can be invalid under other circumstances.
+        3. Add more robust error handling and logging around this function.
+     - Why fix this issue and what will be achieved with the fix?: This is a critical stability issue that makes the app unusable in common scenarios. Fixing it will improve the core user experience.
      - Status:  IN PROGRESS
-     - Is recurring issue? N
+     - Is recurring issue? Y (This specific function has been the source of multiple crashes)
      - Should Test frontend/backend/both after fix? frontend
      - Blocked on other issue: No.
 - Issue 2: 
-     - Description: ESLint is not configured correctly to parse TypeScript syntax, leading to Parsing error: Unexpected token errors when running . This forces the agent to either ignore linting or add disable comments, which is bad practice.
-     - Attempted fixes: The previous agent acknowledged the errors but bypassed them, reasoning that  (the TypeScript compiler) runs without errors. This is not a real fix.
+     - Description: The  command fails with parsing errors for TypeScript. This was identified in the previous session and remains unresolved. It indicates a misconfiguration in .
+     - Attempted fixes: The agent previously ignored the issue. During this session, the agent ran , which failed, confirming the problem still exists.
      - Next debug checklist:
-         1.  Examine .
-         2.  Ensure  is correctly configured as the parser for TypeScript files.
-         3.  Ensure  includes the project's  to provide type information to ESLint.
-         4.  Remove any temporary  comments after the configuration is fixed.
-     - Why fix this issue and what will be achieved with the fix?: Fixing this will ensure code quality, provide accurate linting feedback, and improve the overall development experience.
+        1.  Examine .
+        2.  Ensure  is correctly configured as the parser for  and  files.
+        3.  Ensure  includes the project's .
+        4.  Run  after configuration changes.
+     - Why fix this issue and what will be achieved with the fix?: Fixing ESLint will improve code quality, catch potential bugs early, and ensure a consistent coding style, which is crucial for a project of this new complexity.
      - Status:  NOT STARTED
      - Is recurring issue? Y
      - Should Test frontend/backend/both after fix? none
      - Blocked on other issue: No.
+- Issue 3:
+     - Description: The user reported seeing a Web server returned an unknown error message. This could be a transient network issue, a client-side state problem, or an unhandled backend error.
+     - Attempted fixes: The agent advised the user to reload the app.
+     - Next debug checklist:
+        1.  Wrap all  API calls in the frontend within  blocks.
+        2.  Log the full error object in the  block to get more details.
+        3.  Ensure all backend endpoints have robust error handling and return meaningful JSON error responses instead of crashing.
+     - Why fix this issue and what will be achieved with the fix?: Provides a better user experience than a generic error and helps in debugging real backend or network issues.
+     - Status: NOT STARTED
+     - Is recurring issue? Y (Reported twice)
+     - Should Test frontend/backend/both after fix? both
+     - Blocked on other issue: No.
 
 **In progress Task List**:
-- Task 1: Complete implementation of vegan/vegetarian dietary preference.
- Task Detail:
-  - Task 1: 
-     - Where to resume: The agent was about to execute a script to modify  to add the new dietary preference state. The next steps involve updating the UI in  and the nutritional logic.
-     - What will be achieved with this? Users will be able to get more tailored nutritional advice.
-     - Status:  IN PROGRESS
-     - Should Test frontend/backend/both after fix? frontend
-     - Blocked on something: No.
+- None. All work was focused on bug fixing at the end of the session.
 
 **Upcoming and Future Tasks**
-- **Future Tasks:**
-    - Allow users to swap individual exercises within a generated workout. (P2)
+- **Upcoming Tasks (P1):**
+    - Implement the logic for earning  (e.g., on workout completion, hitting streaks). File to modify: , .
+    - Create a social feed where users can post their workouts.
+    - Implement a high-five or like feature on workout posts.
+- **Future Tasks (P2):**
+    - Develop a system for awarding monthly badges and tracking milestones.
+    - Integrate a real payment provider (e.g., Stripe, RevenueCat) to replace the mocked subscription logic in .
+    - Allow users to swap individual exercises within a generated workout.
 
 **Completed work in this session**
-- **Feature: Build Strength Goal & Nutrition Integration:**
-  - Added Build Strength as a selectable goal in the user profile.
-  - Implemented logic to display personalized nutritional tips on the Profile and Calendar screens.
-- **Feature: Quick Select Body Parts:**
-  - Added Upper Body, Core, and Lower Body buttons on the home screen for faster workout setup.
-- **Feature: User Feedback System:**
-  - Added a Send Feedback button on the profile page that opens the user's default email client with a pre-filled  link.
-- **Feature: Timer Audio Cues:**
-  - Integrated  to add sounds to the workout timer, including a per-second tick, a 5-second countdown alarm, and a transition sound.
-- **Feature: Stick Figure Exercise Icons:**
-  - Replaced generic exercise icons with a custom  component that renders different poses based on the exercise.
-- **Bug Fix: Workout Generation Failures:**
-  - Addressed multiple instances of 0 main exercises being generated by massively expanding the exercise database and relaxing filtering logic in  and .
-- **Bug Fix: Muscle Recovery Logic:**
-  - Corrected the muscle recovery period from 3 days to 2 days across all relevant logic () and UI text ().
-- **Bug Fix: State Persistence:**
-  - Resolved issues where the weekly plan's exercises were not saving on app reload and where saved plans could not be deleted by fixing the  logic in .
-- **Bug Fix: Critical Runtime & Syntax Errors:**
-  - Fixed numerous critical errors, including  in  from bad data entry,  errors in , and a  crash in  due to missing muscle group definitions.
-- **Improvement: Calendar Export:**
-  - Made the Export to Calendar feature more robust by adding necessary Android permissions in .
+- **Feature: Full Stack Social Platform**
+    - Implemented backend (FastAPI/MongoDB) for user authentication and social features.
+    - Implemented frontend screens for signup, login, and a community page for user search.
+    - Created global authentication state using React Context.
+- **Feature: Freemium Monetization Model**
+    - Added  to the backend User model.
+    - Created a subscription screen and legal/terms pages.
+    - Integrated UI elements into the Profile screen to reflect user's subscription status and provide upgrade paths.
+- **Feature: Vegan/Vegetarian Dietary Preference**
+    - Added a dietary preference selector to the user profile.
+    - Updated nutrition logic to account for the selection.
+- **Critical Bug Fixes:**
+    - Fixed numerous app-crashing  and module resolution errors in React Native.
+    - Resolved  error in  by cleaning up .
+    - Addressed multiple Android-specific UI and crash issues, particularly related to  and .
+    - Fixed UI bugs like duplicate buttons and incorrect icon visibility on the profile screen.
+    - Corrected the subscription price display and resolved caching issues causing the old price to show.
 
 **Earlier issues found/mentioned but not fixed**
-- Issue 1: ESLint parsing errors (as detailed in the All Pending/In progress Issue list). The agent bypassed this instead of fixing the root configuration issue.
+- Issue 1: ESLint configuration is broken and fails when  is run.
 
 **Known issue recurrence from previous fork**
-- **Symptom:** Workout generation resulting in 0 main exercises.
-- **History:** This was the initial P0 bug and it recurred multiple times throughout the session for different workout types (HIIT, Blind Workout). The fix has consistently been to relax filters and add more exercises to the database.
-- **Status:** RESOLVED (for now). The underlying cause is a fragile filtering algorithm that is highly dependent on a large and correctly tagged data set. The next agent should be aware that this might happen again if a user selects a niche combination of parameters.
+- **Symptom:** The app is prone to crashes after significant changes, often due to syntax errors, dependency issues, or state management conflicts. The current session saw multiple such instances. The  function in  is a new hotspot for instability.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
-- **Frontend:** React Native with Expo
-- **Routing:** 
-- **State Management:** 
-- **Local Storage:** 
-- **Audio:** 
-- **External Linking:**  (for )
-- **Calendar:** 
+- **Frontend:** React Native, Expo, , Zustand, Axios
+- **Backend:** Python, FastAPI, MongoDB, Pydantic
+- **Authentication:** JWT (JSON Web Tokens) with Passlib for hashing.
+- **Architecture:** Full-stack with a separate frontend and backend.
+- **Local Storage:** , 
 
 **key DB schema**
-- N/A. All data is stored client-side in AsyncStorage.
+- **users** (MongoDB collection): 
 
 **changes in tech stack**
-- Added  for audio playback.
+- A complete backend stack (FastAPI, MongoDB, Uvicorn) was introduced.
+-  was added to the frontend for API communication.
+- , ,  were added to the backend.
 
 **All files of reference**
-- **/app/frontend/src/store/profileStore.ts**: Needs to be modified to complete the in-progress vegan/vegetarian feature.
-- **/app/frontend/src/store/workoutStore.ts**: Contains the core workout generation logic. The main source of recurring bugs.
-- **/app/frontend/src/store/weeklyPlanStore.ts**: Contains the weekly plan generation and persistence logic. Also heavily modified.
-- **/app/frontend/src/data/exerciseDatabase.ts**: The massively expanded exercise database. Prone to syntax errors on modification.
-- **/app/frontend/app/profile.tsx**: UI for user settings. Will need changes for the new dietary preference.
-- **/app/frontend/eslint.config.js**: The source of the unresolved ESLint issue.
-
-**Areas that need refactoring**:
-- The ESLint configuration () needs to be fixed to properly support TypeScript, removing the need for workaround comments.
-- The workout generation logic in  and  is fragile. It could be made more robust to prevent 0 exercise results, perhaps by having fallback mechanisms or a less restrictive filtering approach.
-
-**key api endpoints**
-- N/A. The application is 100% client-side.
+- : Hub for user interactions, state display, and source of recent notification-related crashes.
+- : The monetization screen, also a source of recent crashes.
+- : The core of the new authentication system.
+- : The entry point for the entire backend API.
+- : Contains signup/login logic.
+- : Needs to be fixed to enable proper linting.
 
 **Critical Info for New Agent**
-- **Your first task is to complete the vegan/vegetarian dietary preference feature.** Start by modifying , then the UI in , and finally the nutrition logic.
-- **Be extremely cautious when editing **. It is a very large file, and previous edits have frequently introduced syntax errors (missing commas, unescaped quotes). Always validate the file syntax after any change.
-- The 0 main exercises bug is a recurring problem. If it appears again, the cause is almost certainly overly restrictive filtering in  or  for the specific combination of user inputs. The solution has been to relax filters and ensure enough exercises exist for that combination.
-- The ESLint setup is broken. You can choose to ignore it or fix it properly by configuring  for TypeScript. The latter is recommended.
+- **You are now working on a full-stack application.** Remember to restart the correct service (backend: ERROR (not running)
+backend: started or ) after making changes.
+- **The immediate priority is to verify the fix for the app-switching crash.** This is a critical stability issue reported by the user.
+- **The subscription flow is MOCKED.** Do not attempt to integrate real payment services unless explicitly asked. The  function simulates a successful upgrade.
+- **The codebase has become complex quickly.** Be mindful of state interactions between  and the existing  stores.
+- **Fixing the ESLint configuration () is important technical debt** that should be addressed to improve stability and code quality.
 
 **documents created in this job**
-- /app/frontend/src/components/BodyPartQuickSelect.tsx
-- /app/frontend/src/components/FeedbackModal.tsx
-- /app/frontend/src/components/StickFigure.tsx
-- Various Python scripts for batch-editing files (, , etc.), which are temporary and can be ignored.
+- /app/backend/auth.py
+- /app/backend/models.py
+- /app/backend/routes/auth_routes.py
+- /app/backend/routes/social_routes.py
+- /app/backend/routes/__init__.py
+- /app/frontend/src/context/AuthContext.tsx
+- /app/frontend/app/auth/login.tsx
+- /app/frontend/app/auth/signup.tsx
+- /app/frontend/app/community.tsx
+- /app/frontend/app/subscription.tsx
+- /app/frontend/app/legal/terms.tsx
+- /app/memory/PRD.md
 
-**Last 10 User Messages and any pending HUMAN messages** 
-1. **User:** Add a vegan/vegetarian option to profile for nutrition facts. - *IN PROGRESS* (This is the current P0 task).
-2. **User:** The Build Strength option is causing an error when saving the profile. - *COMPLETED*.
-3. **User:** Add a Build Strength goal and integrate nutrition advice into the profile and calendar. - *COMPLETED*.
-4. **User:** Google Calendar export doesn't work. - *COMPLETED*.
-5. **User:** Exercise icons are unhelpful; replace them with stick figures demonstrating the movement. - *COMPLETED*.
-6. **User:** Timer sounds are obnoxious; make them more subtle and add a per-second tick. - *COMPLETED*.
-7. **User:** How do I get updates on my phone with Expo Go? - *ANSWERED*.
-8. **User:** Add timer sounds with a 5-second countdown alarm. - *COMPLETED*.
-9. **User:** Blind workout is generating 0 exercises. - *COMPLETED*.
-10. **User:** The Recently trained text still says 3 days but the logic should be 2 days. - *COMPLETED* (This was a recurring UI bug, now fixed).
+**Last 10 User Messages and any pending HUMAN messages**
+1.  **User:** App crashes when switching windows. (*IN PROGRESS*)
+2.  **User:** Manage premium button is duplicated. (*COMPLETED*)
+3.  **User:** Web server returned an unknown error. (*NOT STARTED*)
+4.  **User:** App crashes when saving profile. (*IN PROGRESS - Same as #1*)
+5.  **User:** Price on screen is still .99. (*COMPLETED*)
+6.  **User:** Change the subscription price to .99. (*COMPLETED*)
+7.  **User:** Another Web server returned an unknown error report. (*NOT STARTED*)
+8.  **User:** Reports another crash after clicking subscribe to premium. (*COMPLETED*)
+9.  **User:** Reports a crash when pressing subscribe to premium. (*COMPLETED*)
+10. **User:** Asks where subscription money goes. (*ANSWERED*)
 
 **Project Health Check:**
-- **Broken:** None. The app is currently functional after the last syntax error was fixed.
-- **Mocked:** N/A.
+- **Broken:** Yes. The application is crashing on a common user action (switching windows). The fix is implemented but not verified by the user.
 
 **3rd Party Integrations**
-- : For UI icons.
-- : For state management.
-- : For profile avatar selection.
-- : For workout reminders.
-- : For the progress screen.
-- , : For exporting weekly plans.
-- : For the in-app calendar view.
-- : For playing timer sounds.
-- : For the  feedback feature.
+- (Existing): , , , , , etc.
+- **(New - Frontend):**  for HTTP requests.
+- **(New - Backend):** To use the fastapi command, please install "fastapi[standard]":
+
+	pip install "fastapi[standard]", , , , , , .
 
 **Testing status**
 - Testing agent used after significant changes: NO
 - Troubleshoot agent used after agent stuck in loop: NO
 - Test files created: []
-- Known regressions: The 0 main exercises bug has recurred frequently and should be considered a high-risk regression.
+- Known regressions: The app has become unstable, with a new critical crash related to notifications and app lifecycle events.
 
 **Credentials to test flow:**
-- N/A. No authentication.
+- N/A. Users can be created via the in-app Signup screen.
 
 **What agent forgot to execute**
-- The agent consistently failed to fix the root cause of the ESLint configuration issue, opting for  comments or ignoring the problem.
-
+- The agent never fixed the root ESLint configuration problem that was identified in the initial summary. It ran the lint command, saw it fail, and moved on.
 </analysis>
