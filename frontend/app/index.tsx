@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   View,
   Text,
@@ -12,10 +11,9 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useWorkoutStore } from '../src/store/workoutStore';
-import { useWeeklyPlanStore } from '../src/store/weeklyPlanStore';
 import {
-  MuscleGroup,
   WorkoutType,
   Intensity,
   MUSCLE_GROUP_DISPLAY,
@@ -24,6 +22,9 @@ import {
 } from '../src/data/exerciseDatabase';
 import TodaysWorkoutCard from '../src/components/TodaysWorkoutCard';
 import BodyPartQuickSelect from '../src/components/BodyPartQuickSelect';
+import { useTutorialStore } from '../src/store/tutorialStore';
+import { TutorialTarget } from '../src/components/tutorial/TutorialTarget';
+import TutorialOverlay from '../src/components/tutorial/TutorialOverlay';
 
 const { width } = Dimensions.get('window');
 
@@ -61,25 +62,28 @@ export default function Index() {
     workoutHistory,
   } = useWorkoutStore();
 
+  const { startTutorial, hasSeenTutorial, setHasSeenTutorial } = useTutorialStore();
+
   const [expandedBodyPart, setExpandedBodyPart] = useState<string | null>('Upper Body');
   const recentMuscles = getRecentMuscleGroups();
 
   useEffect(() => {
     loadHistory();
-    // Check onboarding status
-    const checkOnboarding = async () => {
-      try {
-        const hasSeen = await AsyncStorage.getItem('has_seen_onboarding');
-        if (hasSeen !== 'true') {
-          router.replace('/onboarding' as any);
-        }
-      } catch (error) {
-        console.error('Error checking onboarding:', error);
-      }
-    };
-    
-    checkOnboarding();
+    checkTutorial();
   }, []);
+
+  const checkTutorial = async () => {
+    try {
+      const seen = await AsyncStorage.getItem('has_seen_tutorial');
+      if (seen !== 'true') {
+        startTutorial();
+        await AsyncStorage.setItem('has_seen_tutorial', 'true');
+        setHasSeenTutorial(true);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   const handleGenerate = () => {
     generateWorkout();
@@ -268,117 +272,125 @@ export default function Index() {
         )}
 
         {/* Section: Muscle Groups */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            <Ionicons name="body-outline" size={20} color="#4ECDC4" /> Target Muscle Groups
-          </Text>
-          <Text style={styles.sectionSubtitle}>
-            Select the areas you want to focus on
-          </Text>
-          <BodyPartQuickSelect />
-          {renderMuscleGroupSelector()}
-        </View>
+        <TutorialTarget id="muscle_selector">
+            <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+                <Ionicons name="body-outline" size={20} color="#4ECDC4" /> Target Muscle Groups
+            </Text>
+            <Text style={styles.sectionSubtitle}>
+                Select the areas you want to focus on
+            </Text>
+            <BodyPartQuickSelect />
+            {renderMuscleGroupSelector()}
+            </View>
+        </TutorialTarget>
 
         {/* Section: Workout Type */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            <Ionicons name="flash-outline" size={20} color="#4ECDC4" /> Workout Type
-          </Text>
-          <View style={styles.workoutTypeGrid}>
-            {WORKOUT_TYPES.map(({ type, label, icon, color }) => (
-              <TouchableOpacity
-                key={type}
-                style={[
-                  styles.workoutTypeCard,
-                  selectedWorkoutType === type && {
-                    borderColor: color,
-                    backgroundColor: `${color}20`,
-                  },
-                ]}
-                onPress={() => setWorkoutType(type)}
-              >
-                <Ionicons
-                  name={icon}
-                  size={28}
-                  color={selectedWorkoutType === type ? color : '#666'}
-                />
-                <Text
-                  style={[
-                    styles.workoutTypeLabel,
-                    selectedWorkoutType === type && { color },
-                  ]}
+        <TutorialTarget id="workout_type">
+            <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+                <Ionicons name="flash-outline" size={20} color="#4ECDC4" /> Workout Type
+            </Text>
+            <View style={styles.workoutTypeGrid}>
+                {WORKOUT_TYPES.map(({ type, label, icon, color }) => (
+                <TouchableOpacity
+                    key={type}
+                    style={[
+                    styles.workoutTypeCard,
+                    selectedWorkoutType === type && {
+                        borderColor: color,
+                        backgroundColor: `${color}20`,
+                    },
+                    ]}
+                    onPress={() => setWorkoutType(type)}
                 >
-                  {label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
+                    <Ionicons
+                    name={icon}
+                    size={28}
+                    color={selectedWorkoutType === type ? color : '#666'}
+                    />
+                    <Text
+                    style={[
+                        styles.workoutTypeLabel,
+                        selectedWorkoutType === type && { color },
+                    ]}
+                    >
+                    {label}
+                    </Text>
+                </TouchableOpacity>
+                ))}
+            </View>
+            </View>
+        </TutorialTarget>
 
         {/* Section: Intensity */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            <Ionicons name="speedometer-outline" size={20} color="#4ECDC4" /> Intensity
-          </Text>
-          <View style={styles.intensityContainer}>
-            {INTENSITIES.map(({ level, label, description }) => (
-              <TouchableOpacity
-                key={level}
-                style={[
-                  styles.intensityCard,
-                  selectedIntensity === level && styles.intensityCardSelected,
-                ]}
-                onPress={() => setIntensity(level)}
-              >
-                <Text
-                  style={[
-                    styles.intensityLabel,
-                    selectedIntensity === level && styles.intensityLabelSelected,
-                  ]}
-                >
-                  {label}
+        <TutorialTarget id="intensity_section">
+            <View>
+                <View style={styles.section}>
+                <Text style={styles.sectionTitle}>
+                    <Ionicons name="speedometer-outline" size={20} color="#4ECDC4" /> Intensity
                 </Text>
-                <Text style={styles.intensityDescription}>{description}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
+                <View style={styles.intensityContainer}>
+                    {INTENSITIES.map(({ level, label, description }) => (
+                    <TouchableOpacity
+                        key={level}
+                        style={[
+                        styles.intensityCard,
+                        selectedIntensity === level && styles.intensityCardSelected,
+                        ]}
+                        onPress={() => setIntensity(level)}
+                    >
+                        <Text
+                        style={[
+                            styles.intensityLabel,
+                            selectedIntensity === level && styles.intensityLabelSelected,
+                        ]}
+                        >
+                        {label}
+                        </Text>
+                        <Text style={styles.intensityDescription}>{description}</Text>
+                    </TouchableOpacity>
+                    ))}
+                </View>
+                </View>
 
-        {/* Section: Duration */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            <Ionicons name="timer-outline" size={20} color="#4ECDC4" /> Duration
-          </Text>
-          <View style={styles.durationContainer}>
-            {DURATIONS.map((duration) => (
-              <TouchableOpacity
-                key={duration}
-                style={[
-                  styles.durationChip,
-                  selectedDuration === duration && styles.durationChipSelected,
-                ]}
-                onPress={() => setDuration(duration)}
-              >
-                <Text
-                  style={[
-                    styles.durationText,
-                    selectedDuration === duration && styles.durationTextSelected,
-                  ]}
-                >
-                  {duration}
+                {/* Section: Duration */}
+                <View style={styles.section}>
+                <Text style={styles.sectionTitle}>
+                    <Ionicons name="timer-outline" size={20} color="#4ECDC4" /> Duration
                 </Text>
-                <Text
-                  style={[
-                    styles.durationUnit,
-                    selectedDuration === duration && styles.durationTextSelected,
-                  ]}
-                >
-                  min
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
+                <View style={styles.durationContainer}>
+                    {DURATIONS.map((duration) => (
+                    <TouchableOpacity
+                        key={duration}
+                        style={[
+                        styles.durationChip,
+                        selectedDuration === duration && styles.durationChipSelected,
+                        ]}
+                        onPress={() => setDuration(duration)}
+                    >
+                        <Text
+                        style={[
+                            styles.durationText,
+                            selectedDuration === duration && styles.durationTextSelected,
+                        ]}
+                        >
+                        {duration}
+                        </Text>
+                        <Text
+                        style={[
+                            styles.durationUnit,
+                            selectedDuration === duration && styles.durationTextSelected,
+                        ]}
+                        >
+                        min
+                        </Text>
+                    </TouchableOpacity>
+                    ))}
+                </View>
+                </View>
+            </View>
+        </TutorialTarget>
 
         {/* Summary */}
         <View style={styles.summarySection}>
@@ -406,20 +418,23 @@ export default function Index() {
         </View>
 
         {/* Generate Button */}
-        <TouchableOpacity
-          style={[
-            styles.generateButton,
-            selectedMuscleGroups.length === 0 && styles.generateButtonDisabled,
-          ]}
-          onPress={handleGenerate}
-          disabled={selectedMuscleGroups.length === 0}
-        >
-          <Ionicons name="sparkles" size={24} color="#121212" />
-          <Text style={styles.generateButtonText}>Generate Workout</Text>
-        </TouchableOpacity>
+        <TutorialTarget id="generate_button">
+            <TouchableOpacity
+            style={[
+                styles.generateButton,
+                selectedMuscleGroups.length === 0 && styles.generateButtonDisabled,
+            ]}
+            onPress={handleGenerate}
+            disabled={selectedMuscleGroups.length === 0}
+            >
+            <Ionicons name="sparkles" size={24} color="#121212" />
+            <Text style={styles.generateButtonText}>Generate Workout</Text>
+            </TouchableOpacity>
+        </TutorialTarget>
 
         <View style={styles.bottomSpacer} />
       </ScrollView>
+      <TutorialOverlay />
     </SafeAreaView>
   );
 }
