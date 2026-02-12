@@ -55,11 +55,13 @@ export default function SignupScreen() {
             router.replace('/auth/login');
         }
       } else {
-        Alert.alert('Signup Failed', data.detail || 'Something went wrong');
+        const errorMsg = data.detail || 'Something went wrong';
+        console.log('Signup failed:', errorMsg);
+        Alert.alert('Signup Failed', typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg));
       }
-    } catch (error) {
-      console.error(error);
-      Alert.alert('Error', 'Something went wrong. Please try again.');
+    } catch (error: any) {
+      console.error("Signup error:", error);
+      Alert.alert('Error', error.message || 'Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
