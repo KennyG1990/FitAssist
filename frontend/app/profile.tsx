@@ -116,6 +116,13 @@ export default function Profile() {
   const { user, logout } = useAuth();
   const [height, setHeight] = useState(profile.height?.toString() || '');
   const [weight, setWeight] = useState(profile.weight?.toString() || '');
+  const [measurementSystem, setMeasurementSystem] = useState<'metric' | 'imperial'>('metric');
+  
+  // Imperial states (derived from metric or user input)
+  const [heightFt, setHeightFt] = useState('');
+  const [heightIn, setHeightIn] = useState('');
+  const [weightLbs, setWeightLbs] = useState('');
+
   const [gender, setGender] = useState(profile.gender);
   const [fitnessGoal, setFitnessGoal] = useState(profile.fitnessGoal);
   const [dietaryPreference, setDietaryPreference] = useState(profile.dietaryPreference);
