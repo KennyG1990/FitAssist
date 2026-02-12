@@ -341,15 +341,6 @@ export default function Profile() {
             >
               <Ionicons name="stats-chart" size={16} color="#4ECDC4" />
               <Text style={styles.progressButtonText}>View Progress</Text>
-            <TouchableOpacity 
-              style={[styles.progressButton, { backgroundColor: '#FFD700', borderColor: '#FFD700', marginTop: 12, borderWidth: 0 }]}
-              onPress={() => router.push('/subscription' as any)}
-            >
-              <Ionicons name="star" size={16} color="#121212" />
-              <Text style={[styles.progressButtonText, { color: '#121212', fontWeight: 'bold' }]}>
-                {user?.is_premium ? 'Manage Premium' : 'Upgrade to Premium'}
-              </Text>
-            </TouchableOpacity>
             </TouchableOpacity>
 
             <TouchableOpacity 
