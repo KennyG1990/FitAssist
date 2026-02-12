@@ -355,6 +355,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 14,
+  },
   coinsBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -371,7 +372,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     marginLeft: 8,
-  },
   },
   muscleTagText: {
     color: '#CCCCCC',
