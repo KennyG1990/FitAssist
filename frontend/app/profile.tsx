@@ -67,6 +67,34 @@ const DAYS_OF_WEEK = [
   { value: 5, label: 'Fri' },
   { value: 6, label: 'Sat' },
 ];
+const kgToLbs = (kg: number | string) => {
+  if (!kg) return '';
+  const val = typeof kg === 'string' ? parseFloat(kg) : kg;
+  return isNaN(val) ? '' : (val * 2.20462).toFixed(1);
+};
+
+const lbsToKg = (lbs: string) => {
+  if (!lbs) return '';
+  const val = parseFloat(lbs);
+  return isNaN(val) ? '' : (val / 2.20462).toFixed(1);
+};
+
+const cmToFtIn = (cm: number | string) => {
+  if (!cm) return { ft: '', in: '' };
+  const val = typeof cm === 'string' ? parseFloat(cm) : cm;
+  if (isNaN(val)) return { ft: '', in: '' };
+  const inchesTotal = val / 2.54;
+  const ft = Math.floor(inchesTotal / 12);
+  const inches = (inchesTotal % 12).toFixed(0); // Round inches for cleaner display
+  return { ft: ft.toString(), in: inches };
+};
+
+const ftInToCm = (ft: string, inches: string) => {
+  const f = parseFloat(ft) || 0;
+  const i = parseFloat(inches) || 0;
+  return ((f * 12 + i) * 2.54).toFixed(1);
+};
+
 
 export default function Profile() {
   const insets = useSafeAreaInsets();
