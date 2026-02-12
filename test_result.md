@@ -143,15 +143,18 @@ backend:
 
   - task: "Social - Feed API"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/routes/social_routes.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented GET /api/social/feed to retrieve posts from friends."
+      - working: true
+        agent: "testing"
+        comment: "GET /api/social/feed endpoint tested successfully. Returns list of posts with correct structure including id, content, username, created_at fields. Tested with existing posts and verified proper response format."
 
   - task: "Social - Create Post API"
     implemented: true
