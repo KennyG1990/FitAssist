@@ -124,6 +124,50 @@ export default function Profile() {
   const [weightLbs, setWeightLbs] = useState('');
 
   const [gender, setGender] = useState(profile.gender);
+  // Sync imperial states with metric states
+  const updateMetricFromImperial = (ft: string, inc: string) => {
+    const cm = ftInToCm(ft, inc);
+    setHeight(cm);
+  };
+
+  const updateHeightMetric = (cm: string) => {
+    setHeight(cm);
+    const { ft, in: inc } = cmToFtIn(cm);
+    setHeightFt(ft);
+    setHeightIn(inc);
+  };
+
+  const updateHeightFt = (ft: string) => {
+    setHeightFt(ft);
+    updateMetricFromImperial(ft, heightIn);
+  };
+
+  const updateHeightIn = (inc: string) => {
+    setHeightIn(inc);
+    updateMetricFromImperial(heightFt, inc);
+  };
+
+  const updateWeightMetric = (kg: string) => {
+    setWeight(kg);
+    setWeightLbs(kgToLbs(kg));
+  };
+
+  const updateWeightLbs = (lbs: string) => {
+    setWeightLbs(lbs);
+    setWeight(lbsToKg(lbs));
+  };
+
+  const toggleSystem = () => {
+    const newSystem = measurementSystem === 'metric' ? 'imperial' : 'metric';
+    setMeasurementSystem(newSystem);
+    // Refresh derived states to ensure they match current metric values
+    if (newSystem === 'imperial') {
+        const { ft, in: inc } = cmToFtIn(height);
+        setHeightFt(ft);
+        setHeightIn(inc);
+        setWeightLbs(kgToLbs(weight));
+    }
+  };
   const [fitnessGoal, setFitnessGoal] = useState(profile.fitnessGoal);
   const [dietaryPreference, setDietaryPreference] = useState(profile.dietaryPreference);
   
