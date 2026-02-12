@@ -64,6 +64,33 @@ export default function WorkoutComplete() {
         }),
       ])
     ).start();
+    // Sync with backend
+    const syncWorkout = async () => {
+        if (!user) return;
+        const token = await getToken();
+        if (!token) return;
+
+        try {
+            const response = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/workouts/complete`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (response.ok) {
+                const updatedUser = await response.json();
+                const earned = updatedUser.fit_coins - user.fit_coins;
+                if (earned > 0) setCoinsEarned(earned);
+                fetchUser(); // Refresh user state
+            }
+        } catch (error) {
+            console.error('Failed to sync workout:', error);
+        }
+    };
+    
+    syncWorkout();
   }, []);
 
   const handleGoHome = () => {
