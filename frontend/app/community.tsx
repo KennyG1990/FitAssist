@@ -1,47 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, Image, ActivityIndicator, Alert, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, Image, ActivityIndicator, Alert, SafeAreaView, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAuth } from '../src/context/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Constants from 'expo-constants';
-
-const API_URL = Constants.expoConfig?.extra?.apiUrl || 'http://localhost:8001/api';
 
 export default function CommunityScreen() {
-  const { user } = useAuth();
-  const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = useState<'friends' | 'find'>('friends');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [friends, setFriends] = useState<any[]>([]);
-  const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+  const { user, getToken } = useAuth();
+  const [activeTab, setActiveTab] = useState<'feed' | 'friends' | 'find'>('feed');
+  const [showCreatePost, setShowCreatePost] = useState(false);
+  const [refreshFeedTrigger, setRefreshFeedTrigger] = useState(0);
 
-  useEffect(() => {
-    if (user) {
-      loadFriends();
-    }
-  }, [user]);
-
-  const loadFriends = async () => {
-    setLoading(true);
-    try {
-      // TODO: Implement proper token-based API call
-      // For now, just simulate loading
-      console.log('Loading friends...');
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // We need a better way to fetch with auth headers.
-  // Let's modify AuthContext to expose token or an axios instance?
-  // For now, I'll assume I can get the token from SecureStore/LocalStore inside the component 
-  // or I'll add `token` to the useAuth() hook.
-  
-  // Let's render a "Login Required" view if not logged in
   if (!user) {
     return (
       <SafeAreaView style={styles.container}>
@@ -55,7 +24,7 @@ export default function CommunityScreen() {
         <View style={styles.centerContent}>
           <Ionicons name="people-outline" size={64} color="#666" />
           <Text style={styles.loginTitle}>Join the Community</Text>
-          <Text style={styles.loginSubtitle}>Sign in to find friends and share progress!</Text>
+          <Text style={styles.loginSubtitle}>Sign in to find friends, share progress, and compete!</Text>
           <TouchableOpacity 
             style={styles.loginButton}
             onPress={() => router.push('/auth/login' as any)}
@@ -74,35 +43,149 @@ export default function CommunityScreen() {
           <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Community</Text>
-        <View style={{ width: 24 }} />
+        <TouchableOpacity onPress={() => setShowCreatePost(true)}>
+             <Ionicons name="create-outline" size={24} color="#4ECDC4" />
+        </TouchableOpacity>
       </View>
 
       <View style={styles.tabs}>
         <TouchableOpacity 
+          style={[styles.tab, activeTab === 'feed' && styles.activeTab]}
+          onPress={() => setActiveTab('feed')}
+        >
+          <Text style={[styles.tabText, activeTab === 'feed' && styles.activeTabText]}>Feed</Text>
+        </TouchableOpacity>
+        <TouchableOpacity 
           style={[styles.tab, activeTab === 'friends' && styles.activeTab]}
           onPress={() => setActiveTab('friends')}
         >
-          <Text style={[styles.tabText, activeTab === 'friends' && styles.activeTabText]}>My Friends</Text>
+          <Text style={[styles.tabText, activeTab === 'friends' && styles.activeTabText]}>Friends</Text>
         </TouchableOpacity>
         <TouchableOpacity 
           style={[styles.tab, activeTab === 'find' && styles.activeTab]}
           onPress={() => setActiveTab('find')}
         >
-          <Text style={[styles.tabText, activeTab === 'find' && styles.activeTabText]}>Find People</Text>
+          <Text style={[styles.tabText, activeTab === 'find' && styles.activeTabText]}>Find</Text>
         </TouchableOpacity>
       </View>
 
-      {activeTab === 'friends' ? (
-        <FriendsList />
-      ) : (
-        <FindPeople />
-      )}
+      <View style={styles.content}>
+        {activeTab === 'feed' && <FeedList getToken={getToken} refreshTrigger={refreshFeedTrigger} />}
+        {activeTab === 'friends' && <FriendsList getToken={getToken} />}
+        {activeTab === 'find' && <FindPeople getToken={getToken} />}
+      </View>
+      
+      <CreatePostModal 
+        visible={showCreatePost} 
+        onClose={() => setShowCreatePost(false)} 
+        getToken={getToken}
+        onPostCreated={() => {
+            setShowCreatePost(false);
+            setRefreshFeedTrigger(prev => prev + 1);
+            setActiveTab('feed');
+        }}
+      />
     </SafeAreaView>
   );
 }
 
-// Sub-components for cleaner code
-function FriendsList() {
+function FeedList({ getToken, refreshTrigger }: { getToken: any, refreshTrigger: number }) {
+    const [posts, setPosts] = useState<any[]>([]);
+    const [loading, setLoading] = useState(false);
+
+    const fetchFeed = async () => {
+        setLoading(true);
+        const token = await getToken();
+        if (!token) return;
+        try {
+            const res = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/social/feed`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (res.ok) {
+                setPosts(await res.json());
+            }
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => { fetchFeed(); }, [refreshTrigger]);
+
+    const handleLike = async (postId: string) => {
+        setPosts(posts.map(p => {
+            if (p.id === postId) {
+                const isLiked = !p.is_liked_by_me;
+                return {
+                    ...p,
+                    is_liked_by_me: isLiked,
+                    likes_count: isLiked ? p.likes_count + 1 : p.likes_count - 1
+                };
+            }
+            return p;
+        }));
+
+        const token = await getToken();
+        try {
+            await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/social/posts/${postId}/like`, {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${token}` }
+            });
+        } catch (e) {
+            console.error(e);
+        }
+    };
+
+    if (loading && posts.length === 0) return <ActivityIndicator color="#4ECDC4" style={{marginTop: 20}} />;
+    
+    if (posts.length === 0) return (
+        <View style={styles.emptyState}>
+            <Text style={styles.emptyText}>No posts yet. Add friends to see their updates!</Text>
+        </View>
+    );
+
+    return (
+        <FlatList
+            data={posts}
+            keyExtractor={item => item.id}
+            refreshing={loading}
+            onRefresh={fetchFeed}
+            renderItem={({ item }) => (
+                <View style={styles.postCard}>
+                    <View style={styles.postHeader}>
+                        <View style={styles.avatarPlaceholder}>
+                            <Text style={styles.avatarText}>{item.username[0].toUpperCase()}</Text>
+                        </View>
+                        <View>
+                            <Text style={styles.username}>{item.username}</Text>
+                            <Text style={styles.timestamp}>{new Date(item.created_at).toLocaleDateString()}</Text>
+                        </View>
+                    </View>
+                    <Text style={styles.postContent}>{item.content}</Text>
+                    <View style={styles.postActions}>
+                        <TouchableOpacity 
+                            style={styles.actionButton}
+                            onPress={() => handleLike(item.id)}
+                        >
+                            <Ionicons 
+                                name={item.is_liked_by_me ? "heart" : "heart-outline"} 
+                                size={20} 
+                                color={item.is_liked_by_me ? "#FF6B6B" : "#666"} 
+                            />
+                            <Text style={[styles.actionText, item.is_liked_by_me && {color: '#FF6B6B'}]}>
+                                {item.likes_count}
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            )}
+            contentContainerStyle={styles.listContent}
+        />
+    );
+}
+
+function FriendsList({ getToken }: { getToken: any }) {
   const [friends, setFriends] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -112,10 +195,14 @@ function FriendsList() {
 
   const fetchFriends = async () => {
     setLoading(true);
+    const token = await getToken();
     try {
-        // TODO: Implement proper authentication
-        console.log('Fetching friends...');
-        setFriends([]);
+        const res = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/social/friends`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+            setFriends(await res.json());
+        }
     } catch (err) {
         console.error(err);
     } finally {
@@ -153,7 +240,7 @@ function FriendsList() {
   );
 }
 
-function FindPeople() {
+function FindPeople({ getToken }: { getToken: any }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -161,10 +248,14 @@ function FindPeople() {
   const handleSearch = async () => {
     if (query.length < 3) return;
     setLoading(true);
+    const token = await getToken();
     try {
-        // TODO: Implement proper authentication
-        console.log('Searching for users...');
-        setResults([]);
+        const res = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/social/search?q=${query}`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+            setResults(await res.json());
+        }
     } catch (err) {
         console.error(err);
     } finally {
@@ -173,10 +264,18 @@ function FindPeople() {
   };
 
   const addFriend = async (username: string) => {
+      const token = await getToken();
       try {
-        // TODO: Implement proper authentication
-        console.log(`Adding friend: ${username}`);
-        Alert.alert('Info', 'Friend functionality not yet implemented');
+        const res = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/social/friends/${username}`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+            Alert.alert('Success', 'Friend added!');
+        } else {
+            const data = await res.json();
+            Alert.alert('Error', data.detail || 'Failed to add friend');
+        }
       } catch (err) {
           Alert.alert('Error', 'Failed to add friend');
       }
@@ -233,10 +332,72 @@ function FindPeople() {
   );
 }
 
+function CreatePostModal({ visible, onClose, getToken, onPostCreated }: any) {
+    const [content, setContent] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    const handlePost = async () => {
+        if (!content.trim()) return;
+        setLoading(true);
+        const token = await getToken();
+        try {
+            const res = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/social/posts`, {
+                method: 'POST',
+                headers: { 
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ content })
+            });
+            if (res.ok) {
+                setContent('');
+                onPostCreated();
+            }
+        } catch (e) {
+            Alert.alert('Error', 'Failed to post');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+            <View style={styles.modalOverlay}>
+                <View style={styles.modalContent}>
+                    <Text style={styles.modalTitle}>New Post</Text>
+                    <TextInput
+                        style={styles.postInput}
+                        placeholder="Share your progress..."
+                        placeholderTextColor="#666"
+                        multiline
+                        value={content}
+                        onChangeText={setContent}
+                    />
+                    <View style={styles.modalButtons}>
+                        <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
+                            <Text style={styles.cancelButtonText}>Cancel</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity 
+                            style={[styles.postButton, loading && {opacity: 0.7}]} 
+                            onPress={handlePost}
+                            disabled={loading}
+                        >
+                            <Text style={styles.postButtonText}>{loading ? 'Posting...' : 'Post'}</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </View>
+        </Modal>
+    );
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#121212',
+  },
+  content: {
+    flex: 1,
   },
   centerContent: {
     flex: 1,
@@ -338,6 +499,17 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 12,
   },
+  postCard: {
+    backgroundColor: '#1E1E1E',
+    padding: 16,
+    borderRadius: 16,
+    marginBottom: 12,
+  },
+  postHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
   avatarPlaceholder: {
     width: 40,
     height: 40,
@@ -365,6 +537,29 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 2,
   },
+  timestamp: {
+    color: '#666',
+    fontSize: 12,
+  },
+  postContent: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  postActions: {
+    flexDirection: 'row',
+    gap: 16,
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  actionText: {
+    color: '#666',
+    fontSize: 14,
+  },
   addButton: {
     backgroundColor: '#4ECDC4',
     flexDirection: 'row',
@@ -388,5 +583,61 @@ const styles = StyleSheet.create({
   emptyText: {
     color: '#666',
     fontSize: 16,
+    textAlign: 'center',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.8)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalContent: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 20,
+    padding: 20,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 16,
+  },
+  postInput: {
+    backgroundColor: '#121212',
+    borderRadius: 12,
+    padding: 16,
+    color: '#FFFFFF',
+    fontSize: 16,
+    minHeight: 100,
+    textAlignVertical: 'top',
+    borderWidth: 1,
+    borderColor: '#2D2D2D',
+    marginBottom: 16,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  cancelButton: {
+    flex: 1,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: '#2D2D2D',
+    alignItems: 'center',
+  },
+  cancelButtonText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+  },
+  postButton: {
+    flex: 1,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: '#4ECDC4',
+    alignItems: 'center',
+  },
+  postButtonText: {
+    color: '#121212',
+    fontWeight: 'bold',
   },
 });
