@@ -81,6 +81,7 @@ export default function Profile() {
     addCustomMessage,
     removeCustomMessage,
   } = useProfileStore();
+    const { startTutorial } = useTutorialStore();
   
   const [name, setName] = useState(profile.name);
   const [age, setAge] = useState(profile.age?.toString() || '');
