@@ -66,6 +66,19 @@ export default function Index() {
 
   useEffect(() => {
     loadHistory();
+    // Check onboarding status
+    const checkOnboarding = async () => {
+      try {
+        const hasSeen = await AsyncStorage.getItem('has_seen_onboarding');
+        if (hasSeen !== 'true') {
+          router.replace('/onboarding' as any);
+        }
+      } catch (error) {
+        console.error('Error checking onboarding:', error);
+      }
+    };
+    
+    checkOnboarding();
   }, []);
 
   const handleGenerate = () => {
