@@ -151,6 +151,13 @@ export default function WorkoutComplete() {
           <View
             key={i}
             style={[
+        {/* Coins Earned Badge */}
+        {coinsEarned > 0 && (
+            <Animated.View style={[styles.coinsBadge, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
+                <Ionicons name="cash" size={24} color="#FFD700" />
+                <Text style={styles.coinsText}>+{coinsEarned} Coins!</Text>
+            </Animated.View>
+        )}
               styles.confetti,
               {
                 left: `${confetti.left}%`,
