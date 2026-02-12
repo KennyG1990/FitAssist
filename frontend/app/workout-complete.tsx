@@ -181,6 +181,13 @@ export default function WorkoutComplete() {
           <Text style={styles.motivationText}>Great job crushing it today!</Text>
         </Animated.View>
 
+        {/* Coins Earned Badge */}
+        {coinsEarned > 0 && (
+            <Animated.View style={[styles.coinsBadge, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
+                <Ionicons name="cash" size={24} color="#FFD700" />
+                <Text style={styles.coinsText}>+{coinsEarned} Coins!</Text>
+            </Animated.View>
+        )}
         {/* Stats Card */}
         <Animated.View style={[styles.statsCard, { opacity: fadeAnim }]}>
           <View style={styles.statsRow}>
