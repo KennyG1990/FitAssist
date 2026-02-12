@@ -54,6 +54,8 @@ async def get_status_checks():
 from routes import auth_routes
 from routes import social_routes
 app.include_router(social_routes.router, prefix="/api")
+from routes import workout_routes
+app.include_router(workout_routes.router, prefix="/api")
 app.include_router(auth_routes.router, prefix="/api")
 
 # Include the router in the main app
