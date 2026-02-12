@@ -10,8 +10,10 @@ router = APIRouter(prefix="/social", tags=["social"])
 async def search_users(q: str = Query(..., min_length=3), current_user: UserInDB = Depends(get_current_user)):
     # Simple regex search for username
     users_cursor = db.users.find({
-        "username": {"$regex": q, "$options": "i"},
-        "username": {"$ne": current_user.username} # Exclude self
+        "$and": [
+            {"username": {"$regex": q, "$options": "i"}},
+            {"username": {"$ne": current_user.username}}
+        ]
     }).limit(20)
     
     users = await users_cursor.to_list(length=20)
