@@ -257,10 +257,7 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus:
-    - "Social - Feed API"
-    - "Social - Create Post API" 
-    - "Workout - Complete & Coins"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -268,3 +265,5 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: "Implemented social features and fixed critical crashes. Ready for backend testing of new routes."
+  - agent: "testing"
+    message: "Backend testing completed successfully. All 5 new endpoints are working correctly: POST /api/workouts/complete (awards coins and updates streak), GET /api/social/feed (returns posts), POST /api/social/posts (creates posts), GET /api/social/friends (returns friends list), POST /api/social/friends/{username} (adds friends). All endpoints tested with proper authentication and return expected data structures. No critical issues found."
