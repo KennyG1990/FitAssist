@@ -505,6 +505,73 @@ export default function Profile() {
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Age</Text>
               <TextInput
+            <View style={styles.measurementsRow}>
+              {measurementSystem === 'metric' ? (
+                // Metric Inputs
+                <>
+                  <View style={[styles.inputGroup, { flex: 1, marginRight: 8 }]}>
+                    <Text style={styles.inputLabel}>Height (cm)</Text>
+                    <TextInput
+                      style={styles.textInput}
+                      value={height}
+                      onChangeText={updateHeightMetric}
+                      placeholder="170"
+                      placeholderTextColor="#666"
+                      keyboardType="decimal-pad"
+                    />
+                  </View>
+
+                  <View style={[styles.inputGroup, { flex: 1, marginLeft: 8 }]}>
+                    <Text style={styles.inputLabel}>Weight (kg)</Text>
+                    <TextInput
+                      style={styles.textInput}
+                      value={weight}
+                      onChangeText={updateWeightMetric}
+                      placeholder="70"
+                      placeholderTextColor="#666"
+                      keyboardType="decimal-pad"
+                    />
+                  </View>
+                </>
+              ) : (
+                // Imperial Inputs
+                <>
+                  <View style={[styles.inputGroup, { flex: 1, marginRight: 8 }]}>
+                    <Text style={styles.inputLabel}>Height (ft / in)</Text>
+                    <View style={{flexDirection: 'row', gap: 8}}>
+                        <TextInput
+                        style={[styles.textInput, {flex: 1}]}
+                        value={heightFt}
+                        onChangeText={updateHeightFt}
+                        placeholder="5"
+                        placeholderTextColor="#666"
+                        keyboardType="decimal-pad"
+                        />
+                        <TextInput
+                        style={[styles.textInput, {flex: 1}]}
+                        value={heightIn}
+                        onChangeText={updateHeightIn}
+                        placeholder="7"
+                        placeholderTextColor="#666"
+                        keyboardType="decimal-pad"
+                        />
+                    </View>
+                  </View>
+
+                  <View style={[styles.inputGroup, { flex: 1, marginLeft: 8 }]}>
+                    <Text style={styles.inputLabel}>Weight (lbs)</Text>
+                    <TextInput
+                      style={styles.textInput}
+                      value={weightLbs}
+                      onChangeText={updateWeightLbs}
+                      placeholder="150"
+                      placeholderTextColor="#666"
+                      keyboardType="decimal-pad"
+                    />
+                  </View>
+                </>
+              )}
+            </View>
                 style={styles.textInput}
                 value={age}
                 onChangeText={setAge}
