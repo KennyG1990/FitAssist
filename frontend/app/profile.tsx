@@ -583,14 +583,6 @@ export default function Profile() {
                 </>
               )}
             </View>
-                style={styles.textInput}
-                value={age}
-                onChangeText={setAge}
-                placeholder="Enter your age"
-                placeholderTextColor="#666"
-                keyboardType="number-pad"
-              />
-            </View>
 
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Gender</Text>
