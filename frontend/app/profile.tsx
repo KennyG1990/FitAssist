@@ -949,14 +949,6 @@ export default function Profile() {
                       >
                         <Text
                           style={[
-          {/* Replay Tutorial Button */}
-          <TouchableOpacity 
-            style={[styles.feedbackButton, { marginTop: 16 }]} 
-            onPress={handleReplayTutorial}
-          >
-            <Ionicons name="school-outline" size={24} color="#FFFFFF" />
-            <Text style={styles.feedbackButtonText}>Replay Tutorial</Text>
-          </TouchableOpacity>
                             styles.dayText,
                             reminderDays.includes(day.value) && styles.dayTextSelected,
                           ]}
@@ -970,6 +962,16 @@ export default function Profile() {
               </>
             )}
           </View>
+
+          {/* Replay Tutorial Button */}
+          <TouchableOpacity 
+            style={[styles.feedbackButton, { marginTop: 16 }]} 
+            onPress={handleReplayTutorial}
+          >
+            <Ionicons name="school-outline" size={24} color="#FFFFFF" />
+            <Text style={styles.feedbackButtonText}>Replay Tutorial</Text>
+          </TouchableOpacity>
+
           {/* Feedback Button */}
           <TouchableOpacity 
             style={styles.feedbackButton} 
