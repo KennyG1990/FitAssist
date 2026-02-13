@@ -100,7 +100,6 @@ const ftInToCm = (ft: string, inches: string) => {
 export default function Profile() {
   const insets = useSafeAreaInsets();
   const { 
-  const [showSettingsModal, setShowSettingsModal] = useState(false);
     profile, 
     updateProfile, 
     loadProfile, 
@@ -111,7 +110,8 @@ export default function Profile() {
     addCustomMessage,
     removeCustomMessage,
   } = useProfileStore();
-    const { startTutorial } = useTutorialStore();
+  const { startTutorial } = useTutorialStore();
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
   
   const [name, setName] = useState(profile.name);
   const [age, setAge] = useState(profile.age?.toString() || '');
