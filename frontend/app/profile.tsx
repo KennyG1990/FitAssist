@@ -963,14 +963,7 @@ export default function Profile() {
             )}
           </View>
 
-          {/* Replay Tutorial Button */}
-          <TouchableOpacity 
-            style={[styles.feedbackButton, { marginTop: 16 }]} 
-            onPress={handleReplayTutorial}
-          >
-            <Ionicons name="school-outline" size={24} color="#FFFFFF" />
-            <Text style={styles.feedbackButtonText}>Replay Tutorial</Text>
-          </TouchableOpacity>
+          {/* Replay Tutorial moved to Settings */}
 
           {/* Feedback Button */}
           <TouchableOpacity 
