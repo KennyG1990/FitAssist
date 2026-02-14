@@ -20,7 +20,7 @@ const STEPS = [
     targetId: 'muscle_selector',
     title: 'Target Your Body',
     text: 'Tap the muscle groups you want to focus on. I\'ll pick the best exercises for them.',
-    position: 'bottom'
+    position: 'top'
   },
   {
     id: 'type',
