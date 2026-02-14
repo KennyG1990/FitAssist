@@ -370,10 +370,10 @@ export default function Profile() {
     } else {
       setReminderDays([...reminderDays, day].sort());
     }
-  const handleReplayTutorial = () => {
-    startTutorial();
-    router.push('/' as any);
-  };
+  // const handleReplayTutorial = () => {
+  //   startTutorial();
+  //   router.push('/' as any);
+  // };
 
   };
 
