@@ -435,8 +435,9 @@ export default function Index() {
 
         <View style={styles.bottomSpacer} />
       </ScrollView>
+      </SafeAreaView>
       <TutorialOverlay />
-    </SafeAreaView>
+    </View>
   );
 }
 
