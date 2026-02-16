@@ -115,6 +115,23 @@ export default function SettingsModal({
                   </TouchableOpacity>
                 </View>
 
+                {/* Legal Section */}
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>
+                    <Ionicons name="document-text-outline" size={18} color="#4ECDC4" /> Legal
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.actionButton}
+                    onPress={() => {
+                        onClose();
+                        router.push('/legal/terms' as any);
+                    }}
+                  >
+                    <Text style={styles.actionButtonText}>Terms & Privacy</Text>
+                    <Ionicons name="chevron-forward" size={20} color="#666" />
+                  </TouchableOpacity>
+                </View>
+
                 {/* About Section (Placeholder) */}
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>
