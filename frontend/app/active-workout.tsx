@@ -267,10 +267,10 @@ export default function ActiveWorkout() {
   const nextExercisePreview = getNextExercise();
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={handleExitWorkout} style={styles.exitButton} data-testid="exit-workout-btn">
+        <TouchableOpacity onPress={handleExitWorkout} style={styles.exitButton} testID="exit-workout-btn">
           <Ionicons name="close" size={24} color={colors.danger} />
         </TouchableOpacity>
         <View style={styles.phaseIndicator}>
@@ -279,7 +279,7 @@ export default function ActiveWorkout() {
             {PHASE_LABELS[currentPhase]}
           </Text>
         </View>
-        <TouchableOpacity onPress={handleSkipExercise} style={styles.skipButton} data-testid="skip-exercise-btn">
+        <TouchableOpacity onPress={handleSkipExercise} style={styles.skipButton} testID="skip-exercise-btn">
           <Text style={[styles.skipText, { color: colors.textMuted }]}>Skip</Text>
           <Ionicons name="play-forward" size={18} color={colors.textMuted} />
         </TouchableOpacity>
