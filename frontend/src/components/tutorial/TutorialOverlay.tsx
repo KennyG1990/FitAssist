@@ -6,33 +6,73 @@ import { useTutorialStore } from '../../store/tutorialStore';
 const STEPS = [
   {
     icon: 'fitness' as const,
-    title: 'Welcome to FitAssist',
-    text: 'Your all-in-one fitness companion. Tap through this quick guide to learn the basics.',
+    title: 'Welcome to FitAssist!',
+    text: 'Your all-in-one fitness companion. This quick tour covers everything the app can do. Tap Next to walk through each feature.',
   },
   {
     icon: 'body' as const,
-    title: 'Body Map & Muscles',
-    text: 'The body map shows your recovery status. Tap a category below it (Upper Body, Core, Lower Body) to pick which muscles to train.',
+    title: 'Recovery Body Map',
+    text: 'The body map on your Home screen shows which muscles are fresh (green), moderately fatigued (yellow), or need rest (red) based on recent workouts. Use it to train smarter.',
+  },
+  {
+    icon: 'list' as const,
+    title: 'Muscle Selector',
+    text: 'Below the body map, tap Upper Body, Core, or Lower Body to expand and pick specific muscles. Mix and match across categories — the app builds a workout around your exact selection.',
   },
   {
     icon: 'barbell' as const,
-    title: 'Workout Style & Intensity',
-    text: 'Scroll down to choose a workout type (HIIT, Strength, etc.), intensity level, and duration. Then hit Generate Workout.',
+    title: 'Workout Generation',
+    text: 'Choose a workout style (HIIT, Strength, Cardio, Power, Mobility), set your intensity and duration, then hit Generate Workout. The app only suggests exercises matching your saved equipment — bodyweight moves are always included.',
+  },
+  {
+    icon: 'shuffle' as const,
+    title: 'Quick Start',
+    text: 'Short on time? Tap Quick Start for a surprise workout. The app picks random muscles, type, and intensity for you — great for when you just want to move.',
+  },
+  {
+    icon: 'hardware-chip' as const,
+    title: 'Equipment Profile',
+    text: 'Head to Profile > My Equipment to tell the app what gear you have (dumbbells, barbell, bands, etc.). Generated workouts will only use exercises you can actually do.',
+  },
+  {
+    icon: 'calendar' as const,
+    title: 'Weekly Planner & Calendar',
+    text: 'Plan your entire week from Profile > Weekly Planner. Assign workouts, rest days, and nutrition targets to each day. The Calendar view shows your history and upcoming schedule at a glance.',
+  },
+  {
+    icon: 'restaurant' as const,
+    title: 'Nutrition & Meal Plan',
+    text: 'Each day in your weekly plan includes a personalized macro breakdown and meal suggestions based on your biometrics and workout intensity. Check it from your planner or the Meal Plan screen.',
+  },
+  {
+    icon: 'book' as const,
+    title: 'Fitness Notebook',
+    text: 'The Notebook tab is your personal fitness journal. Track personal records, log custom exercises, and jot down notes. Everything is saved and searchable.',
+  },
+  {
+    icon: 'people' as const,
+    title: 'Community Feed',
+    text: 'The Community tab shows workouts shared by other users as visual summary cards. Give kudos to celebrate each other\'s effort.',
   },
   {
     icon: 'trophy' as const,
-    title: 'Earn & Compete',
-    text: 'Every workout earns FitCoins and keeps your streak alive. Check your Profile for badges, leaderboards, and equipment setup.',
+    title: 'Badges & Leaderboards',
+    text: 'Every workout earns FitCoins and keeps your streak alive. The app generates infinite badges and milestones as you progress — check them in Profile > Badges. Compete on the Leaderboard too.',
+  },
+  {
+    icon: 'person' as const,
+    title: 'Your Profile',
+    text: 'Profile is your hub. Set your biometrics (height, weight, age) for accurate calorie calculations. View your streak goal, workout history, progress charts, and manage your equipment and subscription.',
   },
   {
     icon: 'musical-notes' as const,
-    title: 'Music & More',
-    text: 'Connect Spotify from your Profile to get workout playlists. Use the Planner to schedule sessions ahead of time.',
+    title: 'Spotify Integration',
+    text: 'Connect Spotify from your Profile to get workout-style music recommendations. Premium members get in-app playback controls; free users are deep-linked to the Spotify app.',
   },
   {
     icon: 'rocket' as const,
-    title: 'Ready to Go!',
-    text: 'Hit Quick Start below for an instant random workout, or pick your muscles and generate a custom one. Let\'s get moving!',
+    title: 'You\'re All Set!',
+    text: 'That\'s everything! Try tapping Quick Start below for an instant workout, or pick your muscles and generate a custom session. Let\'s get moving!',
   },
 ];
 
@@ -75,14 +115,14 @@ export default function TutorialOverlay() {
         {/* Actions */}
         <View style={styles.actions}>
           <TouchableOpacity onPress={stopTutorial} data-testid="tutorial-skip">
-            <Text style={styles.skipText}>Skip</Text>
+            <Text style={styles.skipText}>Skip Tour</Text>
           </TouchableOpacity>
 
           <View style={styles.navButtons}>
             {!isFirst && (
               <TouchableOpacity style={styles.backBtn} onPress={prevStep} data-testid="tutorial-prev">
-                <Ionicons name="chevron-back" size={16} color="#aaa" />
-                <Text style={styles.backText}>Back</Text>
+                <Ionicons name="chevron-back" size={16} color="#ccc" />
+                <Text style={styles.backBtnText}>Back</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity
@@ -117,7 +157,7 @@ const styles = StyleSheet.create({
   },
   progressRow: {
     flexDirection: 'row',
-    gap: 4,
+    gap: 3,
     marginBottom: 14,
   },
   progressSeg: {
@@ -177,15 +217,15 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     flexDirection: 'row',
+    alignItems: 'center',
     paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     borderRadius: 20,
     backgroundColor: '#2D2D2D',
-    alignItems: 'center',
     gap: 2,
   },
-  backText: {
-    color: '#aaa',
+  backBtnText: {
+    color: '#ccc',
     fontSize: 13,
     fontWeight: '600',
   },
