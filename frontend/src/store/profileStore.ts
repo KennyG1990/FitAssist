@@ -338,32 +338,27 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
 
   getCaloriesBurned: (workoutType, durationMinutes, intensity) => {
     const { weight, gender, age } = get().profile;
-    // Use user weight or default to 70kg if not set
     const userWeight = weight || 70;
     
-    // Safety check for workoutType in MET_VALUES
     if (!MET_VALUES[workoutType]) {
-      // Fallback for unknown types or combo types not in map
-      // Default to 'cardio' 'intermediate' MET value if missing
-      const fallbackMET = 7; 
+      const fallbackMET = 5.0; 
       return Math.round(fallbackMET * userWeight * (durationMinutes / 60));
     }
 
     const met = MET_VALUES[workoutType][intensity];
     
-    // Basic formula: Calories = MET × weight(kg) × time(hours)
+    // Core formula: Calories = MET x weight(kg) x time(hours)
     let calories = met * userWeight * (durationMinutes / 60);
     
-    // Adjust for age if available (metabolism slows with age)
-    if (age) {
-      if (age > 50) calories *= 0.9;
-      else if (age > 40) calories *= 0.95;
-      else if (age < 25) calories *= 1.05;
+    // Age adjustment — metabolism declines ~2% per decade past 30
+    if (age && age > 30) {
+      const decadesPast30 = (age - 30) / 10;
+      calories *= Math.max(0.80, 1.0 - 0.02 * decadesPast30);
     }
     
-    // Slight adjustment for gender
+    // Gender adjustment
     if (gender === 'female') {
-      calories *= 0.9; // Women typically burn slightly fewer calories
+      calories *= 0.92;
     }
     
     return Math.round(calories);
