@@ -64,6 +64,10 @@ interface WorkoutState {
   timeRemaining: number;
   isResting: boolean;
 
+  // Weight volume tracking for calorie adjustment
+  totalWeightVolume: number; // sum of (weight_kg * reps) across all logged sets
+  addWeightVolume: (weightKg: number, reps: number) => void;
+
   // Actions
   setSelectedMuscleGroups: (groups: MuscleGroup[]) => void;
   toggleMuscleGroup: (group: MuscleGroup) => void;
