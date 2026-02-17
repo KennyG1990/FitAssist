@@ -25,6 +25,8 @@ interface ShareWorkoutModalProps {
   intensity: string;
   caloriesBurned?: number;
   coinsEarned?: number;
+  // For sharing from history (flat exercise list)
+  exercises?: Exercise[];
 }
 
 const WORKOUT_EMOJIS: Record<string, string> = {
