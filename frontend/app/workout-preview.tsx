@@ -141,31 +141,129 @@ export default function WorkoutPreview() {
           </View>
         </View>
 
-        {/* Timing Info */}
-        <View style={styles.timingSection}>
-          <Text style={styles.sectionHeader}>Timing Structure</Text>
+        {/* Timing Structure — Interactive */}
+        <View style={[styles.timingSection, { backgroundColor: colors.surface }]}>
+          <Text style={[styles.sectionHeader, { color: colors.text }]}>Timing Structure</Text>
           <View style={styles.timingGrid}>
+            {/* Work Duration stepper */}
             <View style={styles.timingItem}>
               <Ionicons name="play-circle" size={20} color="#4ECDC4" />
-              <Text style={styles.timingLabel}>Work</Text>
-              <Text style={styles.timingValue}>{timing.workDuration}s</Text>
+              <Text style={[styles.timingLabel, { color: colors.textMuted }]}>Work</Text>
+              <View style={styles.timingStepper}>
+                <TouchableOpacity
+                  onPress={() => updateWorkoutTiming({ workDuration: Math.max(10, (currentWorkout.timing.workDuration) - 5) })}
+                  style={styles.tinyStepBtn}>
+                  <Ionicons name="remove" size={12} color={colors.textMuted} />
+                </TouchableOpacity>
+                <Text style={[styles.timingValue, { color: colors.text }]}>{currentWorkout.timing.workDuration}s</Text>
+                <TouchableOpacity
+                  onPress={() => updateWorkoutTiming({ workDuration: currentWorkout.timing.workDuration + 5 })}
+                  style={styles.tinyStepBtn}>
+                  <Ionicons name="add" size={12} color={colors.textMuted} />
+                </TouchableOpacity>
+              </View>
             </View>
+
+            {/* Rest Duration stepper */}
             <View style={styles.timingItem}>
               <Ionicons name="pause-circle" size={20} color="#FFE66D" />
-              <Text style={styles.timingLabel}>Rest</Text>
-              <Text style={styles.timingValue}>{timing.restDuration}s</Text>
+              <Text style={[styles.timingLabel, { color: colors.textMuted }]}>Rest</Text>
+              <View style={styles.timingStepper}>
+                <TouchableOpacity
+                  onPress={() => updateWorkoutTiming({ restDuration: Math.max(5, currentWorkout.timing.restDuration - 5) })}
+                  style={styles.tinyStepBtn}>
+                  <Ionicons name="remove" size={12} color={colors.textMuted} />
+                </TouchableOpacity>
+                <Text style={[styles.timingValue, { color: colors.text }]}>{currentWorkout.timing.restDuration}s</Text>
+                <TouchableOpacity
+                  onPress={() => updateWorkoutTiming({ restDuration: currentWorkout.timing.restDuration + 5 })}
+                  style={styles.tinyStepBtn}>
+                  <Ionicons name="add" size={12} color={colors.textMuted} />
+                </TouchableOpacity>
+              </View>
             </View>
+
+            {/* Set Rest stepper */}
             <View style={styles.timingItem}>
               <Ionicons name="repeat" size={20} color="#95E1D3" />
-              <Text style={styles.timingLabel}>Set Rest</Text>
-              <Text style={styles.timingValue}>{timing.setRest}s</Text>
+              <Text style={[styles.timingLabel, { color: colors.textMuted }]}>Set Rest</Text>
+              <View style={styles.timingStepper}>
+                <TouchableOpacity
+                  onPress={() => updateWorkoutTiming({ setRest: Math.max(10, currentWorkout.timing.setRest - 10) })}
+                  style={styles.tinyStepBtn}>
+                  <Ionicons name="remove" size={12} color={colors.textMuted} />
+                </TouchableOpacity>
+                <Text style={[styles.timingValue, { color: colors.text }]}>{currentWorkout.timing.setRest}s</Text>
+                <TouchableOpacity
+                  onPress={() => updateWorkoutTiming({ setRest: currentWorkout.timing.setRest + 10 })}
+                  style={styles.tinyStepBtn}>
+                  <Ionicons name="add" size={12} color={colors.textMuted} />
+                </TouchableOpacity>
+              </View>
             </View>
-            <View style={styles.timingItem}>
+
+            {/* Exercises — tappable accordion */}
+            <TouchableOpacity style={styles.timingItem} onPress={() => setExercisesExpanded(!exercisesExpanded)}>
               <Ionicons name="list" size={20} color="#DDA0DD" />
-              <Text style={styles.timingLabel}>Exercises</Text>
-              <Text style={styles.timingValue}>{totalExercises}</Text>
-            </View>
+              <Text style={[styles.timingLabel, { color: colors.textMuted }]}>Exercises</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                <Text style={[styles.timingValue, { color: colors.text }]}>{totalExercises}</Text>
+                <Ionicons name={exercisesExpanded ? 'chevron-up' : 'chevron-down'} size={12} color={colors.textMuted} />
+              </View>
+            </TouchableOpacity>
           </View>
+
+          {/* Exercises Accordion Panel */}
+          {exercisesExpanded && (
+            <View style={[styles.exercisesPanel, { borderTopColor: colors.border }]}>
+              {[
+                { label: 'Warm Up', exercises: currentWorkout.warmup, color: '#FF9F43' },
+                { label: 'Main Workout', exercises: currentWorkout.main, color: workoutColor },
+                { label: 'Cool Down', exercises: currentWorkout.cooldown, color: '#5DADE2' },
+              ].map(({ label, exercises, color }) => (
+                exercises.length > 0 && (
+                  <View key={label} style={styles.exerciseGroup}>
+                    <Text style={[styles.exerciseGroupLabel, { color }]}>{label}</Text>
+                    {exercises.map((exercise, idx) => {
+                      const override = exerciseOverrides[exercise.id] || { reps: '', weight: '' };
+                      const isBodyweight = !exercise.requiredEquipment || exercise.requiredEquipment === 'bodyweight';
+                      return (
+                        <View key={exercise.id} style={[styles.exerciseRow, { borderBottomColor: colors.border }]}>
+                          <View style={styles.exerciseRowLeft}>
+                            <Text style={[styles.exerciseRowNum, { color: colors.textMuted }]}>{idx + 1}</Text>
+                            <Text style={[styles.exerciseRowName, { color: colors.text }]} numberOfLines={1}>{exercise.name}</Text>
+                          </View>
+                          <View style={styles.exerciseRowControls}>
+                            <TextInput
+                              style={[styles.miniInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
+                              value={override.reps}
+                              onChangeText={(v) => setExerciseOverride(exercise.id, v, override.weight)}
+                              placeholder={exercise.reps || 'reps'}
+                              placeholderTextColor={colors.textMuted}
+                              keyboardType="default"
+                            />
+                            {!isBodyweight && (
+                              <>
+                                <Text style={[styles.miniSep, { color: colors.textMuted }]}>×</Text>
+                                <TextInput
+                                  style={[styles.miniInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
+                                  value={override.weight}
+                                  onChangeText={(v) => setExerciseOverride(exercise.id, override.reps, v)}
+                                  placeholder="0kg"
+                                  placeholderTextColor={colors.textMuted}
+                                  keyboardType="decimal-pad"
+                                />
+                              </>
+                            )}
+                          </View>
+                        </View>
+                      );
+                    })}
+                  </View>
+                )
+              ))}
+            </View>
+          )}
         </View>
 
         {/* Calorie Estimate - Only if profile is set */}
