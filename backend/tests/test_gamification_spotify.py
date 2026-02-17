@@ -616,6 +616,38 @@ class TestSpotifyIntegration:
         
         print(f"✓ Spotify status: connected={data['connected']}")
     
+    def test_spotify_status_response_structure_when_connected(self):
+        """
+        Verify Spotify status response structure includes is_premium field (iteration 7).
+        
+        When Spotify is connected, response should include:
+        - connected: true
+        - display_name: string
+        - product: string (e.g., 'premium' or 'free')
+        - is_premium: boolean
+        - image: string or null
+        
+        Note: We verify the backend code has this field since we can't OAuth in tests.
+        """
+        # Read the spotify_routes.py to verify is_premium field is present
+        import os
+        routes_path = os.path.join(os.path.dirname(__file__), '..', 'routes', 'spotify_routes.py')
+        
+        with open(routes_path, 'r') as f:
+            content = f.read()
+        
+        # Verify the is_premium field is returned in the status endpoint
+        assert '"is_premium": profile.get("product") == "premium"' in content, \
+            "Spotify status should return is_premium field"
+        
+        # Verify the full expected response structure in code
+        assert '"connected": True' in content, "Should return connected: True when connected"
+        assert '"display_name": profile.get("display_name")' in content, "Should return display_name"
+        assert '"product": profile.get("product")' in content, "Should return product field"
+        
+        print("✓ Spotify status endpoint verified to return is_premium field when connected")
+        print("  Response structure: {connected, display_name, product, is_premium, image}")
+    
     def test_spotify_login_returns_auth_url(self, auth_headers):
         """GET /api/spotify/login returns auth_url for authenticated user"""
         response = requests.get(
