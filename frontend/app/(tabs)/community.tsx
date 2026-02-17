@@ -369,19 +369,19 @@ function CreatePostModal({ visible, onClose, getToken, colors, onPostCreated }: 
                 <View style={styles.modalContent}>
                     <Text style={styles.modalTitle}>New Post</Text>
                     <TextInput
-                        style={styles.postInput}
+                        style={[styles.postInput, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
                         placeholder="Share your progress..."
-                        placeholderTextColor="#666"
+                        placeholderTextColor={colors.textMuted}
                         multiline
                         value={content}
                         onChangeText={setContent}
                     />
                     <View style={styles.modalButtons}>
-                        <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
-                            <Text style={styles.cancelButtonText}>Cancel</Text>
+                        <TouchableOpacity style={[styles.cancelButton, { backgroundColor: colors.surfaceLight }]} onPress={onClose}>
+                            <Text style={[styles.cancelButtonText, { color: colors.text }]}>Cancel</Text>
                         </TouchableOpacity>
                         <TouchableOpacity 
-                            style={[styles.postButton, loading && {opacity: 0.7}]} 
+                            style={[styles.postButton, { backgroundColor: colors.accent }, loading && {opacity: 0.7}]} 
                             onPress={handlePost}
                             disabled={loading}
                         >
