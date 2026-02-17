@@ -45,6 +45,7 @@ export default function ActiveWorkout() {
     nextExercise,
     completeWorkout,
     resetWorkout,
+    addWeightVolume,
   } = useWorkoutStore();
 
   const { profile, loadProfile, getMotivationalPrompt } = useProfileStore();
