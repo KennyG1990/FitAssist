@@ -20,7 +20,7 @@ import uuid
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 if not BASE_URL:
-    BASE_URL = "https://bodyrecoveryui.preview.emergentagent.com"
+    BASE_URL = "https://gainz-hub-1.preview.emergentagent.com"
 
 # Test user credentials
 TEST_USER = {

@@ -11,7 +11,7 @@ import os
 from datetime import datetime
 
 # Configuration
-BASE_URL = "https://bodyrecoveryui.preview.emergentagent.com/api"
+BASE_URL = "https://gainz-hub-1.preview.emergentagent.com/api"
 HEADERS = {"Content-Type": "application/json"}
 
 def log_test(test_name, status, details=""):
