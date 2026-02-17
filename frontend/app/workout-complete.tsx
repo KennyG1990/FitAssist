@@ -587,6 +587,23 @@ const styles = StyleSheet.create({
   // Button
   buttonContainer: {
     padding: 20,
+    gap: 10,
+  },
+  shareButton: {
+    backgroundColor: '#1E1E1E',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#4ECDC4',
+    gap: 10,
+  },
+  shareButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
   homeButton: {
     backgroundColor: '#4ECDC4',
