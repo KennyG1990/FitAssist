@@ -78,7 +78,6 @@ export default function WorkoutPreview() {
     generateWorkout();
   };
 
-  const timing = TIMING_BY_WORKOUT_TYPE[selectedWorkoutType];
   const workoutColor = WORKOUT_TYPE_COLORS[selectedWorkoutType] || '#4ECDC4';
 
   const totalExercises =
