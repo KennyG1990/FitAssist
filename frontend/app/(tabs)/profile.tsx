@@ -390,28 +390,28 @@ export default function Profile() {
           {/* Header */}
           <View style={styles.header}>
             <View style={{ alignItems: 'center' }}>
-              <Text style={styles.headerTitle}>My Profile</Text>
-              <Text style={{ color: user ? '#4ECDC4' : '#666', fontSize: 10 }}>
+              <Text style={[styles.headerTitle, { color: colors.text }]}>My Profile</Text>
+              <Text style={{ color: user ? colors.accent : colors.textMuted, fontSize: 10 }}>
                 {user ? (user.is_premium ? 'Premium Member' : 'Free Account') : 'Guest (Not Logged In)'}
               </Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <TouchableOpacity onPress={() => setShowSettingsModal(true)} style={{ padding: 4, marginRight: 8 }}>
-                <Ionicons name="settings-outline" size={24} color="#CCCCCC" />
+                <Ionicons name="settings-outline" size={24} color={colors.textSecondary} />
               </TouchableOpacity>
               {user ? (
                 <>
                   <TouchableOpacity onPress={() => router.push('/subscription' as any)} style={{ padding: 4, marginRight: 8 }}>
-                    <Ionicons name="star" size={24} color="#FFD700" />
+                    <Ionicons name="star" size={24} color={colors.coin} />
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => logout()} style={{ padding: 4 }}>
-                    <Ionicons name="log-out-outline" size={24} color="#FF6B6B" />
+                    <Ionicons name="log-out-outline" size={24} color={colors.danger} />
                   </TouchableOpacity>
                 </>
               ) : (
                 <TouchableOpacity onPress={() => router.push('/auth/login' as any)} style={{ flexDirection: 'row', alignItems: 'center', padding: 4 }}>
-                  <Text style={{ color: '#4ECDC4', fontWeight: 'bold', marginRight: 4 }}>Sign In</Text>
-                  <Ionicons name="log-in-outline" size={24} color="#4ECDC4" />
+                  <Text style={{ color: colors.accent, fontWeight: 'bold', marginRight: 4 }}>Sign In</Text>
+                  <Ionicons name="log-in-outline" size={24} color={colors.accent} />
                 </TouchableOpacity>
               )}
             </View>
@@ -423,27 +423,27 @@ export default function Profile() {
               {profile.avatar ? (
                 <Image source={{ uri: profile.avatar }} style={styles.avatarImage} />
               ) : (
-                <View style={styles.avatarPlaceholder}>
-                  <Ionicons name="person" size={48} color="#4ECDC4" />
+                <View style={[styles.avatarPlaceholder, { backgroundColor: colors.surface }]}>
+                  <Ionicons name="person" size={48} color={colors.accent} />
                 </View>
               )}
-              <View style={styles.avatarEditBadge}>
+              <View style={[styles.avatarEditBadge, { backgroundColor: colors.accent }]}>
                 <Ionicons name="camera" size={16} color="#FFFFFF" />
               </View>
             </TouchableOpacity>
-            <Text style={styles.greeting}>
+            <Text style={[styles.greeting, { color: colors.text }]}>
               {name ? `Hello, ${name}!` : 'Set up your profile'}
             </Text>
             <TouchableOpacity 
-              style={styles.progressButton}
+              style={[styles.progressButton, { borderColor: colors.accent }]}
               onPress={() => router.push('/progress' as any)}
             >
-              <Ionicons name="stats-chart" size={16} color="#4ECDC4" />
-              <Text style={styles.progressButtonText}>View Progress</Text>
+              <Ionicons name="stats-chart" size={16} color={colors.accent} />
+              <Text style={[styles.progressButtonText, { color: colors.accent }]}>View Progress</Text>
             </TouchableOpacity>
 
             <TouchableOpacity 
-              style={[styles.progressButton, { backgroundColor: '#FFD700', borderColor: '#FFD700', marginTop: 12, borderWidth: 0 }]}
+              style={[styles.progressButton, { backgroundColor: colors.coin, borderColor: colors.coin, marginTop: 12, borderWidth: 0 }]}
               onPress={() => router.push('/subscription' as any)}
             >
               <Ionicons name="star" size={16} color="#121212" />
