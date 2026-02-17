@@ -287,17 +287,14 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "Active Workout - Editable Reps/Weight/Timer"
+    - "Workout Complete - Coin Awarding"
+    - "Backend - Weight Volume Calorie Bonus"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
   - agent: "main"
-    message: "Implemented social features and fixed critical crashes. Ready for backend testing of new routes."
-  - agent: "testing"
-    message: "Backend testing completed successfully. All 5 new endpoints are working correctly: POST /api/workouts/complete (awards coins and updates streak), GET /api/social/feed (returns posts), POST /api/social/posts (creates posts), GET /api/social/friends (returns friends list), POST /api/social/friends/{username} (adds friends). All endpoints tested with proper authentication and return expected data structures. No critical issues found."
-  - agent: "main"
-    message: "MAJOR REWRITE of workout completion endpoint. POST /api/workouts/complete now accepts a JSON body with workout params (duration_minutes, workout_type, intensity, num_exercises, muscle_groups_count). It estimates calories burned using an algorithm based on workout type base rates, intensity multipliers, and bonuses for muscle group diversity and exercise density. Coins are calculated as ceil(calories/15) min 5. Response is now {user: {...}, workout_summary: {calories_burned, coins_earned, streak_bonus, new_streak, ...}}. Test scenarios: 1) Default body (30min strength intermediate) should give ~14-15 coins. 2) HIIT 45min advanced should give much more. 3) Mobility 15min beginner should give minimum ~5 coins. 4) Streak logic still works. 5) Auto-post contains calorie info. Auth required via Bearer token."
-  - agent: "testing"
-    message: "✅ CALORIE-BASED SYSTEM TESTING COMPLETE: Comprehensive testing performed on updated POST /api/workouts/complete endpoint. All test scenarios PASSED: Default workout (empty body) correctly uses 30min strength intermediate defaults, burns ~223 calories, awards 15 coins. HIIT 45min advanced burns ~886 calories, awards 60 coins. Mobility 15min beginner burns ~41 calories, awards minimum 5 coins. Response structure correct with 'user' and 'workout_summary' keys. Streak logic working (same day doesn't increment). Auto-post creation includes calorie info. Coins accumulate correctly. All existing endpoints (auth/me, social/feed, social/posts) still working. The calorie estimation algorithm is functioning perfectly with proper base rates, intensity multipliers, muscle group bonuses, and exercise density bonuses. Ready for main agent to finish."
+    message: "Implemented editable workout parameters end-to-end. Changes: 1) workoutStore.ts: added totalWeightVolume state + addWeightVolume(weightKg, reps) action, reset on completeWorkout/resetWorkout. 2) active-workout.tsx: uses useSafeAreaInsets for status bar fix, has TextInput for reps/weight and ± steppers for work/rest duration, calls addWeightVolume on skip and timer-complete. 3) workout-complete.tsx: passes total_weight_volume from store to POST /api/workouts/complete. 4) workout_routes.py: estimate_calories() now accepts total_weight_volume, applies +5% per 1000 kg·reps capped at +20%. Backend verified working via curl. Please test the full frontend flow using Expo on https://fitpulse-workout.preview.emergentagent.com. Test user: vol_test99 / test1234. Focus on: active workout screen loads without status bar overlap, reps/weight inputs + work/rest steppers appear and work, completing a workout shows calorie/coin rewards on completion screen."
