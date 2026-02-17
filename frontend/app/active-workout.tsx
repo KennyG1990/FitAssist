@@ -512,7 +512,7 @@ export default function ActiveWorkout() {
 
         <View style={styles.bottomSpacer} />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
