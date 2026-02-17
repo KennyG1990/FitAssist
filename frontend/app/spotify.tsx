@@ -284,7 +284,7 @@ export default function SpotifyScreen() {
                   <TouchableOpacity
                     key={track.id}
                     style={[styles.trackRow, { borderBottomColor: colors.border }]}
-                    onPress={() => playTrack(track.uri)}
+                    onPress={() => playTrack(track.uri, track.id)}
                     data-testid={`spotify-track-${track.id}`}
                   >
                     <View style={[styles.trackIcon, { backgroundColor: '#1DB95420' }]}>
