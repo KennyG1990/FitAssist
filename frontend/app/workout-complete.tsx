@@ -323,13 +323,32 @@ export default function WorkoutComplete() {
         )}
       </ScrollView>
 
-      {/* Home Button */}
+      {/* Share & Home Buttons */}
       <Animated.View style={[styles.buttonContainer, { opacity: fadeAnim }]}>
+        {user && (
+          <TouchableOpacity style={styles.shareButton} onPress={() => setShowShareModal(true)}>
+            <Ionicons name="share-social" size={22} color="#FFFFFF" />
+            <Text style={styles.shareButtonText}>Share to Community</Text>
+          </TouchableOpacity>
+        )}
         <TouchableOpacity style={styles.homeButton} onPress={handleGoHome}>
           <Ionicons name="home" size={24} color="#121212" />
           <Text style={styles.homeButtonText}>Back to Home</Text>
         </TouchableOpacity>
       </Animated.View>
+
+      {/* Share Workout Modal */}
+      <ShareWorkoutModal
+        visible={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        workout={currentWorkout}
+        muscleGroups={selectedMuscleGroups}
+        workoutType={selectedWorkoutType}
+        duration={selectedDuration}
+        intensity={selectedIntensity}
+        caloriesBurned={caloriesBurned}
+        coinsEarned={coinsEarned}
+      />
     </SafeAreaView>
   );
 }
