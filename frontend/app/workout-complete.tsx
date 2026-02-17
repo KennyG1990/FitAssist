@@ -112,6 +112,7 @@ export default function WorkoutComplete() {
             body_weight_kg: profile.weight || undefined,
             age: profile.age || undefined,
             gender: profile.gender || undefined,
+            total_weight_volume: totalWeightVolume > 0 ? totalWeightVolume : undefined,
           }),
         });
 
