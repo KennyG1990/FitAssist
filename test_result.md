@@ -240,6 +240,33 @@ frontend:
       - working: "NA"
         agent: "main"
         comment: "Integrated with backend to sync coins and show earned badge."
+      - working: "NA"
+        agent: "main"
+        comment: "Updated to send total_weight_volume to backend for accurate calorie calculation."
+
+  - task: "Active Workout - Editable Reps/Weight/Timer"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/app/active-workout.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Added UI controls: TextInput for reps/weight, ± steppers for work/rest duration. Uses useSafeAreaInsets for status bar fix. Calls addWeightVolume(weight, reps) on skip/timer-complete to accumulate total weight volume."
+
+  - task: "Backend - Weight Volume Calorie Bonus"
+    implemented: true
+    working: true
+    file: "/app/backend/routes/workout_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Added total_weight_volume param to estimate_calories(). Bonus: +5% per 1000 kg·reps, capped at +20%. Verified via curl: no volume=199 cal, 2000 vol=219 cal (+10%), 4000 vol=238 cal (+20%)."
   
   - task: "Profile - Crash Fix"
     implemented: true
