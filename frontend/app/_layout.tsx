@@ -14,7 +14,7 @@ export default function RootLayout() {
   const [loaded, error] = useFonts({
     ...Ionicons.font,
   });
-  const { loadTheme } = useThemeStore();
+  const { loadTheme, colors } = useThemeStore();
 
   useEffect(() => {
     if (error) throw error;
@@ -37,11 +37,11 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: '#121212' },
+          contentStyle: { backgroundColor: colors.background },
           animation: 'slide_from_right',
         }}
       >
-        <Stack.Screen name="index" />
+        <Stack.Screen name="(tabs)" />
         <Stack.Screen name="workout-preview" />
         <Stack.Screen 
           name="active-workout" 
@@ -58,12 +58,11 @@ export default function RootLayout() {
           }} 
         />
         <Stack.Screen name="history" />
-        <Stack.Screen name="profile" />
+        <Stack.Screen name="progress" />
+        <Stack.Screen name="calendar" />
+        <Stack.Screen name="weekly-planner" />
         <Stack.Screen name="subscription" options={{ presentation: 'modal' }} />
         <Stack.Screen name="legal/terms" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="progress" />
-        <Stack.Screen name="community" />
-        <Stack.Screen name="notebook" />
         <Stack.Screen name="auth/login" options={{ presentation: 'modal' }} />
         <Stack.Screen name="auth/signup" options={{ presentation: 'modal' }} />
       </Stack>
