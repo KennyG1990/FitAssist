@@ -229,7 +229,7 @@ export default function ShareWorkoutModal({
 
               {/* Exercise List */}
               <View style={styles.exerciseSection}>
-                {workout && (
+                {workout ? (
                   <>
                     <Text style={styles.phaseLabel}>Warm Up</Text>
                     {workout.warmup.map((ex, i) => (
@@ -250,7 +250,16 @@ export default function ShareWorkoutModal({
                       </Text>
                     ))}
                   </>
-                )}
+                ) : exercises && exercises.length > 0 ? (
+                  <>
+                    <Text style={[styles.phaseLabel, { color: '#4ECDC4' }]}>Exercises</Text>
+                    {exercises.map((ex, i) => (
+                      <Text key={`e-${i}`} style={styles.exerciseName}>
+                        {ex.name}
+                      </Text>
+                    ))}
+                  </>
+                ) : null}
               </View>
             </View>
 
