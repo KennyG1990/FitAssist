@@ -38,7 +38,7 @@ interface WorkoutSummary {
 }
 
 export default function WorkoutComplete() {
-  const { workoutHistory, currentWorkout, selectedMuscleGroups, selectedWorkoutType, selectedIntensity, selectedDuration, resetWorkout } = useWorkoutStore();
+  const { workoutHistory, currentWorkout, selectedMuscleGroups, selectedWorkoutType, selectedIntensity, selectedDuration, resetWorkout, totalWeightVolume } = useWorkoutStore();
   const { user, getToken, fetchUser } = useAuth();
   const { profile } = useProfileStore();
   const { colors } = useThemeStore();
