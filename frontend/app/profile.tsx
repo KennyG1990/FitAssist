@@ -18,15 +18,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import * as Notifications from 'expo-notifications';
 import { useProfileStore } from '../src/store/profileStore';
 
 import { useAuth } from '../src/context/AuthContext';
 import { useTutorialStore } from '../src/store/tutorialStore';
 import FeedbackModal from '../src/components/FeedbackModal';
 import SettingsModal from '../src/components/SettingsModal';
-// Configure notifications
+
+// Safe notification wrapper - expo-notifications was removed from Expo Go SDK 53+
+let Notifications: any = null;
 try {
+  Notifications = require('expo-notifications');
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowAlert: true,
@@ -35,7 +37,7 @@ try {
     }),
   });
 } catch (error) {
-  console.warn('Notification handler setup failed:', error);
+  console.warn('Notifications not available in this environment:', error);
 }
 
 const GENDER_OPTIONS = [
