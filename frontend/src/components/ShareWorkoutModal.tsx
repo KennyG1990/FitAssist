@@ -157,6 +157,15 @@ export default function ShareWorkoutModal({
         body: JSON.stringify({
           content: postContent,
           type: 'workout_share',
+          workout_data: {
+            workout_type: workoutType,
+            duration: duration,
+            intensity: intensity,
+            muscle_groups: muscleGroups,
+            exercise_count: allExercises.length,
+            calories_burned: caloriesBurned || 0,
+            coins_earned: coinsEarned || 0,
+          },
         }),
       });
 
