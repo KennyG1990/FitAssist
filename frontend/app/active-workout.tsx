@@ -507,6 +507,13 @@ export default function ActiveWorkout() {
           onComplete={handleTimerComplete}
           onPauseToggle={() => setIsPaused(!isPaused)}
         />
+        {/* Spotify pause indicator */}
+        {spotifyConnected && isPaused && (
+          <View style={styles.spotifyPausedBadge}>
+            <Ionicons name="musical-notes" size={12} color="#1DB954" />
+            <Text style={styles.spotifyPausedText}>Spotify paused</Text>
+          </View>
+        )}
 
         {/* Motivational Message */}
         {motivationalMessage && (
