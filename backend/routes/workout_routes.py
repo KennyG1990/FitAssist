@@ -189,7 +189,21 @@ async def complete_workout(
         type="workout_complete",
     )
     await db.posts.insert_one(new_post.dict())
-    
+
+    # Save to workout_history for badge tracking
+    await db.workout_history.insert_one({
+        "username": current_user.username,
+        "workout_type": workout_data.workout_type,
+        "duration_minutes": workout_data.duration_minutes,
+        "intensity": workout_data.intensity,
+        "calories_burned": calories_burned,
+        "coins_earned": total_coins,
+        "completed_at": now.isoformat(),
+    })
+
+    # Check and award badges
+    new_badges = await check_and_award_badges(current_user.username)
+
     # Return detailed response
     updated_user_doc = await db.users.find_one({"username": current_user.username})
     user_response = UserInDB(**updated_user_doc)
