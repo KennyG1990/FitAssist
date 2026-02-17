@@ -287,10 +287,10 @@ export default function Index() {
         {/* Section: Muscle Groups */}
         <TutorialTarget id="muscle_selector">
             <View style={styles.section}>
-            <Text style={styles.sectionTitle}>
-                <Ionicons name="body-outline" size={20} color="#4ECDC4" /> Target Muscle Groups
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                <Ionicons name="body-outline" size={20} color={colors.accent} /> Target Muscle Groups
             </Text>
-            <Text style={styles.sectionSubtitle}>
+            <Text style={[styles.sectionSubtitle, { color: colors.textMuted }]}>
                 Select the areas you want to focus on
             </Text>
             <BodyPartQuickSelect />
@@ -301,8 +301,8 @@ export default function Index() {
         {/* Section: Workout Type */}
         <TutorialTarget id="workout_type">
             <View style={styles.section}>
-            <Text style={styles.sectionTitle}>
-                <Ionicons name="flash-outline" size={20} color="#4ECDC4" /> Workout Type
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                <Ionicons name="flash-outline" size={20} color={colors.accent} /> Workout Type
             </Text>
             <View style={styles.workoutTypeGrid}>
                 {WORKOUT_TYPES.map(({ type, label, icon, color }) => (
@@ -310,6 +310,7 @@ export default function Index() {
                     key={type}
                     style={[
                     styles.workoutTypeCard,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
                     selectedWorkoutType === type && {
                         borderColor: color,
                         backgroundColor: `${color}20`,
@@ -320,11 +321,12 @@ export default function Index() {
                     <Ionicons
                     name={icon}
                     size={28}
-                    color={selectedWorkoutType === type ? color : '#666'}
+                    color={selectedWorkoutType === type ? color : colors.textMuted}
                     />
                     <Text
                     style={[
                         styles.workoutTypeLabel,
+                        { color: colors.textMuted },
                         selectedWorkoutType === type && { color },
                     ]}
                     >
