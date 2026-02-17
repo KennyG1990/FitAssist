@@ -351,19 +351,15 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#FFFFFF',
   },
   scrollContent: {
     maxHeight: 500,
   },
-  // Workout Visual Card
   workoutCard: {
-    backgroundColor: '#121212',
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#2D2D2D',
   },
   cardHeader: {
     flexDirection: 'row',
@@ -372,7 +368,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   typeChip: {
-    backgroundColor: '#4ECDC4',
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 8,
@@ -383,14 +378,12 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   cardDuration: {
-    color: '#CCCCCC',
     fontSize: 16,
     fontWeight: '600',
   },
   cardStats: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    backgroundColor: '#1E1E1E',
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
@@ -401,12 +394,10 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   cardStatValue: {
-    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
   },
   cardStatLabel: {
-    color: '#666',
     fontSize: 12,
   },
   muscleRow: {
@@ -416,55 +407,45 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   muscleChip: {
-    backgroundColor: '#2D2D2D',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 10,
   },
   muscleChipText: {
-    color: '#CCCCCC',
     fontSize: 11,
   },
   exerciseSection: {
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#2D2D2D',
+    borderTopColor: 'rgba(128,128,128,0.2)',
   },
   phaseLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#FF9F43',
     marginTop: 8,
     marginBottom: 4,
   },
   exerciseName: {
-    color: '#CCCCCC',
     fontSize: 13,
     paddingLeft: 12,
     paddingVertical: 2,
   },
-  // Caption
   captionSection: {
     marginBottom: 16,
   },
   sectionLabel: {
-    color: '#CCCCCC',
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 8,
   },
   captionInput: {
-    backgroundColor: '#121212',
     borderRadius: 12,
     padding: 14,
-    color: '#FFFFFF',
     fontSize: 15,
     minHeight: 70,
     textAlignVertical: 'top',
     borderWidth: 1,
-    borderColor: '#2D2D2D',
   },
-  // Tags
   tagsSection: {
     marginBottom: 16,
   },
@@ -474,30 +455,20 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   tagChip: {
-    backgroundColor: '#2D2D2D',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#2D2D2D',
   },
-  tagChipSelected: {
-    backgroundColor: '#1A2A2A',
-    borderColor: '#4ECDC4',
-  },
+  tagChipSelected: {},
   tagText: {
-    color: '#666',
     fontSize: 13,
   },
-  tagTextSelected: {
-    color: '#4ECDC4',
-  },
-  // Share
+  tagTextSelected: {},
   shareButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#4ECDC4',
     paddingVertical: 16,
     borderRadius: 14,
     gap: 8,
