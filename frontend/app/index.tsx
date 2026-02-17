@@ -63,7 +63,9 @@ export default function Index() {
     workoutHistory,
   } = useWorkoutStore();
 
-  const { startTutorial, hasSeenTutorial, setHasSeenTutorial } = useTutorialStore();
+  const { startTutorial, hasSeenTutorial, setHasSeenTutorial, setScrollRef } = useTutorialStore();
+  const { colors } = useThemeStore();
+  const scrollRef = useRef<ScrollView>(null);
 
   const [expandedBodyPart, setExpandedBodyPart] = useState<string | null>('Upper Body');
   const recentMuscles = getRecentMuscleGroups();
@@ -71,6 +73,9 @@ export default function Index() {
   useEffect(() => {
     loadHistory();
     checkTutorial();
+    if (scrollRef.current) {
+      setScrollRef(scrollRef);
+    }
   }, []);
 
   const checkTutorial = async () => {
