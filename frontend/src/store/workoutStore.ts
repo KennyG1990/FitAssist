@@ -266,6 +266,17 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
 
   setGeneratedWorkout: (workout: GeneratedWorkout) => set({ currentWorkout: workout }),
 
+  updateWorkoutTiming: (timing: Partial<{ workDuration: number; restDuration: number; setRest: number }>) =>
+    set((state) => {
+      if (!state.currentWorkout) return state;
+      return {
+        currentWorkout: {
+          ...state.currentWorkout,
+          timing: { ...state.currentWorkout.timing, ...timing },
+        },
+      };
+    }),
+
   generateBlindWorkout: () => {
     const { getRecentMuscleGroups, userEquipment } = get();
     const recentMuscles = getRecentMuscleGroups();
