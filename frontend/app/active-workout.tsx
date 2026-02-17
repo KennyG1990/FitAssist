@@ -324,14 +324,45 @@ export default function ActiveWorkout() {
               ))}
             </View>
 
-            {/* Duration/Reps indicator */}
-            <View style={[styles.repIndicator, { backgroundColor: colors.surfaceLight }]}>
-              <Ionicons name="repeat-outline" size={20} color={colors.warning} />
-              <Text style={[styles.repText, { color: colors.warning }]}>
-                {currentExercise.duration
-                  ? `${currentExercise.duration} seconds`
-                  : currentExercise.reps}
-              </Text>
+            {/* Editable Reps / Weight / Work Duration */}
+            <View style={[styles.adjustRow, { backgroundColor: colors.surfaceLight }]}>
+              <View style={styles.adjustItem}>
+                <Text style={[styles.adjustLabel, { color: colors.textMuted }]}>Reps</Text>
+                <TextInput
+                  style={[styles.adjustInput, { color: colors.text, borderColor: colors.border }]}
+                  value={customReps}
+                  onChangeText={setCustomReps}
+                  placeholder="-"
+                  placeholderTextColor={colors.textMuted}
+                  keyboardType="default"
+                />
+              </View>
+              <View style={styles.adjustItem}>
+                <Text style={[styles.adjustLabel, { color: colors.textMuted }]}>Weight</Text>
+                <View style={styles.adjustInputRow}>
+                  <TextInput
+                    style={[styles.adjustInput, { color: colors.text, borderColor: colors.border }]}
+                    value={customWeight}
+                    onChangeText={setCustomWeight}
+                    placeholder="0"
+                    placeholderTextColor={colors.textMuted}
+                    keyboardType="decimal-pad"
+                  />
+                  <Text style={[styles.adjustUnit, { color: colors.textMuted }]}>kg</Text>
+                </View>
+              </View>
+              <View style={styles.adjustItem}>
+                <Text style={[styles.adjustLabel, { color: colors.textMuted }]}>Work</Text>
+                <View style={styles.adjustStepper}>
+                  <TouchableOpacity onPress={() => setCustomWorkDuration(Math.max(10, customWorkDuration - 5))} style={[styles.stepBtn, { borderColor: colors.border }]}>
+                    <Ionicons name="remove" size={16} color={colors.text} />
+                  </TouchableOpacity>
+                  <Text style={[styles.adjustValue, { color: colors.text }]}>{customWorkDuration}s</Text>
+                  <TouchableOpacity onPress={() => setCustomWorkDuration(customWorkDuration + 5)} style={[styles.stepBtn, { borderColor: colors.border }]}>
+                    <Ionicons name="add" size={16} color={colors.text} />
+                  </TouchableOpacity>
+                </View>
+              </View>
             </View>
 
             {/* Progressive Overload Suggestion */}
