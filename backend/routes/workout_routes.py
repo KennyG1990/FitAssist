@@ -4,6 +4,7 @@ from typing import Optional
 from models import UserResponse, UserInDB, PostInDB
 from auth import db, get_current_user
 from datetime import datetime, timedelta
+from routes.gamification_routes import check_and_award_badges
 import math
 
 router = APIRouter(prefix="/workouts", tags=["workouts"])
