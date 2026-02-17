@@ -56,12 +56,13 @@ def estimate_calories(
     body_weight_kg: Optional[float] = None,
     age: Optional[int] = None,
     gender: Optional[str] = None,
+    total_weight_volume: Optional[float] = None,
 ) -> int:
     """
     Estimate calories burned using MET-based formula.
     
     Core formula: Calories = MET x body_weight_kg x duration_hours
-    Adjustments for: age, gender, muscle diversity, exercise density, EPOC.
+    Adjustments for: age, gender, muscle diversity, exercise density, EPOC, weight volume.
     """
     weight = body_weight_kg if body_weight_kg and body_weight_kg > 0 else 70.0
     duration_hours = duration_minutes / 60.0
@@ -94,6 +95,12 @@ def estimate_calories(
     # EPOC — afterburn effect
     epoc = EPOC_BONUS.get(wtype, EPOC_BONUS["strength"]).get(ilevel, 0.03)
     calories *= (1.0 + epoc)
+
+    # Weight volume bonus: heavier sessions burn more calories
+    # Every 1000 kg·reps of total volume adds ~5% up to +20%
+    if total_weight_volume and total_weight_volume > 0:
+        volume_bonus = min(0.20, (total_weight_volume / 1000.0) * 0.05)
+        calories *= (1.0 + volume_bonus)
 
     return max(10, round(calories))
 
