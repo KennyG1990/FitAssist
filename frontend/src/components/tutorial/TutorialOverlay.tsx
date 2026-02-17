@@ -114,13 +114,13 @@ export default function TutorialOverlay() {
 
         {/* Actions */}
         <View style={styles.actions}>
-          <TouchableOpacity onPress={stopTutorial} data-testid="tutorial-skip">
+          <TouchableOpacity onPress={stopTutorial} testID="tutorial-skip" accessibilityRole="button">
             <Text style={styles.skipText}>Skip Tour</Text>
           </TouchableOpacity>
 
           <View style={styles.navButtons}>
             {!isFirst && (
-              <TouchableOpacity style={styles.backBtn} onPress={prevStep} data-testid="tutorial-prev">
+              <TouchableOpacity style={styles.backBtn} onPress={prevStep} testID="tutorial-prev" accessibilityRole="button">
                 <Ionicons name="chevron-back" size={16} color="#ccc" />
                 <Text style={styles.backBtnText}>Back</Text>
               </TouchableOpacity>
@@ -128,7 +128,8 @@ export default function TutorialOverlay() {
             <TouchableOpacity
               style={styles.nextBtn}
               onPress={isLast ? stopTutorial : nextStep}
-              data-testid="tutorial-next"
+              testID="tutorial-next"
+              accessibilityRole="button"
             >
               <Text style={styles.nextText}>{isLast ? "Let's Go!" : 'Next'}</Text>
               <Ionicons name={isLast ? 'checkmark' : 'chevron-forward'} size={16} color="#121212" />
