@@ -10,6 +10,11 @@ const { width } = Dimensions.get('window');
 
 const FEATURES = [
   {
+    icon: 'musical-notes' as const,
+    title: 'In-App Music Controls',
+    desc: 'Control Spotify playback without leaving the app via Spotify Connect.',
+  },
+  {
     icon: 'shuffle' as const,
     title: 'Unlimited Blind Workouts',
     desc: 'Generate surprise workouts with infinite variability.',
