@@ -390,4 +390,5 @@ const styles = StyleSheet.create({
   playlistIcon: { width: 44, height: 44, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
   playlistName: { fontSize: 14, fontWeight: '700' },
   playlistDesc: { fontSize: 11, marginTop: 2 },
+  accountHint: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, borderRadius: 8, marginBottom: 12 },
 });
