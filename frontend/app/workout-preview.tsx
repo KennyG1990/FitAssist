@@ -574,6 +574,42 @@ const styles = StyleSheet.create({
   bottomSpacer: {
     height: 100,
   },
+  overrideRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginTop: -4,
+    marginBottom: 12,
+    gap: 6,
+  },
+  overrideLabel: {
+    fontSize: 12,
+    fontWeight: '500',
+    marginRight: 4,
+  },
+  overrideField: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    flex: 1,
+  },
+  overrideInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
+    minWidth: 50,
+  },
+  overrideUnit: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
   startButtonContainer: {
     position: 'absolute',
     bottom: 0,
