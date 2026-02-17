@@ -133,6 +133,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
       selectedWorkoutType,
       selectedIntensity,
       selectedDuration,
+      userEquipment,
       getRecentMuscleGroups,
     } = get();
 
@@ -159,7 +160,8 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
       (ex) =>
         ex.category === 'main' &&
         ex.workoutTypes.some(t => allowedTypes.includes(t)) &&
-        ex.intensity.includes(selectedIntensity)
+        ex.intensity.includes(selectedIntensity) &&
+        exerciseMatchesEquipment(ex, userEquipment)
     );
 
     // Get exercises for selected muscle groups
