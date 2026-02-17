@@ -228,5 +228,6 @@ async def complete_workout(
             "new_streak": new_streak,
             "workout_type": workout_data.workout_type,
             "duration_minutes": workout_data.duration_minutes,
+            "new_badges": new_badges,
         },
     }
