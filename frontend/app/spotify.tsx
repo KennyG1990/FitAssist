@@ -155,8 +155,8 @@ export default function SpotifyScreen() {
   };
 
   const playTrack = async (uri: string, trackId: string) => {
-    if (status.is_premium) {
-      // Premium: play via Spotify Connect (in-app controls, background play)
+    if (isAppPremium && status.is_premium) {
+      // App Premium + Spotify Premium: play via Spotify Connect (in-app controls)
       const token = await getToken();
       try {
         const res = await fetch(`${API}/api/spotify/play`, {
@@ -178,7 +178,7 @@ export default function SpotifyScreen() {
         );
       }
     } else {
-      // Free: deep link to Spotify app (plays in Spotify, background audio)
+      // Non-premium app users or free Spotify: deep link to Spotify app
       Linking.openURL(`spotify:track:${trackId}`).catch(() =>
         Linking.openURL(`https://open.spotify.com/track/${trackId}`)
       );
