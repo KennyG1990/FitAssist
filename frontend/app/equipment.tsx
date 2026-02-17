@@ -15,6 +15,7 @@ interface EquipmentOption {
 export default function EquipmentScreen() {
   const { getToken } = useAuth();
   const { colors } = useThemeStore();
+  const { setUserEquipment } = useWorkoutStore();
   const [options, setOptions] = useState<EquipmentOption[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
