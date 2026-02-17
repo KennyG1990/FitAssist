@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAuth } from '../src/context/AuthContext';
 import { useThemeStore } from '../src/store/themeStore';
+import { useWorkoutStore } from '../src/store/workoutStore';
 
 interface EquipmentOption {
   id: string;
