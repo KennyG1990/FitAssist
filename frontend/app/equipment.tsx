@@ -54,6 +54,7 @@ export default function EquipmentScreen() {
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ equipment: selected }),
       });
+      setUserEquipment(selected);
       router.back();
     } catch (e) {
       console.error(e);
