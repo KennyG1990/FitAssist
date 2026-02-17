@@ -144,77 +144,92 @@ export default function WorkoutPreview() {
         <View style={[styles.timingSection, { backgroundColor: colors.surface }]}>
           <Text style={[styles.sectionHeader, { color: colors.text }]}>Timing Structure</Text>
           <Text style={[styles.timingSubtitle, { color: colors.textMuted }]}>
-            Sets the global baseline for all exercises (timed exercises use their own duration)
+            Global baseline — tap to adjust (timed exercises keep their own duration)
           </Text>
 
-          <View style={styles.timingGrid}>
-            {/* Work */}
-            <View style={styles.timingBlock}>
-              <Ionicons name="play-circle" size={22} color="#4ECDC4" />
-              <Text style={[styles.timingLabel, { color: colors.textMuted }]}>Work</Text>
-              <View style={styles.timingStepper}>
-                <TouchableOpacity
-                  onPress={() => updateWorkoutTiming({ workDuration: Math.max(10, currentWorkout.timing.workDuration - 5) })}
-                  style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
-                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>−</Text>
-                </TouchableOpacity>
-                <Text style={[styles.stepperValue, { color: colors.text }]}>{currentWorkout.timing.workDuration}s</Text>
-                <TouchableOpacity
-                  onPress={() => updateWorkoutTiming({ workDuration: currentWorkout.timing.workDuration + 5 })}
-                  style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
-                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>+</Text>
-                </TouchableOpacity>
-              </View>
+          {/* Work row */}
+          <View style={[styles.timingRow, { borderBottomColor: colors.border }]}>
+            <View style={styles.timingRowLeft}>
+              <Ionicons name="play-circle" size={20} color="#4ECDC4" />
+              <Text style={[styles.timingRowLabel, { color: colors.text }]}>Work</Text>
             </View>
-
-            {/* Rest */}
-            <View style={styles.timingBlock}>
-              <Ionicons name="pause-circle" size={22} color="#FFE66D" />
-              <Text style={[styles.timingLabel, { color: colors.textMuted }]}>Rest</Text>
-              <View style={styles.timingStepper}>
-                <TouchableOpacity
-                  onPress={() => updateWorkoutTiming({ restDuration: Math.max(5, currentWorkout.timing.restDuration - 5) })}
-                  style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
-                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>−</Text>
-                </TouchableOpacity>
-                <Text style={[styles.stepperValue, { color: colors.text }]}>{currentWorkout.timing.restDuration}s</Text>
-                <TouchableOpacity
-                  onPress={() => updateWorkoutTiming({ restDuration: currentWorkout.timing.restDuration + 5 })}
-                  style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
-                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>+</Text>
-                </TouchableOpacity>
-              </View>
+            <View style={styles.timingRowStepper}>
+              <TouchableOpacity
+                onPress={() => updateWorkoutTiming({ workDuration: Math.max(10, currentWorkout.timing.workDuration - 5) })}
+                style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}
+                activeOpacity={0.6}>
+                <Text style={[styles.stepperBtnText, { color: colors.text }]}>−</Text>
+              </TouchableOpacity>
+              <Text style={[styles.timingRowValue, { color: colors.accent }]}>{currentWorkout.timing.workDuration}s</Text>
+              <TouchableOpacity
+                onPress={() => updateWorkoutTiming({ workDuration: currentWorkout.timing.workDuration + 5 })}
+                style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}
+                activeOpacity={0.6}>
+                <Text style={[styles.stepperBtnText, { color: colors.text }]}>+</Text>
+              </TouchableOpacity>
             </View>
-
-            {/* Set Rest */}
-            <View style={styles.timingBlock}>
-              <Ionicons name="repeat" size={22} color="#95E1D3" />
-              <Text style={[styles.timingLabel, { color: colors.textMuted }]}>Set Rest</Text>
-              <View style={styles.timingStepper}>
-                <TouchableOpacity
-                  onPress={() => updateWorkoutTiming({ setRest: Math.max(10, currentWorkout.timing.setRest - 10) })}
-                  style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
-                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>−</Text>
-                </TouchableOpacity>
-                <Text style={[styles.stepperValue, { color: colors.text }]}>{currentWorkout.timing.setRest}s</Text>
-                <TouchableOpacity
-                  onPress={() => updateWorkoutTiming({ setRest: currentWorkout.timing.setRest + 10 })}
-                  style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
-                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>+</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Exercises accordion toggle */}
-            <TouchableOpacity style={styles.timingBlock} onPress={() => setExercisesExpanded(!exercisesExpanded)} activeOpacity={0.7}>
-              <Ionicons name="list" size={22} color="#DDA0DD" />
-              <Text style={[styles.timingLabel, { color: colors.textMuted }]}>Exercises</Text>
-              <View style={styles.timingStepper}>
-                <Text style={[styles.stepperValue, { color: colors.text }]}>{totalExercises}</Text>
-                <Ionicons name={exercisesExpanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.accent} />
-              </View>
-            </TouchableOpacity>
           </View>
+
+          {/* Rest row */}
+          <View style={[styles.timingRow, { borderBottomColor: colors.border }]}>
+            <View style={styles.timingRowLeft}>
+              <Ionicons name="pause-circle" size={20} color="#FFE66D" />
+              <Text style={[styles.timingRowLabel, { color: colors.text }]}>Rest</Text>
+            </View>
+            <View style={styles.timingRowStepper}>
+              <TouchableOpacity
+                onPress={() => updateWorkoutTiming({ restDuration: Math.max(5, currentWorkout.timing.restDuration - 5) })}
+                style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}
+                activeOpacity={0.6}>
+                <Text style={[styles.stepperBtnText, { color: colors.text }]}>−</Text>
+              </TouchableOpacity>
+              <Text style={[styles.timingRowValue, { color: '#FFE66D' }]}>{currentWorkout.timing.restDuration}s</Text>
+              <TouchableOpacity
+                onPress={() => updateWorkoutTiming({ restDuration: currentWorkout.timing.restDuration + 5 })}
+                style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}
+                activeOpacity={0.6}>
+                <Text style={[styles.stepperBtnText, { color: colors.text }]}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Set Rest row */}
+          <View style={[styles.timingRow, { borderBottomColor: colors.border }]}>
+            <View style={styles.timingRowLeft}>
+              <Ionicons name="repeat" size={20} color="#95E1D3" />
+              <Text style={[styles.timingRowLabel, { color: colors.text }]}>Set Rest</Text>
+            </View>
+            <View style={styles.timingRowStepper}>
+              <TouchableOpacity
+                onPress={() => updateWorkoutTiming({ setRest: Math.max(10, currentWorkout.timing.setRest - 10) })}
+                style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}
+                activeOpacity={0.6}>
+                <Text style={[styles.stepperBtnText, { color: colors.text }]}>−</Text>
+              </TouchableOpacity>
+              <Text style={[styles.timingRowValue, { color: '#95E1D3' }]}>{currentWorkout.timing.setRest}s</Text>
+              <TouchableOpacity
+                onPress={() => updateWorkoutTiming({ setRest: currentWorkout.timing.setRest + 10 })}
+                style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}
+                activeOpacity={0.6}>
+                <Text style={[styles.stepperBtnText, { color: colors.text }]}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Exercises accordion row */}
+          <TouchableOpacity
+            style={[styles.timingRow, { borderBottomWidth: 0 }]}
+            onPress={() => setExercisesExpanded(!exercisesExpanded)}
+            activeOpacity={0.7}>
+            <View style={styles.timingRowLeft}>
+              <Ionicons name="list" size={20} color="#DDA0DD" />
+              <Text style={[styles.timingRowLabel, { color: colors.text }]}>Exercises</Text>
+            </View>
+            <View style={styles.timingRowStepper}>
+              <Text style={[styles.timingRowValue, { color: '#DDA0DD' }]}>{totalExercises}</Text>
+              <Ionicons name={exercisesExpanded ? 'chevron-up' : 'chevron-down'} size={18} color={colors.accent} />
+            </View>
+          </TouchableOpacity>
 
           {/* Exercises Accordion Panel */}
           {exercisesExpanded && (
@@ -240,7 +255,6 @@ export default function WorkoutPreview() {
                           </View>
                           <View style={styles.exerciseRowControls}>
                             {isTimeBased ? (
-                              /* Time-based: duration stepper */
                               <View style={styles.exerciseRowStepper}>
                                 <TouchableOpacity
                                   onPress={() => setExerciseOverride(exercise.id, override.reps, override.weight, Math.max(5, overrideDuration - 5))}
@@ -255,7 +269,6 @@ export default function WorkoutPreview() {
                                 </TouchableOpacity>
                               </View>
                             ) : (
-                              /* Rep-based: reps + optional weight */
                               <>
                                 <TextInput
                                   style={[styles.miniInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
