@@ -657,6 +657,17 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
+  miniDurText: {
+    fontSize: 13,
+    fontWeight: '700',
+    minWidth: 34,
+    textAlign: 'center',
+  },
+  exerciseRowStepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   calorieCard: {
     backgroundColor: '#1E1E1E',
     borderRadius: 12,
