@@ -81,7 +81,8 @@ export default function TutorialOverlay() {
           <View style={styles.navButtons}>
             {!isFirst && (
               <TouchableOpacity style={styles.backBtn} onPress={prevStep} data-testid="tutorial-prev">
-                <Ionicons name="chevron-back" size={18} color="#aaa" />
+                <Ionicons name="chevron-back" size={16} color="#aaa" />
+                <Text style={styles.backText}>Back</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity
@@ -175,12 +176,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   backBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    flexDirection: 'row',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 20,
     backgroundColor: '#2D2D2D',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 2,
+  },
+  backText: {
+    color: '#aaa',
+    fontSize: 13,
+    fontWeight: '600',
   },
   nextBtn: {
     flexDirection: 'row',
