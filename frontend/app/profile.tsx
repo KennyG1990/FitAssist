@@ -407,24 +407,24 @@ export default function Profile() {
               </Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <TouchableOpacity onPress={() => setShowSettingsModal(true)} style={{ padding: 4, marginRight: 8 }}>
+                <Ionicons name="settings-outline" size={24} color="#CCCCCC" />
+              </TouchableOpacity>
               {user ? (
                 <>
                   <TouchableOpacity onPress={() => router.push('/subscription' as any)} style={{ padding: 4, marginRight: 8 }}>
                     <Ionicons name="star" size={24} color="#FFD700" />
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => logout()} style={{ padding: 4, marginRight: 8 }}>
+                  <TouchableOpacity onPress={() => logout()} style={{ padding: 4 }}>
                     <Ionicons name="log-out-outline" size={24} color="#FF6B6B" />
                   </TouchableOpacity>
                 </>
               ) : (
-                <TouchableOpacity onPress={() => router.push('/auth/login' as any)} style={{ flexDirection: 'row', alignItems: 'center', padding: 4, marginRight: 8 }}>
+                <TouchableOpacity onPress={() => router.push('/auth/login' as any)} style={{ flexDirection: 'row', alignItems: 'center', padding: 4 }}>
                   <Text style={{ color: '#4ECDC4', fontWeight: 'bold', marginRight: 4 }}>Sign In</Text>
                   <Ionicons name="log-in-outline" size={24} color="#4ECDC4" />
                 </TouchableOpacity>
               )}
-              <TouchableOpacity onPress={handleClearProfile} style={{ padding: 4 }}>
-                <Ionicons name="trash-outline" size={24} color="#FF6B6B" />
-              </TouchableOpacity>
             </View>
           </View>
 
