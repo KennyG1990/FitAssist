@@ -40,8 +40,12 @@ async def get_planned_workouts(
         end = f"{end_year}-{str(end_month).zfill(2)}-01"
         query["date"] = {"$gte": start, "$lt": end}
 
-    cursor = db.planned_workouts.find(query, {"_id": 0}).sort("date", 1)
-    workouts = await cursor.to_list(length=100)
+    cursor = db.planned_workouts.find(query).sort("date", 1)
+    raw = await cursor.to_list(length=100)
+    workouts = []
+    for w in raw:
+        w["id"] = str(w.pop("_id"))
+        workouts.append(w)
     return {"workouts": workouts}
 
 
