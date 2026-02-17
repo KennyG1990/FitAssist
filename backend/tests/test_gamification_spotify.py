@@ -363,6 +363,60 @@ class TestLeaderboard:
         """Leaderboard requires authentication"""
         response = requests.get(f"{BASE_URL}/api/gamification/leaderboard?metric=fit_coins")
         assert response.status_code == 401
+    
+    def test_leaderboard_user_not_in_top_n_appends_rank(self):
+        """
+        REGRESSION TEST for leaderboard NameError bug fix (iteration 7).
+        
+        Bug: Line 406 referenced undefined 'user' variable when current user was NOT in top N.
+        Fix: Now fetches user from DB with 'my_user = await db.users.find_one(...)'.
+        
+        This test creates a new user (who won't be in top 10 for fit_coins)
+        and verifies their rank is correctly appended to the entries.
+        """
+        # Create a new user who won't be in top N
+        new_username = f"TEST_leaderboard_rankbug_{uuid.uuid4().hex[:6]}"
+        signup_response = requests.post(
+            f"{BASE_URL}/api/auth/signup",
+            json={
+                "username": new_username,
+                "email": f"{new_username}@test.com",
+                "password": "test123"
+            }
+        )
+        assert signup_response.status_code == 200, f"Signup failed: {signup_response.text}"
+        
+        # Login as the new user
+        token_response = requests.post(
+            f"{BASE_URL}/api/auth/token",
+            data={"username": new_username, "password": "test123"},
+            headers={"Content-Type": "application/x-www-form-urlencoded"}
+        )
+        assert token_response.status_code == 200
+        new_token = token_response.json()["access_token"]
+        
+        # Request leaderboard with limit=5 (new user won't be in top 5)
+        response = requests.get(
+            f"{BASE_URL}/api/gamification/leaderboard?metric=fit_coins&limit=5",
+            headers={"Authorization": f"Bearer {new_token}"}
+        )
+        
+        # This would crash with NameError before the fix
+        assert response.status_code == 200, f"Leaderboard failed (bug regression): {response.text}"
+        
+        data = response.json()
+        entries = data["entries"]
+        
+        # Verify the new user's rank is appended (not in top 5)
+        is_me_entries = [e for e in entries if e["is_me"]]
+        assert len(is_me_entries) == 1, "User's rank should be appended exactly once"
+        
+        my_entry = is_me_entries[0]
+        assert my_entry["username"] == new_username
+        assert my_entry["rank"] > 5, f"User should not be in top 5, got rank {my_entry['rank']}"
+        assert my_entry["value"] >= 0  # fit_coins value
+        
+        print(f"✓ Leaderboard bug fix verified: user '{new_username}' rank {my_entry['rank']} appended correctly")
 
 
 # ─── Progressive Overload Tests ───
