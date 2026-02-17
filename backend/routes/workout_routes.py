@@ -10,11 +10,38 @@ router = APIRouter(prefix="/workouts", tags=["workouts"])
 
 
 class WorkoutCompleteRequest(BaseModel):
-    duration_minutes: int = 30  # Workout duration in minutes
+    duration_minutes: int = 30
     workout_type: str = "strength"  # hiit, cardio, power, strength, mobility, interval
     intensity: str = "intermediate"  # beginner, intermediate, advanced
-    num_exercises: int = 5  # Number of exercises completed
-    muscle_groups_count: int = 3  # Number of muscle groups targeted
+    num_exercises: int = 5
+    muscle_groups_count: int = 3
+    # Optional user profile data for more accurate calorie estimation
+    body_weight_kg: Optional[float] = None
+    age: Optional[int] = None
+    gender: Optional[str] = None  # "male", "female", "other"
+
+
+# MET values from the Compendium of Physical Activities (Ainsworth et al.)
+# MET = Metabolic Equivalent of Task — 1 MET ~= 1 kcal/kg/hr at rest
+MET_VALUES = {
+    "hiit":     {"beginner": 8.0, "intermediate": 10.0, "advanced": 12.0},
+    "cardio":   {"beginner": 5.0, "intermediate": 7.0,  "advanced": 9.5},
+    "interval": {"beginner": 6.0, "intermediate": 8.0,  "advanced": 10.5},
+    "power":    {"beginner": 5.5, "intermediate": 8.0,  "advanced": 10.0},
+    "strength": {"beginner": 3.5, "intermediate": 5.0,  "advanced": 6.0},
+    "mobility": {"beginner": 2.3, "intermediate": 3.0,  "advanced": 3.5},
+}
+
+# EPOC (Excess Post-exercise Oxygen Consumption) bonus as a % of workout calories.
+# High-intensity work keeps metabolism elevated after exercise.
+EPOC_BONUS = {
+    "hiit":     {"beginner": 0.06, "intermediate": 0.10, "advanced": 0.15},
+    "cardio":   {"beginner": 0.02, "intermediate": 0.04, "advanced": 0.07},
+    "interval": {"beginner": 0.05, "intermediate": 0.08, "advanced": 0.12},
+    "power":    {"beginner": 0.04, "intermediate": 0.07, "advanced": 0.10},
+    "strength": {"beginner": 0.03, "intermediate": 0.06, "advanced": 0.09},
+    "mobility": {"beginner": 0.0,  "intermediate": 0.0,  "advanced": 0.01},
+}
 
 
 def estimate_calories(
@@ -23,61 +50,49 @@ def estimate_calories(
     intensity: str,
     num_exercises: int,
     muscle_groups_count: int,
+    body_weight_kg: Optional[float] = None,
+    age: Optional[int] = None,
+    gender: Optional[str] = None,
 ) -> int:
     """
-    Estimate calories burned based on workout parameters.
+    Estimate calories burned using MET-based formula.
     
-    Base calories per minute by workout type (for a ~150lb person):
-      - HIIT:     ~12 cal/min
-      - Cardio:   ~10 cal/min
-      - Interval: ~11 cal/min
-      - Power:    ~9 cal/min
-      - Strength: ~7 cal/min
-      - Mobility: ~4 cal/min
-    
-    Multipliers:
-      - Intensity: beginner=0.7, intermediate=1.0, advanced=1.3
-      - Muscle group bonus: +5% per group beyond 2
-      - Exercise density bonus: +3% per exercise beyond 4
+    Core formula: Calories = MET x body_weight_kg x duration_hours
+    Adjustments for: age, gender, muscle diversity, exercise density, EPOC.
     """
-    base_rates = {
-        "hiit": 12,
-        "cardio": 10,
-        "interval": 11,
-        "power": 9,
-        "strength": 7,
-        "mobility": 4,
-    }
-    
-    intensity_multipliers = {
-        "beginner": 0.7,
-        "intermediate": 1.0,
-        "advanced": 1.3,
-    }
-    
-    # Get base rate (default to strength if unknown type)
-    base_rate = base_rates.get(workout_type.lower(), 7)
-    
-    # Get intensity multiplier
-    intensity_mult = intensity_multipliers.get(intensity.lower(), 1.0)
-    
-    # Muscle group diversity bonus: more groups = more calorie burn
-    muscle_bonus = 1.0 + max(0, (muscle_groups_count - 2)) * 0.05
-    
-    # Exercise density bonus: more exercises = harder workout
-    exercise_bonus = 1.0 + max(0, (num_exercises - 4)) * 0.03
-    
-    # Calculate total
-    calories = base_rate * duration_minutes * intensity_mult * muscle_bonus * exercise_bonus
-    
-    # Add small random-ish variation based on time to feel more "real" (±5%)
-    # Using a deterministic approach based on current minute
-    minute_seed = datetime.utcnow().minute
-    variation = 0.95 + (minute_seed % 10) * 0.01  # 0.95 to 1.04
-    
-    calories = calories * variation
-    
-    return max(10, round(calories))  # Minimum 10 calories
+    weight = body_weight_kg if body_weight_kg and body_weight_kg > 0 else 70.0
+    duration_hours = duration_minutes / 60.0
+
+    wtype = workout_type.lower()
+    ilevel = intensity.lower()
+
+    met = MET_VALUES.get(wtype, MET_VALUES["strength"]).get(ilevel, 5.0)
+
+    # Core calorie estimate
+    calories = met * weight * duration_hours
+
+    # Age adjustment — metabolism declines ~2% per decade past 30
+    if age and age > 30:
+        decades_past_30 = (age - 30) / 10.0
+        calories *= max(0.80, 1.0 - 0.02 * decades_past_30)
+
+    # Gender adjustment — women have ~5-10% lower caloric expenditure on average
+    if gender and gender.lower() == "female":
+        calories *= 0.92
+
+    # Muscle group diversity bonus: compound workouts burn more
+    if muscle_groups_count > 2:
+        calories *= 1.0 + (muscle_groups_count - 2) * 0.03
+
+    # Exercise density bonus: more exercises = harder session
+    if num_exercises > 4:
+        calories *= 1.0 + (num_exercises - 4) * 0.02
+
+    # EPOC — afterburn effect
+    epoc = EPOC_BONUS.get(wtype, EPOC_BONUS["strength"]).get(ilevel, 0.03)
+    calories *= (1.0 + epoc)
+
+    return max(10, round(calories))
 
 
 def calories_to_coins(calories: int) -> int:
