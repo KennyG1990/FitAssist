@@ -87,6 +87,7 @@ export default function ShareWorkoutModal({
   intensity,
   caloriesBurned,
   coinsEarned,
+  exercises,
 }: ShareWorkoutModalProps) {
   const { user, getToken } = useAuth();
   const [caption, setCaption] = useState('');
