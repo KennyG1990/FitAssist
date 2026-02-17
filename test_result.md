@@ -260,8 +260,7 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus:
-    - "Workout - Complete & Coins (Calorie-based)"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -273,3 +272,5 @@ agent_communication:
     message: "Backend testing completed successfully. All 5 new endpoints are working correctly: POST /api/workouts/complete (awards coins and updates streak), GET /api/social/feed (returns posts), POST /api/social/posts (creates posts), GET /api/social/friends (returns friends list), POST /api/social/friends/{username} (adds friends). All endpoints tested with proper authentication and return expected data structures. No critical issues found."
   - agent: "main"
     message: "MAJOR REWRITE of workout completion endpoint. POST /api/workouts/complete now accepts a JSON body with workout params (duration_minutes, workout_type, intensity, num_exercises, muscle_groups_count). It estimates calories burned using an algorithm based on workout type base rates, intensity multipliers, and bonuses for muscle group diversity and exercise density. Coins are calculated as ceil(calories/15) min 5. Response is now {user: {...}, workout_summary: {calories_burned, coins_earned, streak_bonus, new_streak, ...}}. Test scenarios: 1) Default body (30min strength intermediate) should give ~14-15 coins. 2) HIIT 45min advanced should give much more. 3) Mobility 15min beginner should give minimum ~5 coins. 4) Streak logic still works. 5) Auto-post contains calorie info. Auth required via Bearer token."
+  - agent: "testing"
+    message: "✅ CALORIE-BASED SYSTEM TESTING COMPLETE: Comprehensive testing performed on updated POST /api/workouts/complete endpoint. All test scenarios PASSED: Default workout (empty body) correctly uses 30min strength intermediate defaults, burns ~223 calories, awards 15 coins. HIIT 45min advanced burns ~886 calories, awards 60 coins. Mobility 15min beginner burns ~41 calories, awards minimum 5 coins. Response structure correct with 'user' and 'workout_summary' keys. Streak logic working (same day doesn't increment). Auto-post creation includes calorie info. Coins accumulate correctly. All existing endpoints (auth/me, social/feed, social/posts) still working. The calorie estimation algorithm is functioning perfectly with proper base rates, intensity multipliers, muscle group bonuses, and exercise density bonuses. Ready for main agent to finish."
