@@ -61,6 +61,8 @@ from routes import spotify_routes
 app.include_router(spotify_routes.router, prefix="/api")
 from routes import gamification_routes
 app.include_router(gamification_routes.router, prefix="/api")
+from routes import planner_routes
+app.include_router(planner_routes.router, prefix="/api")
 
 # Include the router in the main app
 app.include_router(api_router)
