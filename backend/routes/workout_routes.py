@@ -117,13 +117,16 @@ async def complete_workout(
 ):
     now = datetime.utcnow()
     
-    # Estimate calories burned
+    # Estimate calories burned (using user profile data if available)
     calories_burned = estimate_calories(
         duration_minutes=workout_data.duration_minutes,
         workout_type=workout_data.workout_type,
         intensity=workout_data.intensity,
         num_exercises=workout_data.num_exercises,
         muscle_groups_count=workout_data.muscle_groups_count,
+        body_weight_kg=workout_data.body_weight_kg,
+        age=workout_data.age,
+        gender=workout_data.gender,
     )
     
     # Convert calories to coins
