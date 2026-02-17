@@ -287,7 +287,9 @@ export default function Index() {
             </View>
 
             {/* Body Map SVG */}
-            <BodyMap muscleRecovery={recoveryMap} />
+            <TutorialTarget id="body_map_area">
+              <BodyMap muscleRecovery={recoveryMap} />
+            </TutorialTarget>
 
             {/* 3 Category Buttons */}
             <View style={styles.categoryRow}>
