@@ -1487,6 +1487,19 @@ const styles = StyleSheet.create({
     borderColor: '#4ECDC4',
     gap: 10,
   },
+  quickLinksSection: {
+    gap: 8,
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  quickLinkCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
   feedbackButtonText: {
     color: '#FFFFFF',
     fontSize: 18,
