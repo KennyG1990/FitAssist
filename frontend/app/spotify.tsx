@@ -244,8 +244,8 @@ export default function SpotifyScreen() {
               </View>
             </View>
 
-            {/* Now Playing (Premium only - in-app controls) */}
-            {status.is_premium && playback?.is_playing && (
+            {/* Now Playing (App Premium + Spotify Premium = in-app controls) */}
+            {isAppPremium && status.is_premium && playback?.is_playing && (
               <View style={[styles.nowPlaying, { backgroundColor: '#1DB95420', borderColor: '#1DB954' }]}>
                 <Text style={[styles.npLabel, { color: '#1DB954' }]}>Now Playing</Text>
                 <Text style={[styles.npTrack, { color: colors.text }]}>{playback.track_name}</Text>
@@ -258,11 +258,29 @@ export default function SpotifyScreen() {
               </View>
             )}
 
+            {/* Premium upsell for non-premium app users */}
+            {!isAppPremium && (
+              <TouchableOpacity
+                style={[styles.premiumBanner, { backgroundColor: `${colors.coin}15`, borderColor: colors.coin }]}
+                onPress={() => router.push('/subscription' as any)}
+                data-testid="spotify-premium-upsell"
+              >
+                <Ionicons name="star" size={18} color={colors.coin} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.premiumBannerTitle, { color: colors.coin }]}>Upgrade to FitAssist PRO</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>Get in-app music controls with Spotify Connect</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.coin} />
+              </TouchableOpacity>
+            )}
+
             {/* Account type indicator */}
             <View style={[styles.accountHint, { backgroundColor: colors.surface }]}>
-              <Ionicons name={status.is_premium ? 'star' : 'open-outline'} size={14} color={status.is_premium ? '#1DB954' : colors.textMuted} />
+              <Ionicons name={isAppPremium ? 'star' : 'open-outline'} size={14} color={isAppPremium ? '#1DB954' : colors.textMuted} />
               <Text style={{ color: colors.textMuted, fontSize: 11 }}>
-                {status.is_premium ? 'Premium: Songs play via Spotify Connect with in-app controls' : 'Tapping a song opens it in your Spotify app'}
+                {isAppPremium && status.is_premium
+                  ? 'Premium: Songs play via Spotify Connect with in-app controls'
+                  : 'Tapping a song opens it in your Spotify app'}
               </Text>
             </View>
 
