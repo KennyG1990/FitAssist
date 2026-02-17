@@ -178,6 +178,23 @@ export default function Index() {
     }
   };
 
+  // Toggle expand/collapse for a category's muscle detail panel
+  const handleToggleExpand = (categoryId: string) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setExpandedCategory((prev) => (prev === categoryId ? null : categoryId));
+  };
+
+  // Get only real anatomical muscle groups for a body part (filter out meta groups)
+  const getFineTuneMuscles = (bodyPart: string): MuscleGroup[] => {
+    return getMuscleGroupsByBodyPart(bodyPart).filter((m) => !META_GROUPS.has(m));
+  };
+
+  // Count selected muscles in a category
+  const getSelectedCountForCategory = (categoryId: string): number => {
+    const muscles = getFineTuneMuscles(categoryId);
+    return muscles.filter((m) => selectedMuscleGroups.includes(m)).length;
+  };
+
   const isCategorySelected = (categoryId: string) => {
     const muscles = getMuscleGroupsByBodyPart(categoryId);
     return muscles.length > 0 && muscles.every((m) => selectedMuscleGroups.includes(m));
