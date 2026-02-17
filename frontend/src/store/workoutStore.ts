@@ -311,7 +311,8 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
       (ex) =>
         ex.category === 'main' &&
         ex.workoutTypes.some(t => allowedTypes.includes(t)) &&
-        ex.intensity.includes(randomIntensity)
+        ex.intensity.includes(randomIntensity) &&
+        exerciseMatchesEquipment(ex, userEquipment)
     );
 
     // Get exercises for selected muscle groups
