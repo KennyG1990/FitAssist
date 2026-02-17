@@ -503,6 +503,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
       currentPhase: 'warmup',
       timeRemaining: 0,
       isResting: false,
+      totalWeightVolume: 0,
     });
   },
 
