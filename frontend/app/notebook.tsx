@@ -219,7 +219,7 @@ export default function Notebook() {
                     <View style={styles.emptyEntries}>
                       <Ionicons name="document-text-outline" size={40} color="#2D2D2D" />
                       <Text style={styles.emptyText}>No entries yet</Text>
-                      <Text style={styles.emptyHint}>Tap "Log New Set" to start tracking</Text>
+                      <Text style={styles.emptyHint}>Tap &quot;Log New Set&quot; to start tracking</Text>
                     </View>
                   }
                 />
