@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { MUSCLE_GROUP_DISPLAY, Exercise, MuscleGroup, WorkoutType } from '../data/exerciseDatabase';
 import { GeneratedWorkout } from '../store/workoutStore';
+import { useThemeStore } from '../store/themeStore';
 
 interface ShareWorkoutModalProps {
   visible: boolean;
@@ -90,6 +91,7 @@ export default function ShareWorkoutModal({
   exercises,
 }: ShareWorkoutModalProps) {
   const { user, getToken } = useAuth();
+  const { colors } = useThemeStore();
   const [caption, setCaption] = useState('');
   const [loading, setLoading] = useState(false);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
