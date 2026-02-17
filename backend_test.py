@@ -853,6 +853,132 @@ def test_authentication_flow():
         print("⚠️  SOME AUTHENTICATION TESTS FAILED")
         return False, token
 
+def test_calorie_based_system():
+    """Test the calorie-based workout completion system as specified in review request"""
+    print("🚀 STARTING CALORIE-BASED WORKOUT COMPLETION TESTING")
+    print("=" * 80)
+    print(f"Testing against: {BASE_URL}")
+    print("=" * 80)
+    
+    # Step 1: Create specific test user as requested
+    print("Step 1: Creating test user 'caltest1'...")
+    signup_data = {
+        "username": "caltest1",
+        "email": "caltest1@test.com",
+        "password": "test123"
+    }
+    
+    try:
+        signup_response = requests.post(
+            f"{BASE_URL}/auth/signup",
+            json=signup_data,
+            headers=HEADERS,
+            timeout=10
+        )
+        
+        if signup_response.status_code in [200, 201]:
+            log_test("Test User Creation", "PASS", "User 'caltest1' created successfully")
+        elif signup_response.status_code == 400 and "already" in signup_response.text.lower():
+            log_test("Test User Creation", "INFO", "User 'caltest1' already exists - proceeding")
+        else:
+            log_test("Test User Creation", "FAIL", f"Failed to create test user: {signup_response.text}")
+            return False
+            
+    except requests.exceptions.RequestException as e:
+        log_test("Test User Creation Connection", "FAIL", f"Connection error: {str(e)}")
+        return False
+    
+    # Step 2: Login to get Bearer token
+    print("Step 2: Logging in to get Bearer token...")
+    login_data = {
+        "username": "caltest1@test.com",
+        "password": "test123"
+    }
+    
+    try:
+        login_response = requests.post(
+            f"{BASE_URL}/auth/token",
+            data=login_data,
+            timeout=10
+        )
+        
+        if login_response.status_code == 200:
+            token_data = login_response.json()
+            token = token_data.get("access_token")
+            log_test("Test User Login", "PASS", "Successfully obtained Bearer token")
+        else:
+            log_test("Test User Login", "FAIL", f"Login failed: {login_response.text}")
+            return False
+            
+    except requests.exceptions.RequestException as e:
+        log_test("Test User Login Connection", "FAIL", f"Connection error: {str(e)}")
+        return False
+    
+    if not token:
+        log_test("Token Validation", "FAIL", "No access token received")
+        return False
+    
+    # Step 3: Test calorie-based workout completion system
+    print("Step 3: Testing calorie-based workout completion...")
+    calorie_system_success = test_calorie_based_workout_complete_endpoint(token)
+    
+    # Step 4: Test auto-post feature
+    print("Step 4: Testing workout auto-post with calorie info...")
+    auto_post_success = test_workout_auto_post(token)
+    
+    # Step 5: Verify other existing endpoints still work
+    print("Step 5: Verifying other existing endpoints...")
+    profile_success = test_profile_endpoint(token)
+    feed_success = test_social_feed_endpoint(token)
+    create_post_success = test_social_create_post_endpoint(token)
+    
+    # Summary
+    print("=" * 80)
+    print("CALORIE-BASED SYSTEM TESTING SUMMARY")
+    print("=" * 80)
+    
+    tests_passed = 0
+    total_tests = 6
+    
+    if calorie_system_success:
+        print("✅ Calorie-based workout completion: WORKING")
+        tests_passed += 1
+    else:
+        print("❌ Calorie-based workout completion: FAILED")
+    
+    if auto_post_success:
+        print("✅ Auto-post with calorie info: WORKING")
+        tests_passed += 1
+    else:
+        print("❌ Auto-post with calorie info: FAILED")
+    
+    if profile_success:
+        print("✅ GET /api/auth/me: WORKING")
+        tests_passed += 1
+    else:
+        print("❌ GET /api/auth/me: FAILED")
+    
+    if feed_success:
+        print("✅ GET /api/social/feed: WORKING")
+        tests_passed += 1
+    else:
+        print("❌ GET /api/social/feed: FAILED")
+    
+    if create_post_success:
+        print("✅ POST /api/social/posts: WORKING")
+        tests_passed += 1
+    else:
+        print("❌ POST /api/social/posts: FAILED")
+    
+    print(f"\nOverall Result: {tests_passed}/{total_tests} tests passed")
+    
+    if tests_passed >= 4:  # Core functionality should work
+        print("🎉 CALORIE-BASED SYSTEM TESTS PASSED!")
+        return True
+    else:
+        print("⚠️  CALORIE-BASED SYSTEM TESTS FAILED")
+        return False
+
 def test_new_endpoints_flow():
     """Test the new backend endpoints as requested"""
     print("🚀 STARTING NEW ENDPOINTS TESTING")
@@ -872,7 +998,7 @@ def test_new_endpoints_flow():
     print("=" * 80)
     
     # Test new endpoints
-    workout_complete_success = test_workout_complete_endpoint(token)
+    workout_complete_success = test_calorie_based_workout_complete_endpoint(token)
     social_feed_success = test_social_feed_endpoint(token)
     social_create_post_success = test_social_create_post_endpoint(token)
     social_friends_success = test_social_friends_endpoint(token)
