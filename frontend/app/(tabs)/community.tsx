@@ -654,3 +654,17 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 });
+
+const feedStyles = StyleSheet.create({
+  workoutSummary: { borderRadius: 12, padding: 12, marginBottom: 10, borderWidth: 1 },
+  summaryHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  summaryType: { fontSize: 13, fontWeight: '700', letterSpacing: 1 },
+  summaryDuration: { fontSize: 12 },
+  summaryStats: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: 8 },
+  summaryStatItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  summaryStatVal: { fontSize: 14, fontWeight: '700' },
+  summaryStatLabel: { fontSize: 11 },
+  summaryMuscles: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  summaryChip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  summaryChipText: { fontSize: 10, fontWeight: '600' },
+});
