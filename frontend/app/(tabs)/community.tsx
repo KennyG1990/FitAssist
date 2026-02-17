@@ -188,7 +188,7 @@ function FeedList({ getToken, refreshTrigger, colors }: { getToken: any, refresh
     );
 }
 
-function FriendsList({ getToken }: { getToken: any }) {
+function FriendsList({ getToken, colors }: { getToken: any, colors: any }) {
   const [friends, setFriends] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -213,12 +213,12 @@ function FriendsList({ getToken }: { getToken: any }) {
     }
   };
 
-  if (loading) return <ActivityIndicator color="#4ECDC4" style={{ marginTop: 20 }} />;
+  if (loading) return <ActivityIndicator color={colors.accent} style={{ marginTop: 20 }} />;
 
   if (friends.length === 0) {
     return (
       <View style={styles.emptyState}>
-        <Text style={styles.emptyText}>No friends yet. Go find some!</Text>
+        <Text style={[styles.emptyText, { color: colors.textMuted }]}>No friends yet. Go find some!</Text>
       </View>
     );
   }
@@ -228,13 +228,13 @@ function FriendsList({ getToken }: { getToken: any }) {
       data={friends}
       keyExtractor={(item) => item.username}
       renderItem={({ item }) => (
-        <View style={styles.userCard}>
-          <View style={styles.avatarPlaceholder}>
-            <Text style={styles.avatarText}>{item.username[0].toUpperCase()}</Text>
+        <View style={[styles.userCard, { backgroundColor: colors.surface }]}>
+          <View style={[styles.avatarPlaceholder, { backgroundColor: colors.surfaceLight }]}>
+            <Text style={[styles.avatarText, { color: colors.text }]}>{item.username[0].toUpperCase()}</Text>
           </View>
           <View style={styles.userInfo}>
-            <Text style={styles.username}>{item.username}</Text>
-            <Text style={styles.userStats}>{item.fit_coins} Coins • {item.streak_days} Day Streak</Text>
+            <Text style={[styles.username, { color: colors.text }]}>{item.username}</Text>
+            <Text style={[styles.userStats, { color: colors.textMuted }]}>{item.fit_coins} Coins - {item.streak_days} Day Streak</Text>
           </View>
         </View>
       )}
@@ -243,7 +243,7 @@ function FriendsList({ getToken }: { getToken: any }) {
   );
 }
 
-function FindPeople({ getToken }: { getToken: any }) {
+function FindPeople({ getToken, colors }: { getToken: any, colors: any }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -288,34 +288,34 @@ function FindPeople({ getToken }: { getToken: any }) {
     <View style={{ flex: 1 }}>
       <View style={styles.searchContainer}>
         <TextInput
-          style={styles.searchInput}
+          style={[styles.searchInput, { backgroundColor: colors.surface, color: colors.text, borderColor: colors.border }]}
           placeholder="Search username..."
-          placeholderTextColor="#666"
+          placeholderTextColor={colors.textMuted}
           value={query}
           onChangeText={setQuery}
           onSubmitEditing={handleSearch}
         />
-        <TouchableOpacity style={styles.searchButton} onPress={handleSearch}>
+        <TouchableOpacity style={[styles.searchButton, { backgroundColor: colors.accent }]} onPress={handleSearch}>
           <Ionicons name="search" size={20} color="#121212" />
         </TouchableOpacity>
       </View>
 
       {loading ? (
-        <ActivityIndicator color="#4ECDC4" style={{ marginTop: 20 }} />
+        <ActivityIndicator color={colors.accent} style={{ marginTop: 20 }} />
       ) : (
         <FlatList
           data={results}
           keyExtractor={(item) => item.username}
           renderItem={({ item }) => (
-            <View style={styles.userCard}>
-              <View style={styles.avatarPlaceholder}>
-                <Text style={styles.avatarText}>{item.username[0].toUpperCase()}</Text>
+            <View style={[styles.userCard, { backgroundColor: colors.surface }]}>
+              <View style={[styles.avatarPlaceholder, { backgroundColor: colors.surfaceLight }]}>
+                <Text style={[styles.avatarText, { color: colors.text }]}>{item.username[0].toUpperCase()}</Text>
               </View>
               <View style={styles.userInfo}>
-                <Text style={styles.username}>{item.username}</Text>
+                <Text style={[styles.username, { color: colors.text }]}>{item.username}</Text>
               </View>
               <TouchableOpacity 
-                style={styles.addButton}
+                style={[styles.addButton, { backgroundColor: colors.accent }]}
                 onPress={() => addFriend(item.username)}
               >
                 <Ionicons name="person-add" size={16} color="#121212" />
@@ -326,7 +326,7 @@ function FindPeople({ getToken }: { getToken: any }) {
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
             results.length === 0 && query.length > 0 ? (
-                <Text style={[styles.emptyText, { marginTop: 20, textAlign: 'center' }]}>No users found</Text>
+                <Text style={[styles.emptyText, { marginTop: 20, textAlign: 'center', color: colors.textMuted }]}>No users found</Text>
             ) : null
           }
         />
@@ -335,7 +335,7 @@ function FindPeople({ getToken }: { getToken: any }) {
   );
 }
 
-function CreatePostModal({ visible, onClose, getToken, onPostCreated }: any) {
+function CreatePostModal({ visible, onClose, getToken, colors, onPostCreated }: any) {
     const [content, setContent] = useState('');
     const [loading, setLoading] = useState(false);
 
