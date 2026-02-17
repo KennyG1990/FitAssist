@@ -301,6 +301,10 @@ export default function ActiveWorkout() {
     return 'fitness-outline';
   };
 
+  // Bodyweight = no requiredEquipment, or explicitly bodyweight — hide weight column for these
+  const isBodyweightExercise = (exercise: Exercise) =>
+    !exercise.requiredEquipment || exercise.requiredEquipment === 'bodyweight';
+
   // Get next exercise preview
   const getNextExercise = (): Exercise | null => {
     if (currentExerciseIndex < exercises.length - 1) {
