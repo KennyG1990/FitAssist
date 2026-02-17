@@ -647,4 +647,60 @@ const styles = StyleSheet.create({
   bottomSpacer: {
     height: 40,
   },
+  overloadCard: {
+    borderRadius: 12,
+    padding: 14,
+    marginTop: 12,
+    borderWidth: 1,
+  },
+  overloadHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 6,
+  },
+  overloadTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  overloadMsg: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  overloadTarget: {
+    fontSize: 12,
+    marginTop: 4,
+  },
+  logSetBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginTop: 12,
+  },
+  logSetPanel: {
+    borderRadius: 12,
+    padding: 12,
+    marginTop: 12,
+    borderWidth: 1,
+  },
+  logInput: {
+    flex: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 1,
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  logSaveBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });
