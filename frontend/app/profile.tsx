@@ -24,6 +24,7 @@ import { useAuth } from '../src/context/AuthContext';
 import { useTutorialStore } from '../src/store/tutorialStore';
 import FeedbackModal from '../src/components/FeedbackModal';
 import SettingsModal from '../src/components/SettingsModal';
+import { useThemeStore } from '../src/store/themeStore';
 
 // Notifications stub - expo-notifications removed from Expo Go SDK 53+
 // Will work in production builds, stubbed for dev
