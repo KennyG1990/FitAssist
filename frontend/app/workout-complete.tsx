@@ -139,40 +139,31 @@ export default function WorkoutComplete() {
     router.replace('/');
   };
 
-  const latestWorkout = workoutHistory[0];
   const totalWorkouts = workoutHistory.length;
 
-  // Calculate streak (consecutive days)
-  const calculateStreak = () => {
+  // Use backend streak if synced, else calculate locally
+  const displayStreak = syncComplete ? newStreak : (() => {
     if (workoutHistory.length === 0) return 0;
-    
     let streak = 1;
     const today = new Date().toDateString();
     const dates = workoutHistory.map(w => new Date(w.date).toDateString());
-    
-    // Check if worked out today
     if (dates[0] !== today) {
       const yesterday = new Date();
       yesterday.setDate(yesterday.getDate() - 1);
       if (dates[0] !== yesterday.toDateString()) return 0;
     }
-    
     for (let i = 1; i < dates.length; i++) {
       const prevDate = new Date(dates[i - 1]);
       const currDate = new Date(dates[i]);
       prevDate.setDate(prevDate.getDate() - 1);
-      
       if (prevDate.toDateString() === currDate.toDateString()) {
         streak++;
       } else {
         break;
       }
     }
-    
     return streak;
-  };
-
-  const streak = calculateStreak();
+  })();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -204,7 +195,7 @@ export default function WorkoutComplete() {
         ))}
       </Animated.View>
 
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Trophy Animation */}
         <Animated.View
           style={[
@@ -223,13 +214,56 @@ export default function WorkoutComplete() {
           <Text style={styles.motivationText}>Great job crushing it today!</Text>
         </Animated.View>
 
-        {/* Coins Earned Badge */}
-        {coinsEarned > 0 && (
-            <Animated.View style={[styles.coinsBadge, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
-                <Ionicons name="cash" size={24} color="#FFD700" />
-                <Text style={styles.coinsText}>+{coinsEarned} Coins!</Text>
-            </Animated.View>
+        {/* Calories & Coins Hero Card */}
+        {syncComplete && (
+          <Animated.View style={[styles.rewardCard, { opacity: fadeAnim, transform: [{ scale: coinCountAnim }] }]}>
+            {/* Calories Burned */}
+            <View style={styles.rewardRow}>
+              <View style={styles.rewardIconCircle}>
+                <Ionicons name="flame" size={28} color="#FF6B6B" />
+              </View>
+              <View style={styles.rewardInfo}>
+                <Text style={styles.rewardValue}>{caloriesBurned}</Text>
+                <Text style={styles.rewardLabel}>Calories Burned</Text>
+              </View>
+            </View>
+
+            <View style={styles.rewardDivider} />
+
+            {/* Coins Earned */}
+            <View style={styles.rewardRow}>
+              <View style={[styles.rewardIconCircle, { backgroundColor: '#2D2800' }]}>
+                <Ionicons name="cash" size={28} color="#FFD700" />
+              </View>
+              <View style={styles.rewardInfo}>
+                <Text style={[styles.rewardValue, { color: '#FFD700' }]}>+{coinsEarned}</Text>
+                <Text style={styles.rewardLabel}>FitCoins Earned</Text>
+              </View>
+            </View>
+
+            {/* Streak Bonus */}
+            {streakBonus > 0 && (
+              <>
+                <View style={styles.rewardDivider} />
+                <View style={styles.streakBonusRow}>
+                  <Ionicons name="star" size={18} color="#FFE66D" />
+                  <Text style={styles.streakBonusText}>
+                    7-Day Streak Bonus: +{streakBonus} coins!
+                  </Text>
+                </View>
+              </>
+            )}
+          </Animated.View>
         )}
+
+        {/* Coins loading indicator if not synced yet */}
+        {!syncComplete && user && (
+          <Animated.View style={[styles.syncingCard, { opacity: fadeAnim }]}>
+            <Ionicons name="sync" size={20} color="#666" />
+            <Text style={styles.syncingText}>Calculating rewards...</Text>
+          </Animated.View>
+        )}
+
         {/* Stats Card */}
         <Animated.View style={[styles.statsCard, { opacity: fadeAnim }]}>
           <View style={styles.statsRow}>
@@ -241,7 +275,7 @@ export default function WorkoutComplete() {
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
               <Ionicons name="flame-outline" size={28} color="#FF6B6B" />
-              <Text style={styles.statValue}>{streak}</Text>
+              <Text style={styles.statValue}>{displayStreak}</Text>
               <Text style={styles.statLabel}>Day Streak</Text>
             </View>
             <View style={styles.statDivider} />
@@ -254,25 +288,38 @@ export default function WorkoutComplete() {
         </Animated.View>
 
         {/* Worked Muscles */}
-        <Animated.View style={[styles.musclesCard, { opacity: fadeAnim }]}>
-          <Text style={styles.musclesTitle}>Muscles Worked</Text>
-          <View style={styles.muscleTagsContainer}>
-            {selectedMuscleGroups.map((mg) => (
-              <View key={mg} style={styles.muscleTag}>
-                <Text style={styles.muscleTagText}>
-                  {MUSCLE_GROUP_DISPLAY[mg].name}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </Animated.View>
+        {selectedMuscleGroups.length > 0 && (
+          <Animated.View style={[styles.musclesCard, { opacity: fadeAnim }]}>
+            <Text style={styles.musclesTitle}>Muscles Worked</Text>
+            <View style={styles.muscleTagsContainer}>
+              {selectedMuscleGroups.map((mg) => (
+                <View key={mg} style={styles.muscleTag}>
+                  <Text style={styles.muscleTagText}>
+                    {MUSCLE_GROUP_DISPLAY[mg]?.name || mg}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </Animated.View>
+        )}
 
         {/* Workout Type Badge */}
         <Animated.View style={[styles.typeBadge, { opacity: fadeAnim }]}>
           <Ionicons name="flash" size={20} color="#121212" />
           <Text style={styles.typeText}>{selectedWorkoutType.toUpperCase()}</Text>
         </Animated.View>
-      </View>
+
+        {/* Total Coins Balance */}
+        {syncComplete && user && (
+          <Animated.View style={[styles.balanceCard, { opacity: fadeAnim }]}>
+            <Text style={styles.balanceLabel}>Total FitCoins Balance</Text>
+            <View style={styles.balanceRow}>
+              <Ionicons name="wallet" size={22} color="#FFD700" />
+              <Text style={styles.balanceValue}>{user.fit_coins + coinsEarned}</Text>
+            </View>
+          </Animated.View>
+        )}
+      </ScrollView>
 
       {/* Home Button */}
       <Animated.View style={[styles.buttonContainer, { opacity: fadeAnim }]}>
