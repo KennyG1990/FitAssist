@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useWorkoutStore } from '../src/store/workoutStore';
 import { useAuth } from '../src/context/AuthContext';
+import { useProfileStore } from '../src/store/profileStore';
 import { MUSCLE_GROUP_DISPLAY } from '../src/data/exerciseDatabase';
 import ShareWorkoutModal from '../src/components/ShareWorkoutModal';
 
@@ -38,6 +39,7 @@ interface WorkoutSummary {
 export default function WorkoutComplete() {
   const { workoutHistory, currentWorkout, selectedMuscleGroups, selectedWorkoutType, selectedIntensity, selectedDuration, resetWorkout } = useWorkoutStore();
   const { user, getToken, fetchUser } = useAuth();
+  const { profile } = useProfileStore();
   const [coinsEarned, setCoinsEarned] = useState(0);
   const [caloriesBurned, setCaloriesBurned] = useState(0);
   const [streakBonus, setStreakBonus] = useState(0);
