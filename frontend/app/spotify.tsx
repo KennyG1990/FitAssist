@@ -241,19 +241,27 @@ export default function SpotifyScreen() {
               </View>
             </View>
 
-            {/* Now Playing */}
-            {playback?.is_playing && (
+            {/* Now Playing (Premium only - in-app controls) */}
+            {status.is_premium && playback?.is_playing && (
               <View style={[styles.nowPlaying, { backgroundColor: '#1DB95420', borderColor: '#1DB954' }]}>
                 <Text style={[styles.npLabel, { color: '#1DB954' }]}>Now Playing</Text>
                 <Text style={[styles.npTrack, { color: colors.text }]}>{playback.track_name}</Text>
                 <Text style={[styles.npArtist, { color: colors.textMuted }]}>{playback.artist}</Text>
                 <View style={styles.controls}>
-                  <TouchableOpacity onPress={() => controlPlayback('previous')}><Ionicons name="play-skip-back" size={24} color={colors.text} /></TouchableOpacity>
-                  <TouchableOpacity onPress={() => controlPlayback(playback.is_playing ? 'pause' : 'play')}><Ionicons name={playback.is_playing ? 'pause-circle' : 'play-circle'} size={40} color="#1DB954" /></TouchableOpacity>
-                  <TouchableOpacity onPress={() => controlPlayback('next')}><Ionicons name="play-skip-forward" size={24} color={colors.text} /></TouchableOpacity>
+                  <TouchableOpacity onPress={() => controlPlayback('previous')} data-testid="spotify-prev"><Ionicons name="play-skip-back" size={24} color={colors.text} /></TouchableOpacity>
+                  <TouchableOpacity onPress={() => controlPlayback(playback.is_playing ? 'pause' : 'play')} data-testid="spotify-play-pause"><Ionicons name={playback.is_playing ? 'pause-circle' : 'play-circle'} size={40} color="#1DB954" /></TouchableOpacity>
+                  <TouchableOpacity onPress={() => controlPlayback('next')} data-testid="spotify-next"><Ionicons name="play-skip-forward" size={24} color={colors.text} /></TouchableOpacity>
                 </View>
               </View>
             )}
+
+            {/* Account type indicator */}
+            <View style={[styles.accountHint, { backgroundColor: colors.surface }]}>
+              <Ionicons name={status.is_premium ? 'star' : 'open-outline'} size={14} color={status.is_premium ? '#1DB954' : colors.textMuted} />
+              <Text style={{ color: colors.textMuted, fontSize: 11 }}>
+                {status.is_premium ? 'Premium: Songs play via Spotify Connect with in-app controls' : 'Tapping a song opens it in your Spotify app'}
+              </Text>
+            </View>
 
             {/* Workout Energy */}
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Workout Energy</Text>
