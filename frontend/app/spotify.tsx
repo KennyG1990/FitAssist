@@ -62,7 +62,7 @@ const CURATED_PLAYLISTS: Record<string, { name: string; description: string; uri
 };
 
 export default function SpotifyScreen() {
-  const { getToken } = useAuth();
+  const { getToken, user } = useAuth();
   const { colors } = useThemeStore();
   const { selectedWorkoutType } = useWorkoutStore();
   const [status, setStatus] = useState<SpotifyStatus>({ connected: false });
@@ -72,6 +72,9 @@ export default function SpotifyScreen() {
   const [loadingRecs, setLoadingRecs] = useState(false);
   const [selectedType, setSelectedType] = useState(selectedWorkoutType || 'strength');
   const [recError, setRecError] = useState<string | null>(null);
+
+  // App premium status controls in-app Spotify controls
+  const isAppPremium = user?.is_premium === true;
 
   const API = process.env.EXPO_PUBLIC_BACKEND_URL;
 
