@@ -125,11 +125,12 @@ export default function Index() {
     generateBlindWorkout,
     loadHistory,
     workoutHistory,
+    setUserEquipment,
   } = useWorkoutStore();
 
   const { startTutorial, setScrollRef } = useTutorialStore();
   const { colors } = useThemeStore();
-  const { user } = useAuth();
+  const { user, getToken } = useAuth();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
@@ -137,10 +138,27 @@ export default function Index() {
   useEffect(() => {
     loadHistory();
     checkTutorial();
+    loadEquipment();
     if (scrollRef.current) {
       setScrollRef(scrollRef as any);
     }
   }, []);
+
+  const loadEquipment = async () => {
+    try {
+      const token = await getToken();
+      if (!token) return;
+      const res = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/gamification/equipment/mine`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setUserEquipment(data.equipment || []);
+      }
+    } catch (e) {
+      // Silently fail - workouts will include all exercises
+    }
+  };
 
   const checkTutorial = async () => {
     const seen = await AsyncStorage.getItem('has_seen_tutorial');
