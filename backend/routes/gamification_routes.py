@@ -402,8 +402,10 @@ async def get_leaderboard(
     # If current user not in top N, append their position
     me_in_list = any(e["is_me"] for e in entries)
     if not me_in_list:
+        my_user = await db.users.find_one({"username": current_user.username})
+        my_val = my_user.get(sort_field, 0) if my_user else 0
         my_rank_pipeline = [
-            {"$match": {sort_field: {"$gt": user.get(sort_field, 0)}}},
+            {"$match": {sort_field: {"$gt": my_val}}},
             {"$count": "higher"},
         ]
         rank_result = await db.users.aggregate(my_rank_pipeline).to_list(1)
@@ -411,7 +413,7 @@ async def get_leaderboard(
         entries.append({
             "rank": my_rank,
             "username": current_user.username,
-            "value": getattr(current_user, sort_field, 0) if hasattr(current_user, sort_field) else 0,
+            "value": my_val,
             "is_me": True,
         })
 
