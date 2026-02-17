@@ -115,7 +115,7 @@ export default function ShareWorkoutModal({
 
   const allExercises = workout
     ? [...workout.warmup, ...workout.main, ...workout.cooldown]
-    : [];
+    : exercises || [];
 
   const handleShare = async () => {
     if (!user) {
@@ -128,9 +128,9 @@ export default function ShareWorkoutModal({
 
     // Build the post content
     const emoji = WORKOUT_EMOJIS[workoutType] || '\u{1F4AA}';
-    const exerciseList = workout
+    const exerciseNames = workout
       ? workout.main.map((ex) => `  \u{2022} ${ex.name}`).join('\n')
-      : '';
+      : (exercises || []).map((ex) => `  \u{2022} ${ex.name}`).join('\n');
 
     const muscleNames = muscleGroups
       .map((mg) => MUSCLE_GROUP_DISPLAY[mg]?.name || mg)
