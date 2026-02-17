@@ -68,7 +68,7 @@
     },
     "extra": {
       "router": {
-        "origin": true
+        "origin": "https://fitness-gamify-5.preview.emergentagent.com"
       }
     }
   }
