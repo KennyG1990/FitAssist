@@ -245,11 +245,11 @@ export default function ActiveWorkout() {
   const nextExercisePreview = getNextExercise();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={handleExitWorkout} style={styles.exitButton}>
-          <Ionicons name="close" size={24} color="#FF6B6B" />
+        <TouchableOpacity onPress={handleExitWorkout} style={styles.exitButton} data-testid="exit-workout-btn">
+          <Ionicons name="close" size={24} color={colors.danger} />
         </TouchableOpacity>
         <View style={styles.phaseIndicator}>
           <View style={[styles.phaseDot, { backgroundColor: phaseColor }]} />
@@ -257,15 +257,15 @@ export default function ActiveWorkout() {
             {PHASE_LABELS[currentPhase]}
           </Text>
         </View>
-        <TouchableOpacity onPress={handleSkipExercise} style={styles.skipButton}>
-          <Text style={styles.skipText}>Skip</Text>
-          <Ionicons name="play-forward" size={18} color="#666" />
+        <TouchableOpacity onPress={handleSkipExercise} style={styles.skipButton} data-testid="skip-exercise-btn">
+          <Text style={[styles.skipText, { color: colors.textMuted }]}>Skip</Text>
+          <Ionicons name="play-forward" size={18} color={colors.textMuted} />
         </TouchableOpacity>
       </View>
 
       {/* Progress Bar */}
       <View style={styles.progressContainer}>
-        <View style={styles.progressBar}>
+        <View style={[styles.progressBar, { backgroundColor: colors.surfaceLight }]}>
           <View
             style={[
               styles.progressFill,
@@ -273,7 +273,7 @@ export default function ActiveWorkout() {
             ]}
           />
         </View>
-        <Text style={styles.progressText}>
+        <Text style={[styles.progressText, { color: colors.textMuted }]}>
           {completedExercises + 1} / {totalExercises}
         </Text>
       </View>
@@ -282,7 +282,7 @@ export default function ActiveWorkout() {
         {/* Exercise Info */}
         {!isResting && (
           <View style={styles.exerciseContainer}>
-            <View style={[styles.exerciseIconContainer, { borderColor: phaseColor }]}>
+            <View style={[styles.exerciseIconContainer, { borderColor: phaseColor, backgroundColor: colors.surface }]}>
               <Ionicons
                 name={getExerciseIcon(currentExercise)}
                 size={48}
@@ -290,12 +290,12 @@ export default function ActiveWorkout() {
               />
             </View>
 
-            <Text style={styles.exerciseName}>{currentExercise.name}</Text>
+            <Text style={[styles.exerciseName, { color: colors.text }]}>{currentExercise.name}</Text>
 
             <View style={styles.muscleTagsContainer}>
               {currentExercise.muscleGroups.slice(0, 3).map((mg) => (
-                <View key={mg} style={[styles.muscleTag, { borderColor: phaseColor }]}>
-                  <Text style={styles.muscleTagText}>
+                <View key={mg} style={[styles.muscleTag, { borderColor: phaseColor, backgroundColor: colors.surface }]}>
+                  <Text style={[styles.muscleTagText, { color: colors.textSecondary }]}>
                     {MUSCLE_GROUP_DISPLAY[mg].name}
                   </Text>
                 </View>
@@ -303,9 +303,9 @@ export default function ActiveWorkout() {
             </View>
 
             {/* Duration/Reps indicator */}
-            <View style={styles.repIndicator}>
-              <Ionicons name="repeat-outline" size={20} color="#FFE66D" />
-              <Text style={styles.repText}>
+            <View style={[styles.repIndicator, { backgroundColor: colors.surfaceLight }]}>
+              <Ionicons name="repeat-outline" size={20} color={colors.warning} />
+              <Text style={[styles.repText, { color: colors.warning }]}>
                 {currentExercise.duration
                   ? `${currentExercise.duration} seconds`
                   : currentExercise.reps}
@@ -314,10 +314,10 @@ export default function ActiveWorkout() {
 
             {/* Progressive Overload Suggestion */}
             {overloadSuggestion?.suggestion && (
-              <View style={[styles.overloadCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <View style={[styles.overloadCard, { backgroundColor: colors.surface, borderColor: colors.border }]} data-testid="overload-suggestion">
                 <View style={styles.overloadHeader}>
-                  <Ionicons name="trending-up" size={16} color="#4ECDC4" />
-                  <Text style={[styles.overloadTitle, { color: '#4ECDC4' }]}>Progressive Overload</Text>
+                  <Ionicons name="trending-up" size={16} color={colors.accent} />
+                  <Text style={[styles.overloadTitle, { color: colors.accent }]}>Progressive Overload</Text>
                 </View>
                 <Text style={[styles.overloadMsg, { color: colors.text }]}>{overloadSuggestion.message}</Text>
                 <Text style={[styles.overloadTarget, { color: colors.textMuted }]}>
@@ -329,12 +329,12 @@ export default function ActiveWorkout() {
             {/* Log Set Button */}
             {currentPhase === 'main' && !showLogSet && (
               <TouchableOpacity
-                style={[styles.logSetBtn, { backgroundColor: colors.surface, borderColor: '#4ECDC4' }]}
+                style={[styles.logSetBtn, { backgroundColor: colors.surface, borderColor: colors.accent }]}
                 onPress={() => { setShowLogSet(true); if (overloadSuggestion?.suggestion) { setLogWeight(String(overloadSuggestion.suggestion.weight)); setLogReps(String(overloadSuggestion.suggestion.reps)); } }}
                 data-testid="log-set-btn"
               >
-                <Ionicons name="create-outline" size={18} color="#4ECDC4" />
-                <Text style={{ color: '#4ECDC4', fontWeight: '600', fontSize: 14 }}>Log Set</Text>
+                <Ionicons name="create-outline" size={18} color={colors.accent} />
+                <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 14 }}>Log Set</Text>
               </TouchableOpacity>
             )}
 
@@ -359,7 +359,7 @@ export default function ActiveWorkout() {
                     placeholderTextColor={colors.textMuted}
                     keyboardType="number-pad"
                   />
-                  <TouchableOpacity style={styles.logSaveBtn} onPress={handleLogSet} data-testid="log-save-btn">
+                  <TouchableOpacity style={[styles.logSaveBtn, { backgroundColor: colors.accent }]} onPress={handleLogSet} data-testid="log-save-btn">
                     <Ionicons name="checkmark" size={20} color="#121212" />
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => { setShowLogSet(false); setLogWeight(''); setLogReps(''); }}>
@@ -374,9 +374,9 @@ export default function ActiveWorkout() {
         {/* Rest indicator */}
         {isResting && (
           <View style={styles.restContainer}>
-            <Ionicons name="pause-circle-outline" size={64} color="#FFE66D" />
-            <Text style={styles.restTitle}>Rest</Text>
-            <Text style={styles.restSubtitle}>Catch your breath!</Text>
+            <Ionicons name="pause-circle-outline" size={64} color={colors.warning} />
+            <Text style={[styles.restTitle, { color: colors.warning }]}>Rest</Text>
+            <Text style={[styles.restSubtitle, { color: colors.textMuted }]}>Catch your breath!</Text>
           </View>
         )}
 
@@ -397,13 +397,13 @@ export default function ActiveWorkout() {
 
         {/* Motivational Message */}
         {motivationalMessage && (
-          <View style={[styles.motivationalBanner, isResting && styles.motivationalBannerRest]}>
+          <View style={[styles.motivationalBanner, { borderColor: colors.accent }, isResting && { borderColor: colors.warning }]}>
             <Ionicons 
               name={isResting ? 'star' : 'flame'} 
               size={20} 
-              color={isResting ? '#FFE66D' : '#4ECDC4'} 
+              color={isResting ? colors.warning : colors.accent} 
             />
-            <Text style={[styles.motivationalText, isResting && styles.motivationalTextRest]}>
+            <Text style={[styles.motivationalText, { color: isResting ? colors.warning : colors.accent }]}>
               {motivationalMessage}
             </Text>
           </View>
@@ -411,16 +411,16 @@ export default function ActiveWorkout() {
 
         {/* Instructions */}
         {!isResting && showInstructions && (
-          <View style={styles.instructionsContainer}>
+          <View style={[styles.instructionsContainer, { backgroundColor: colors.surface }]}>
             <TouchableOpacity
               style={styles.instructionsHeader}
               onPress={() => setShowInstructions(!showInstructions)}
             >
-              <Text style={styles.instructionsTitle}>Instructions</Text>
+              <Text style={[styles.instructionsTitle, { color: colors.accent }]}>Instructions</Text>
               <Ionicons
                 name={showInstructions ? 'chevron-up' : 'chevron-down'}
                 size={20}
-                color="#4ECDC4"
+                color={colors.accent}
               />
             </TouchableOpacity>
             {currentExercise.instructions.map((instruction, idx) => (
@@ -428,7 +428,7 @@ export default function ActiveWorkout() {
                 <View style={[styles.instructionNumber, { backgroundColor: phaseColor }]}>
                   <Text style={styles.instructionNumberText}>{idx + 1}</Text>
                 </View>
-                <Text style={styles.instructionText}>{instruction}</Text>
+                <Text style={[styles.instructionText, { color: colors.textSecondary }]}>{instruction}</Text>
               </View>
             ))}
           </View>
@@ -436,15 +436,15 @@ export default function ActiveWorkout() {
 
         {/* Next Exercise Preview */}
         {nextExercisePreview && (
-          <View style={styles.nextPreview}>
-            <Text style={styles.nextLabel}>Up Next</Text>
+          <View style={[styles.nextPreview, { borderTopColor: colors.border }]}>
+            <Text style={[styles.nextLabel, { color: colors.textMuted }]}>Up Next</Text>
             <View style={styles.nextExercise}>
               <Ionicons
                 name={getExerciseIcon(nextExercisePreview)}
                 size={24}
-                color="#666"
+                color={colors.textMuted}
               />
-              <Text style={styles.nextExerciseName}>{nextExercisePreview.name}</Text>
+              <Text style={[styles.nextExerciseName, { color: colors.textSecondary }]}>{nextExercisePreview.name}</Text>
             </View>
           </View>
         )}
@@ -458,7 +458,6 @@ export default function ActiveWorkout() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121212',
   },
   header: {
     flexDirection: 'row',
@@ -490,7 +489,6 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   skipText: {
-    color: '#666',
     marginRight: 4,
     fontSize: 14,
   },
@@ -500,7 +498,6 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: 6,
-    backgroundColor: '#2D2D2D',
     borderRadius: 3,
     overflow: 'hidden',
   },
@@ -509,7 +506,6 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   progressText: {
-    color: '#666',
     fontSize: 12,
     textAlign: 'center',
     marginTop: 4,
@@ -526,7 +522,6 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: '#1E1E1E',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
@@ -535,7 +530,6 @@ const styles = StyleSheet.create({
   exerciseName: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#FFFFFF',
     textAlign: 'center',
     marginBottom: 12,
   },
@@ -551,22 +545,18 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 12,
     borderWidth: 1,
-    backgroundColor: '#1E1E1E',
   },
   muscleTagText: {
-    color: '#CCCCCC',
     fontSize: 12,
   },
   repIndicator: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2D2D2D',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
   },
   repText: {
-    color: '#FFE66D',
     marginLeft: 8,
     fontSize: 14,
     fontWeight: '600',
@@ -578,41 +568,28 @@ const styles = StyleSheet.create({
   restTitle: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#FFE66D',
     marginTop: 16,
   },
   restSubtitle: {
     fontSize: 16,
-    color: '#666',
     marginTop: 8,
   },
   motivationalBanner: {
-    backgroundColor: '#1A2A2A',
     borderRadius: 12,
     padding: 14,
     marginTop: 16,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#4ECDC4',
-  },
-  motivationalBannerRest: {
-    backgroundColor: '#2A2A1A',
-    borderColor: '#FFE66D',
   },
   motivationalText: {
-    color: '#4ECDC4',
     fontSize: 14,
     fontWeight: '600',
     marginLeft: 10,
     flex: 1,
     lineHeight: 20,
   },
-  motivationalTextRest: {
-    color: '#FFE66D',
-  },
   instructionsContainer: {
-    backgroundColor: '#1E1E1E',
     borderRadius: 16,
     padding: 16,
     marginTop: 16,
@@ -626,7 +603,6 @@ const styles = StyleSheet.create({
   instructionsTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#4ECDC4',
   },
   instructionItem: {
     flexDirection: 'row',
@@ -647,7 +623,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   instructionText: {
-    color: '#CCCCCC',
     fontSize: 14,
     flex: 1,
     lineHeight: 20,
@@ -656,10 +631,8 @@ const styles = StyleSheet.create({
     marginTop: 20,
     paddingVertical: 16,
     borderTopWidth: 1,
-    borderTopColor: '#2D2D2D',
   },
   nextLabel: {
-    color: '#666',
     fontSize: 12,
     marginBottom: 8,
   },
@@ -668,7 +641,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   nextExerciseName: {
-    color: '#999',
     fontSize: 16,
     marginLeft: 12,
   },
