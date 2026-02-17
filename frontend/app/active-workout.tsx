@@ -768,6 +768,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
   },
+  spotifyPausedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    marginTop: 6,
+    opacity: 0.8,
+  },
+  spotifyPausedText: {
+    fontSize: 11,
+    color: '#1DB954',
+    fontWeight: '600',
+  },
   motivationalText: {
     fontSize: 14,
     fontWeight: '600',
