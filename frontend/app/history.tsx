@@ -105,13 +105,13 @@ export default function History() {
   }).length;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Workout History</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>Workout History</Text>
         {workoutHistory.length > 0 && (
           <TouchableOpacity onPress={handleClearHistory} style={styles.clearButton}>
             <Ionicons name="trash-outline" size={20} color="#FF6B6B" />
