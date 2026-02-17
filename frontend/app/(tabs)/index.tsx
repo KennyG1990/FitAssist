@@ -421,7 +421,6 @@ export default function Index() {
               })}
             </ScrollView>
           </View>
-        </TutorialTarget>
 
         {/* Intensity + Duration */}
           <View style={styles.section}>
@@ -453,10 +452,8 @@ export default function Index() {
               ))}
             </View>
           </View>
-        </TutorialTarget>
 
         {/* Generate */}
-        <TutorialTarget id="generate_button">
           <TouchableOpacity
             style={[styles.generateBtn, selectedMuscleGroups.length === 0 && { opacity: 0.4 }]}
             onPress={handleGenerate}
@@ -465,7 +462,6 @@ export default function Index() {
             <Ionicons name="sparkles" size={22} color="#121212" />
             <Text style={styles.generateText}>Generate Workout</Text>
           </TouchableOpacity>
-        </TutorialTarget>
 
         {/* Quick Links */}
         <View style={styles.quickLinks}>
