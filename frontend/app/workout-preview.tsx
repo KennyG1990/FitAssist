@@ -140,74 +140,78 @@ export default function WorkoutPreview() {
           </View>
         </View>
 
-        {/* Timing Structure — Interactive */}
+        {/* Timing Structure — Interactive Global Baseline */}
         <View style={[styles.timingSection, { backgroundColor: colors.surface }]}>
           <Text style={[styles.sectionHeader, { color: colors.text }]}>Timing Structure</Text>
+          <Text style={[styles.timingSubtitle, { color: colors.textMuted }]}>
+            Sets the global baseline for all exercises (timed exercises use their own duration)
+          </Text>
+
           <View style={styles.timingGrid}>
-            {/* Work Duration stepper */}
-            <View style={styles.timingItem}>
-              <Ionicons name="play-circle" size={20} color="#4ECDC4" />
+            {/* Work */}
+            <View style={styles.timingBlock}>
+              <Ionicons name="play-circle" size={22} color="#4ECDC4" />
               <Text style={[styles.timingLabel, { color: colors.textMuted }]}>Work</Text>
               <View style={styles.timingStepper}>
                 <TouchableOpacity
-                  onPress={() => updateWorkoutTiming({ workDuration: Math.max(10, (currentWorkout.timing.workDuration) - 5) })}
-                  style={styles.tinyStepBtn}>
-                  <Ionicons name="remove" size={12} color={colors.textMuted} />
+                  onPress={() => updateWorkoutTiming({ workDuration: Math.max(10, currentWorkout.timing.workDuration - 5) })}
+                  style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
+                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>−</Text>
                 </TouchableOpacity>
-                <Text style={[styles.timingValue, { color: colors.text }]}>{currentWorkout.timing.workDuration}s</Text>
+                <Text style={[styles.stepperValue, { color: colors.text }]}>{currentWorkout.timing.workDuration}s</Text>
                 <TouchableOpacity
                   onPress={() => updateWorkoutTiming({ workDuration: currentWorkout.timing.workDuration + 5 })}
-                  style={styles.tinyStepBtn}>
-                  <Ionicons name="add" size={12} color={colors.textMuted} />
+                  style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
+                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>+</Text>
                 </TouchableOpacity>
               </View>
             </View>
 
-            {/* Rest Duration stepper */}
-            <View style={styles.timingItem}>
-              <Ionicons name="pause-circle" size={20} color="#FFE66D" />
+            {/* Rest */}
+            <View style={styles.timingBlock}>
+              <Ionicons name="pause-circle" size={22} color="#FFE66D" />
               <Text style={[styles.timingLabel, { color: colors.textMuted }]}>Rest</Text>
               <View style={styles.timingStepper}>
                 <TouchableOpacity
                   onPress={() => updateWorkoutTiming({ restDuration: Math.max(5, currentWorkout.timing.restDuration - 5) })}
-                  style={styles.tinyStepBtn}>
-                  <Ionicons name="remove" size={12} color={colors.textMuted} />
+                  style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
+                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>−</Text>
                 </TouchableOpacity>
-                <Text style={[styles.timingValue, { color: colors.text }]}>{currentWorkout.timing.restDuration}s</Text>
+                <Text style={[styles.stepperValue, { color: colors.text }]}>{currentWorkout.timing.restDuration}s</Text>
                 <TouchableOpacity
                   onPress={() => updateWorkoutTiming({ restDuration: currentWorkout.timing.restDuration + 5 })}
-                  style={styles.tinyStepBtn}>
-                  <Ionicons name="add" size={12} color={colors.textMuted} />
+                  style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
+                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>+</Text>
                 </TouchableOpacity>
               </View>
             </View>
 
-            {/* Set Rest stepper */}
-            <View style={styles.timingItem}>
-              <Ionicons name="repeat" size={20} color="#95E1D3" />
+            {/* Set Rest */}
+            <View style={styles.timingBlock}>
+              <Ionicons name="repeat" size={22} color="#95E1D3" />
               <Text style={[styles.timingLabel, { color: colors.textMuted }]}>Set Rest</Text>
               <View style={styles.timingStepper}>
                 <TouchableOpacity
                   onPress={() => updateWorkoutTiming({ setRest: Math.max(10, currentWorkout.timing.setRest - 10) })}
-                  style={styles.tinyStepBtn}>
-                  <Ionicons name="remove" size={12} color={colors.textMuted} />
+                  style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
+                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>−</Text>
                 </TouchableOpacity>
-                <Text style={[styles.timingValue, { color: colors.text }]}>{currentWorkout.timing.setRest}s</Text>
+                <Text style={[styles.stepperValue, { color: colors.text }]}>{currentWorkout.timing.setRest}s</Text>
                 <TouchableOpacity
                   onPress={() => updateWorkoutTiming({ setRest: currentWorkout.timing.setRest + 10 })}
-                  style={styles.tinyStepBtn}>
-                  <Ionicons name="add" size={12} color={colors.textMuted} />
+                  style={[styles.stepperBtn, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
+                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>+</Text>
                 </TouchableOpacity>
               </View>
             </View>
 
-            {/* Exercises — tappable accordion */}
-            <TouchableOpacity style={styles.timingItem} onPress={() => setExercisesExpanded(!exercisesExpanded)}>
-              <Ionicons name="list" size={20} color="#DDA0DD" />
+            {/* Exercises accordion toggle */}
+            <TouchableOpacity style={styles.timingBlock} onPress={() => setExercisesExpanded(!exercisesExpanded)} activeOpacity={0.7}>
+              <Ionicons name="list" size={22} color="#DDA0DD" />
               <Text style={[styles.timingLabel, { color: colors.textMuted }]}>Exercises</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-                <Text style={[styles.timingValue, { color: colors.text }]}>{totalExercises}</Text>
-                <Ionicons name={exercisesExpanded ? 'chevron-up' : 'chevron-down'} size={12} color={colors.textMuted} />
+              <View style={styles.timingStepper}>
+                <Text style={[styles.stepperValue, { color: colors.text }]}>{totalExercises}</Text>
+                <Ionicons name={exercisesExpanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.accent} />
               </View>
             </TouchableOpacity>
           </View>
@@ -224,8 +228,10 @@ export default function WorkoutPreview() {
                   <View key={label} style={styles.exerciseGroup}>
                     <Text style={[styles.exerciseGroupLabel, { color }]}>{label}</Text>
                     {exercises.map((exercise, idx) => {
-                      const override = exerciseOverrides[exercise.id] || { reps: '', weight: '' };
+                      const override = exerciseOverrides[exercise.id] || { reps: '', weight: '', duration: exercise.duration || 0 };
                       const isBodyweight = !exercise.requiredEquipment || exercise.requiredEquipment === 'bodyweight';
+                      const isTimeBased = !!exercise.duration && exercise.duration > 0;
+                      const overrideDuration = override.duration || exercise.duration || 30;
                       return (
                         <View key={exercise.id} style={[styles.exerciseRow, { borderBottomColor: colors.border }]}>
                           <View style={styles.exerciseRowLeft}>
@@ -233,25 +239,45 @@ export default function WorkoutPreview() {
                             <Text style={[styles.exerciseRowName, { color: colors.text }]} numberOfLines={1}>{exercise.name}</Text>
                           </View>
                           <View style={styles.exerciseRowControls}>
-                            <TextInput
-                              style={[styles.miniInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
-                              value={override.reps}
-                              onChangeText={(v) => setExerciseOverride(exercise.id, v, override.weight)}
-                              placeholder={exercise.reps || 'reps'}
-                              placeholderTextColor={colors.textMuted}
-                              keyboardType="default"
-                            />
-                            {!isBodyweight && (
+                            {isTimeBased ? (
+                              /* Time-based: duration stepper */
+                              <View style={styles.exerciseRowStepper}>
+                                <TouchableOpacity
+                                  onPress={() => setExerciseOverride(exercise.id, override.reps, override.weight, Math.max(5, overrideDuration - 5))}
+                                  style={[styles.stepperBtn, { backgroundColor: colors.background, borderColor: colors.border }]}>
+                                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>−</Text>
+                                </TouchableOpacity>
+                                <Text style={[styles.miniDurText, { color: colors.text }]}>{overrideDuration}s</Text>
+                                <TouchableOpacity
+                                  onPress={() => setExerciseOverride(exercise.id, override.reps, override.weight, overrideDuration + 5)}
+                                  style={[styles.stepperBtn, { backgroundColor: colors.background, borderColor: colors.border }]}>
+                                  <Text style={[styles.stepperBtnText, { color: colors.text }]}>+</Text>
+                                </TouchableOpacity>
+                              </View>
+                            ) : (
+                              /* Rep-based: reps + optional weight */
                               <>
-                                <Text style={[styles.miniSep, { color: colors.textMuted }]}>×</Text>
                                 <TextInput
                                   style={[styles.miniInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
-                                  value={override.weight}
-                                  onChangeText={(v) => setExerciseOverride(exercise.id, override.reps, v)}
-                                  placeholder="0kg"
+                                  value={override.reps}
+                                  onChangeText={(v) => setExerciseOverride(exercise.id, v, override.weight)}
+                                  placeholder={exercise.reps || 'reps'}
                                   placeholderTextColor={colors.textMuted}
-                                  keyboardType="decimal-pad"
+                                  keyboardType="default"
                                 />
+                                {!isBodyweight && (
+                                  <>
+                                    <Text style={[styles.miniSep, { color: colors.textMuted }]}>×</Text>
+                                    <TextInput
+                                      style={[styles.miniInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
+                                      value={override.weight}
+                                      onChangeText={(v) => setExerciseOverride(exercise.id, override.reps, v)}
+                                      placeholder="0kg"
+                                      placeholderTextColor={colors.textMuted}
+                                      keyboardType="decimal-pad"
+                                    />
+                                  </>
+                                )}
                               </>
                             )}
                           </View>
