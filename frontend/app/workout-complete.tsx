@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   SafeAreaView,
   Animated,
   Dimensions,
+  ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -24,14 +25,28 @@ const CONFETTI_DATA = Array.from({ length: 20 }, (_, i) => ({
   color: ['#4ECDC4', '#FFE66D', '#FF6B6B', '#95E1D3', '#DDA0DD'][i % 5],
 }));
 
+interface WorkoutSummary {
+  calories_burned: number;
+  coins_earned: number;
+  streak_bonus: number;
+  new_streak: number;
+  workout_type: string;
+  duration_minutes: number;
+}
+
 export default function WorkoutComplete() {
-  const { workoutHistory, selectedMuscleGroups, selectedWorkoutType, selectedDuration, resetWorkout } = useWorkoutStore();
+  const { workoutHistory, currentWorkout, selectedMuscleGroups, selectedWorkoutType, selectedIntensity, selectedDuration, resetWorkout } = useWorkoutStore();
   const { user, getToken, fetchUser } = useAuth();
   const [coinsEarned, setCoinsEarned] = useState(0);
+  const [caloriesBurned, setCaloriesBurned] = useState(0);
+  const [streakBonus, setStreakBonus] = useState(0);
+  const [newStreak, setNewStreak] = useState(0);
+  const [syncComplete, setSyncComplete] = useState(false);
 
   const scaleAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const confettiAnim = useRef(new Animated.Value(0)).current;
+  const coinCountAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     // Celebration animations
@@ -63,32 +78,59 @@ export default function WorkoutComplete() {
         }),
       ])
     ).start();
-    // Sync with backend
-    const syncWorkout = async () => {
-        if (!user) return;
-        const token = await getToken();
-        if (!token) return;
 
-        try {
-            const response = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/workouts/complete`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                }
-            });
-            
-            if (response.ok) {
-                const updatedUser = await response.json();
-                const earned = updatedUser.fit_coins - user.fit_coins;
-                if (earned > 0) setCoinsEarned(earned);
-                fetchUser(); // Refresh user state
-            }
-        } catch (error) {
-            console.error('Failed to sync workout:', error);
+    // Sync with backend - send workout details for calorie calculation
+    const syncWorkout = async () => {
+      if (!user) return;
+      const token = await getToken();
+      if (!token) return;
+
+      // Calculate exercise count from the current workout
+      const numExercises = currentWorkout
+        ? currentWorkout.warmup.length + currentWorkout.main.length + currentWorkout.cooldown.length
+        : 5;
+
+      try {
+        const response = await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/workouts/complete`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            duration_minutes: selectedDuration,
+            workout_type: selectedWorkoutType,
+            intensity: selectedIntensity,
+            num_exercises: numExercises,
+            muscle_groups_count: selectedMuscleGroups.length || 3,
+          }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          const summary: WorkoutSummary = data.workout_summary;
+
+          setCaloriesBurned(summary.calories_burned);
+          setCoinsEarned(summary.coins_earned);
+          setStreakBonus(summary.streak_bonus);
+          setNewStreak(summary.new_streak);
+          setSyncComplete(true);
+
+          // Animate the coin count
+          Animated.spring(coinCountAnim, {
+            toValue: 1,
+            friction: 4,
+            tension: 50,
+            useNativeDriver: true,
+          }).start();
+
+          fetchUser(); // Refresh user state
         }
+      } catch (error) {
+        console.error('Failed to sync workout:', error);
+      }
     };
-    
+
     syncWorkout();
   }, []);
 
