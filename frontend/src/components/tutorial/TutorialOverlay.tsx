@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTutorialStore } from '../../store/tutorialStore';
 
 const STEPS = [
@@ -39,7 +38,6 @@ const STEPS = [
 
 export default function TutorialOverlay() {
   const { isActive, currentStep, nextStep, prevStep, stopTutorial } = useTutorialStore();
-  const insets = useSafeAreaInsets();
 
   if (!isActive) return null;
 
