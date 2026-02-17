@@ -106,13 +106,8 @@ export default function TutorialOverlay() {
 
 const styles = StyleSheet.create({
   wrapper: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 100,
     paddingHorizontal: 12,
-    paddingTop: 8,
+    marginBottom: 12,
   },
   card: {
     backgroundColor: '#1A2A2A',
