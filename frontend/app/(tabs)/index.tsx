@@ -258,7 +258,6 @@ export default function Index() {
         </View>
 
         {/* Readiness + Streak */}
-        <TutorialTarget id="readiness_area">
           <View style={styles.dashRow}>
             <View style={[styles.readinessCard, { backgroundColor: `${readiness.color}15`, borderColor: `${readiness.color}40` }]}>
               <Ionicons name={readiness.icon} size={20} color={readiness.color} />
