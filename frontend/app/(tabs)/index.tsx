@@ -127,20 +127,16 @@ export default function Index() {
     setUserEquipment,
   } = useWorkoutStore();
 
-  const { startTutorial, setScrollRef } = useTutorialStore();
+  const { startTutorial } = useTutorialStore();
   const { colors } = useThemeStore();
   const { user, getToken } = useAuth();
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollView>(null);
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
   useEffect(() => {
     loadHistory();
     checkTutorial();
     loadEquipment();
-    if (scrollRef.current) {
-      setScrollRef(scrollRef as any);
-    }
   }, []);
 
   const loadEquipment = async () => {
