@@ -29,12 +29,27 @@ export interface GeneratedWorkout {
   totalDuration: number;
 }
 
+// Check if an exercise matches the user's equipment profile
+function exerciseMatchesEquipment(exercise: Exercise, userEquipment: string[]): boolean {
+  // No equipment filter set → include everything
+  if (userEquipment.length === 0) return true;
+  // No requiredEquipment or bodyweight → always included
+  const req = exercise.requiredEquipment;
+  if (!req || req === 'bodyweight' || req === 'none') return true;
+  // Check if user has the required equipment
+  return userEquipment.includes(req);
+}
+
 interface WorkoutState {
   // Selection state
   selectedMuscleGroups: MuscleGroup[];
   selectedWorkoutType: WorkoutType;
   selectedIntensity: Intensity;
   selectedDuration: number; // in minutes
+
+  // Equipment
+  userEquipment: string[];
+  setUserEquipment: (equipment: string[]) => void;
 
   // Generated workout
   currentWorkout: GeneratedWorkout | null;
