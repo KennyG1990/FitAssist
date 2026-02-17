@@ -186,20 +186,20 @@ backend:
         agent: "testing"
         comment: "Social friend management endpoints tested successfully. GET /api/social/friends returns proper list of friends with correct structure. POST /api/social/friends/{username} adds friends correctly and handles duplicate cases appropriately."
 
-  - task: "Workout - Complete & Coins"
+  - task: "Workout - Complete & Coins (Calorie-based)"
     implemented: true
-    working: true
+    working: "NA"
     file: "/app/backend/routes/workout_routes.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
-      - working: "NA"
-        agent: "main"
-        comment: "Implemented POST /api/workouts/complete for coin awarding and streak tracking."
       - working: true
         agent: "testing"
-        comment: "POST /api/workouts/complete endpoint tested successfully. Awards coins correctly (10 per workout), updates streak properly, and returns updated user data. Verified coins increased from 50 to 60 and streak updated from 0 to 1. Also creates automatic workout completion post to social feed."
+        comment: "POST /api/workouts/complete endpoint tested successfully with flat 10 coins."
+      - working: "NA"
+        agent: "main"
+        comment: "MAJOR REWRITE: Now accepts workout_data body (duration_minutes, workout_type, intensity, num_exercises, muscle_groups_count). Calorie estimation algorithm calculates calories burned based on workout type base rate, intensity multiplier, muscle group bonus, and exercise density bonus. Coins are calculated as ceil(calories/15) with min 5 coins. Response now returns {user: {...}, workout_summary: {calories_burned, coins_earned, streak_bonus, new_streak, workout_type, duration_minutes}}. Streak logic preserved. Auto-post to feed now includes calorie info. Needs retesting with new request body format."
 
 frontend:
   - task: "Community Screen - Feed"
