@@ -48,11 +48,17 @@ export default function ActiveWorkout() {
   } = useWorkoutStore();
 
   const { profile, loadProfile, getMotivationalPrompt } = useProfileStore();
+  const { colors } = useThemeStore();
+  const { getToken } = useAuth();
 
   const [isPaused, setIsPaused] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
   const [motivationalMessage, setMotivationalMessage] = useState('');
   const [lastMessageTime, setLastMessageTime] = useState(0);
+  const [overloadSuggestion, setOverloadSuggestion] = useState<any>(null);
+  const [showLogSet, setShowLogSet] = useState(false);
+  const [logWeight, setLogWeight] = useState('');
+  const [logReps, setLogReps] = useState('');
 
   // Load profile
   useEffect(() => {
