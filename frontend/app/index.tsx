@@ -179,10 +179,10 @@ export default function Index() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#121212' }}>
-      <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="light-content" />
-        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <StatusBar barStyle={colors.background === '#121212' ? 'light-content' : 'dark-content'} />
+        <ScrollView ref={scrollRef} style={styles.scrollView} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.logoContainer}>
