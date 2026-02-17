@@ -15,8 +15,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNotebookStore, LiftExercise, LiftEntry } from '../src/store/notebookStore';
-import { useThemeStore } from '../src/store/themeStore';
+import { useNotebookStore, LiftExercise, LiftEntry } from '../../src/store/notebookStore';
+import { useThemeStore } from '../../src/store/themeStore';
 
 export default function Notebook() {
   const insets = useSafeAreaInsets();
