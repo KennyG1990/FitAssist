@@ -92,7 +92,7 @@ export default function CommunityScreen() {
   );
 }
 
-function FeedList({ getToken, refreshTrigger }: { getToken: any, refreshTrigger: number }) {
+function FeedList({ getToken, refreshTrigger, colors }: { getToken: any, refreshTrigger: number, colors: any }) {
     const [posts, setPosts] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
 
@@ -140,11 +140,11 @@ function FeedList({ getToken, refreshTrigger }: { getToken: any, refreshTrigger:
         }
     };
 
-    if (loading && posts.length === 0) return <ActivityIndicator color="#4ECDC4" style={{marginTop: 20}} />;
+    if (loading && posts.length === 0) return <ActivityIndicator color={colors.accent} style={{marginTop: 20}} />;
     
     if (posts.length === 0) return (
         <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>No posts yet. Add friends to see their updates!</Text>
+            <Text style={[styles.emptyText, { color: colors.textMuted }]}>No posts yet. Add friends to see their updates!</Text>
         </View>
     );
 
@@ -155,17 +155,17 @@ function FeedList({ getToken, refreshTrigger }: { getToken: any, refreshTrigger:
             refreshing={loading}
             onRefresh={fetchFeed}
             renderItem={({ item }) => (
-                <View style={styles.postCard}>
+                <View style={[styles.postCard, { backgroundColor: colors.surface }]}>
                     <View style={styles.postHeader}>
-                        <View style={styles.avatarPlaceholder}>
-                            <Text style={styles.avatarText}>{item.username[0].toUpperCase()}</Text>
+                        <View style={[styles.avatarPlaceholder, { backgroundColor: colors.surfaceLight }]}>
+                            <Text style={[styles.avatarText, { color: colors.text }]}>{item.username[0].toUpperCase()}</Text>
                         </View>
                         <View>
-                            <Text style={styles.username}>{item.username}</Text>
-                            <Text style={styles.timestamp}>{new Date(item.created_at).toLocaleDateString()}</Text>
+                            <Text style={[styles.username, { color: colors.text }]}>{item.username}</Text>
+                            <Text style={[styles.timestamp, { color: colors.textMuted }]}>{new Date(item.created_at).toLocaleDateString()}</Text>
                         </View>
                     </View>
-                    <Text style={styles.postContent}>{item.content}</Text>
+                    <Text style={[styles.postContent, { color: colors.text }]}>{item.content}</Text>
                     <View style={styles.postActions}>
                         <TouchableOpacity 
                             style={styles.actionButton}
@@ -174,9 +174,9 @@ function FeedList({ getToken, refreshTrigger }: { getToken: any, refreshTrigger:
                             <Ionicons 
                                 name={item.is_liked_by_me ? "heart" : "heart-outline"} 
                                 size={20} 
-                                color={item.is_liked_by_me ? "#FF6B6B" : "#666"} 
+                                color={item.is_liked_by_me ? colors.danger : colors.textMuted} 
                             />
-                            <Text style={[styles.actionText, item.is_liked_by_me && {color: '#FF6B6B'}]}>
+                            <Text style={[styles.actionText, { color: colors.textMuted }, item.is_liked_by_me && {color: colors.danger}]}>
                                 {item.likes_count}
                             </Text>
                         </TouchableOpacity>
