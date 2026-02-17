@@ -1,7 +1,7 @@
-<analysis>**original_problem_statement**: The user wants to build a full-featured social fitness application. The initial focus was on accounts, unit conversion, and tutorials. The project has since evolved to include a natural T-pose body map for workout selection, an expandable muscle group selector, and a robust gamification system. The user's most recent requests are to gate premium features (like in-app music control) behind an in-app subscription, generate workouts based on user's available equipment, and significantly expand the database of available exercises.
+<analysis>**original_problem_statement**: The user wants to build a full-featured social fitness application. The initial focus was on accounts, unit conversion, and tutorials. The project has since evolved to include a natural T-pose body map for workout selection, an expandable muscle group selector, and a robust gamification system. The user's most recent requests are to gate premium features (like in-app music control) behind an in-app subscription, generate workouts based on user's available equipment, significantly expand the database of available exercises, refactor the tutorial system, move the Spotify feature to a main tab, and allow users to edit reps/weight/timers during an active workout.
 
 **PRODUCT REQUIREMENTS:**
--   **UI/UX:** A simple, intuitive interface with a complete dark/light theme.
+-   **UI/UX:** A simple, intuitive interface with a complete dark/light theme that respects device safe areas. A static, non-intrusive tutorial system.
 -   **Gamification & Progression:**
     -    awarded for workout completion.
     -   Procedurally generated badges and milestones for infinite progression.
@@ -15,211 +15,54 @@
     -   A Fitness Notebook to track personal records and custom exercises.
     -   An Equipment Profile to tailor workouts to available gear.
     -   A Workout Planner/Calendar to schedule future workouts.
+    -   Editable reps, weight, and timer durations during active workouts, with accurate calorie recalculation.
 -   **Integrations:**
-    -   Spotify integration with smart playback controls (in-app for premium, deep-link for free users) and music recommendations based on workout style.
--   **Monetization:** Implement an in-app premium subscription to unlock advanced features.
+    -   Spotify integration with smart playback controls, moved to a dedicated bottom tab.
+-   **Monetization:** Implement an in-app premium subscription to unlock advanced features (currently mocked).
 -   **Core Logic:**
-    -   Accurate calorie and nutritional calculations based on user biometrics.
+    -   Accurate calorie and nutritional calculations based on user biometrics, dynamically updated based on user workout modifications.
     -   Workout generation logic that respects the user's selected equipment.
 
 **User's preferred language**: English
 
 **what currently exists?**
 The application is a full-stack social fitness app using React Native (Expo) and FastAPI.
--   **Frontend:** The app is fully themed for dark/light mode. Key features include a home screen with a body map, a community feed that renders visual workout cards, a workout planner/calendar, and a procedural badge/milestone system. Spotify integration is implemented with search-based recommendations and smart playback logic (in-app controls vs. deep-linking based on the user's Spotify Premium status).
--   **Backend:** The FastAPI backend supports user authentication, workout logic, and a rich gamification system with procedural milestones and streak goals. It includes CRUD endpoints for a workout planner and serves Spotify search results. All endpoints have been tested and are stable.
+- **Frontend:** The app is fully themed for dark/light mode. The tutorial system has been completely refactored into a static, multi-step card that appears at the top of the home screen. The Spotify integration has been moved from the profile page to its own dedicated tab in the bottom navigation bar. An active workout screen is currently being refactored to allow editable reps/weight/timers and to fix UI overlap with the Android status bar.
+- **Backend:** The backend supports user authentication, workout logic, gamification, and a planner. It now includes an expanded exercise database with an equipment requirement field and the workout generation logic filters based on the user's equipment profile. A mock endpoint exists to toggle a user's premium status.
 
 **Last working item**:
-- Last item agent was working: The agent was investigating the codebase to address a multi-part user request to:
-    1.  Gate in-app Spotify controls behind the *app's own* premium subscription (not Spotify's).
-    2.  Fix Spotify playback so it starts the Spotify app if it's not already running.
-    3.  Implement workout generation based on the user's selected equipment profile.
-    4.  Significantly expand the database with new, popular exercises.
+- Last item agent was working: The agent was implementing a two-part user request on the active workout screen:
+    1.  Fixing a UI issue where the top of the app was obscured by the Android status bar.
+    2.  Adding controls to allow users to change reps, weight, and timer durations for exercises during a workout.
 - Status: IN PROGRESS
 - Agent Testing Done: N
 - Which testing method agent to use? both
 - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - Issue 1: Implement Multi-Part User Request (P0)
+  - Issue 1: Implement editable workout parameters and UI fix (P0)
   - Issue 2: ESLint Hook Dependency Warnings (P2)
   - Issue 3: Intermittent Web server returned an unknown error (P2)
 
   Issues Detail:
   - Issue 1: 
-     - Description: The user has requested several major features simultaneously.
-        1.  **Spotify Logic:** Refactor playback to start the Spotify app if closed and lock in-app controls behind the app's (not Spotify's) premium tier.
-        2.  **Workout Generation:** The core workout generation logic must be updated to only suggest exercises that match the user's saved equipment profile, while always including bodyweight options.
-        3.  **Exercise Database Expansion:** The database needs to be populated with a large number of new, popular, and correctly categorized exercises.
-     - Attempted fixes: The agent has only performed initial file exploration (, , ). No implementation has started.
+     - Description: The user wants to be able to adjust reps, weight, and timers during an active workout. This requires frontend UI controls on the  screen, state management for these custom values, and a backend update to the calorie calculation logic to account for these changes. Additionally, the same screen has a layout bug where it overlaps with the Android status bar.
+     - Attempted fixes: The agent has started refactoring . It replaced  with a standard  and is using the  hook for padding. State variables for custom reps/weight/timers have been added, and the JSX is being updated to include stepper controls for these values. The backend and workout completion flow have not yet been modified.
      - Next debug checklist:
-        1.  **Monetization Mock/Implementation:** The app has no concept of a premium user. This must be mocked or implemented in the  model and relevant auth/profile routes before the Spotify feature can be gated.
-        2.  **Spotify Frontend:** In , update the logic to check for the *app's* premium status to toggle between in-app controls and .
-        3.  **Workout Generation Backend:** In , modify the workout generation endpoint to filter exercises from  based on the 's equipment profile.
-        4.  **Seed Data:** Update  with a significantly larger list of exercises, ensuring they are correctly categorized by muscle group and required equipment.
-     - Why fix this issue and what will be achieved with the fix?: This will deliver on several key user requests, introducing the first premium feature, making workouts personalized, and massively increasing content variety.
+        1.  **Frontend:** Complete the UI implementation in  for all stepper controls (reps, weight, work duration, rest duration).
+        2.  **Backend:** Modify the workout completion endpoint in  to accept custom workout data (e.g., ) and adjust the calorie calculation accordingly.
+        3.  **Frontend:** Update the  screen to send the new customized workout data to the backend upon completion.
+        4.  **Testing:** Thoroughly test the end-to-end flow: start a workout, change parameters, complete it, and verify the data is saved correctly. Verify the status bar UI fix on the active workout screen.
+     - Why fix this issue and what will be achieved with the fix?: This will deliver a critical personalization feature, allowing users to tailor workouts on the fly for progressive overload. It also fixes a significant UI bug.
      - Status:  IN PROGRESS
      - Is recurring issue? N
      - Should Test frontend/backend/both after fix?: both
-     - Blocked on other issue: The Spotify task is blocked by the lack of an in-app subscription/premium feature.
+     - Blocked on other issue: No.
   - Issue 2: 
      - Description: env: load .env
 env: export EXPO_TUNNEL_SUBDOMAIN EXPO_PACKAGER_HOSTNAME EXPO_PUBLIC_BACKEND_URL EXPO_USE_FAST_RESOLVER METRO_CACHE_ROOT
 yarn run v1.22.22
 $ /app/frontend/node_modules/.bin/eslint /app/frontend/src /app/frontend/app --fix=false --cache=true --cache-location=/app/frontend/.expo/cache/eslint/
-
-/app/frontend/app/(tabs)/community.tsx
-    2:73  warning  'Image' is defined but never used                                                                                @typescript-eslint/no-unused-vars
-    6:10  warning  'useSafeAreaInsets' is defined but never used                                                                    @typescript-eslint/no-unused-vars
-  117:39  warning  React Hook useEffect has a missing dependency: 'fetchFeed'. Either include it or remove the dependency array     react-hooks/exhaustive-deps
-  238:6   warning  React Hook useEffect has a missing dependency: 'fetchFriends'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-  323:16  warning  'err' is defined but never used                                                                                  @typescript-eslint/no-unused-vars
-  400:18  warning  'e' is defined but never used                                                                                    @typescript-eslint/no-unused-vars
-
-/app/frontend/app/(tabs)/index.tsx
-   32:9  warning  'width' is assigned a value but never used                                                                                                             @typescript-eslint/no-unused-vars
-  143:6  warning  React Hook useEffect has missing dependencies: 'checkTutorial', 'loadHistory', and 'setScrollRef'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/(tabs)/notebook.tsx
-   23:40   warning  React Hook useEffect has a missing dependency: 'loadNotebook'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-   31:6    warning  React Hook useEffect has a missing dependency: 'selectedLift'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-  182:90   error    `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                  react/no-unescaped-entities
-  182:102  error    `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                  react/no-unescaped-entities
-
-/app/frontend/app/(tabs)/profile.tsx
-   97:9   warning  'insets' is assigned a value but never used                                                                     @typescript-eslint/no-unused-vars
-  109:11  warning  'startTutorial' is assigned a value but never used                                                              @typescript-eslint/no-unused-vars
-  159:9   warning  'toggleSystem' is assigned a value but never used                                                               @typescript-eslint/no-unused-vars
-  187:6   warning  React Hook useEffect has a missing dependency: 'loadProfile'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-  276:9   warning  'handleClearProfile' is assigned a value but never used                                                         @typescript-eslint/no-unused-vars
-
-/app/frontend/app/_layout.tsx
-  28:6  warning  React Hook useEffect has a missing dependency: 'loadTheme'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/active-workout.tsx
-    1:38  warning  'useCallback' is defined but never used                                                                                                                                   @typescript-eslint/no-unused-vars
-   22:9   warning  'width' is assigned a value but never used                                                                                                                                @typescript-eslint/no-unused-vars
-   50:11  warning  'profile' is assigned a value but never used                                                                                                                              @typescript-eslint/no-unused-vars
-   66:6   warning  React Hook useEffect has a missing dependency: 'loadProfile'. Either include it or remove the dependency array                                                            react-hooks/exhaustive-deps
-   94:6   warning  React Hook useEffect has a missing dependency: 'getToken'. Either include it or remove the dependency array                                                               react-hooks/exhaustive-deps
-  121:11  warning  'exercises' is assigned a value but never used                                                                                                                            @typescript-eslint/no-unused-vars
-  152:6   warning  React Hook useEffect has missing dependencies: 'getMotivationalPrompt', 'lastMessageTime', and 'motivationalMessage'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-  160:9   warning  'totalExercisesInPhase' is assigned a value but never used                                                                                                                @typescript-eslint/no-unused-vars
-
-/app/frontend/app/auth/login.tsx
-  8:7  warning  'API_URL' is assigned a value but never used  @typescript-eslint/no-unused-vars
-
-/app/frontend/app/auth/signup.tsx
-  8:7  warning  'API_URL' is assigned a value but never used  @typescript-eslint/no-unused-vars
-
-/app/frontend/app/badges.tsx
-  57:10  warning  'stats' is assigned a value but never used                                                                                 @typescript-eslint/no-unused-vars
-  83:6   warning  React Hook useCallback has missing dependencies: 'API' and 'getToken'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/calendar.tsx
-  33:6  warning  React Hook useEffect has missing dependencies: 'currentMonth' and 'todayString'. Either include them or remove the dependency array    react-hooks/exhaustive-deps
-  87:6  warning  React Hook useEffect has missing dependencies: 'isCurrentWeek' and 'selectedDate'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/day-exercises.tsx
-  28:41  warning  'updateDayPlan' is assigned a value but never used                                                                                                                                          @typescript-eslint/no-unused-vars
-  35:9   warning  The 'exercises' conditional could make the dependencies of useMemo Hook (at line 48) change on every render. To fix this, wrap the initialization of 'exercises' in its own useMemo() Hook  react-hooks/exhaustive-deps
-
-/app/frontend/app/equipment.tsx
-  22:36  warning  React Hook useEffect has a missing dependency: 'loadData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/history.tsx
-  14:45  warning  'MuscleGroup' is defined but never used                                                                         @typescript-eslint/no-unused-vars
-  41:6   warning  React Hook useEffect has a missing dependency: 'loadHistory'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/leaderboard.tsx
-  28:44  warning  React Hook useEffect has a missing dependency: 'fetchLeaderboard'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/legal/terms.tsx
-  2:64  warning  'Linking' is defined but never used          @typescript-eslint/no-unused-vars
-  8:9   warning  'insets' is assigned a value but never used  @typescript-eslint/no-unused-vars
-
-/app/frontend/app/meal-plan.tsx
-  17:7   warning  'CHART_WIDTH' is assigned a value but never used                                                                  @typescript-eslint/no-unused-vars
-  19:7   warning  'DAY_NAMES' is assigned a value but never used                                                                    @typescript-eslint/no-unused-vars
-  63:41  warning  'getDayMacros' is assigned a value but never used                                                                 @typescript-eslint/no-unused-vars
-  68:6   warning  React Hook useEffect has a missing dependency: 'loadProfile'. Either include it or remove the dependency array    react-hooks/exhaustive-deps
-  76:6   warning  React Hook useMemo has a missing dependency: 'getWeeklyMacros'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/planner.tsx
-   2:115  warning  'Alert' is defined but never used                                                                                          @typescript-eslint/no-unused-vars
-  58:6    warning  React Hook useCallback has missing dependencies: 'API' and 'getToken'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/progress.tsx
-  33:11  warning  'profile' is assigned a value but never used                                                                                              @typescript-eslint/no-unused-vars
-  39:6   warning  React Hook useEffect has missing dependencies: 'loadHistory' and 'loadWeightHistory'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-  91:6   warning  React Hook useMemo has a missing dependency: 'getCaloriesBurned'. Either include it or remove the dependency array                        react-hooks/exhaustive-deps
-
-/app/frontend/app/spotify.tsx
-   78:39  warning  React Hook useEffect has a missing dependency: 'checkStatus'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-  122:14  warning  'e' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
-  146:14  warning  'e' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
-  172:16  warning  'e' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
-
-/app/frontend/app/subscription.tsx
-   9:9   warning  'width' is assigned a value but never used  @typescript-eslint/no-unused-vars
-  35:11  warning  'user' is assigned a value but never used   @typescript-eslint/no-unused-vars
-
-/app/frontend/app/weekly-planner.tsx
-   16:30  warning  'DayPlan' is defined but never used                                                                                               @typescript-eslint/no-unused-vars
-   62:5   warning  'getDayMacros' is assigned a value but never used                                                                                 @typescript-eslint/no-unused-vars
-   85:6   warning  React Hook useEffect has missing dependencies: 'loadPlans' and 'loadProfile'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-  179:51  warning  A `require()` style import is forbidden                                                                                           @typescript-eslint/no-require-imports
-  379:40  warning  A `require()` style import is forbidden                                                                                           @typescript-eslint/no-require-imports
-  422:9   warning  'toggleFocusArea' is assigned a value but never used                                                                              @typescript-eslint/no-unused-vars
-
-/app/frontend/app/workout-complete.tsx
-   21:9  warning  'width' is assigned a value but never used                                                                                                                                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
-  144:6  warning  React Hook useEffect has missing dependencies: 'coinCountAnim', 'confettiAnim', 'currentWorkout', 'fadeAnim', 'fetchUser', 'getToken', 'profile.age', 'profile.gender', 'profile.weight', 'scaleAnim', 'selectedDuration', 'selectedIntensity', 'selectedMuscleGroups.length', 'selectedWorkoutType', and 'user'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/workout-preview.tsx
-  35:5  warning  'resetWorkout' is assigned a value but never used                                                               @typescript-eslint/no-unused-vars
-  48:6  warning  React Hook useEffect has a missing dependency: 'loadProfile'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/src/components/BodyPartQuickSelect.tsx
-  1:17  warning  'useState' is defined but never used     @typescript-eslint/no-unused-vars
-  5:37  warning  'MuscleGroup' is defined but never used  @typescript-eslint/no-unused-vars
-
-/app/frontend/src/components/ExerciseCard.tsx
-  19:9  warning  'width' is assigned a value but never used  @typescript-eslint/no-unused-vars
-  72:9  warning  'icon' is assigned a value but never used   @typescript-eslint/no-unused-vars
-
-/app/frontend/src/components/ShareWorkoutModal.tsx
-  110:6  warning  React Hook React.useEffect has a missing dependency: 'suggestedTags'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/src/components/StickFigure.tsx
-  2:10  warning  'View' is defined but never used      @typescript-eslint/no-unused-vars
-  4:10  warning  'Exercise' is defined but never used  @typescript-eslint/no-unused-vars
-
-/app/frontend/src/components/Timer.tsx
-   53:6  warning  React Hook useEffect has missing dependencies: 'finishedSound' and 'tickSound'. Either include them or remove the dependency array                                                                                                                          react-hooks/exhaustive-deps
-   77:6  warning  React Hook useEffect has missing dependencies: 'onComplete' and 'onTimeUpdate'. Either include them or remove the dependency array. If 'onTimeUpdate' changes too often, find the parent component that defines it and wrap that definition in useCallback  react-hooks/exhaustive-deps
-   95:6  warning  React Hook useEffect has missing dependencies: 'isPaused' and 'pulseAnim'. Either include them or remove the dependency array                                                                                                                               react-hooks/exhaustive-deps
-  106:6  warning  React Hook useEffect has a missing dependency: 'progressAnim'. Either include it or remove the dependency array                                                                                                                                             react-hooks/exhaustive-deps
-  116:9  warning  'strokeDashoffset' is assigned a value but never used                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
-
-/app/frontend/src/components/TodaysWorkoutCard.tsx
-  54:33  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
-
-/app/frontend/src/context/AuthContext.tsx
-    6:7  warning  'API_URL' is assigned a value but never used                                                                  @typescript-eslint/no-unused-vars
-  114:6  warning  React Hook useEffect has a missing dependency: 'fetchUser'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/src/store/weeklyPlanStore.ts
-  286:26  warning  'focusAreas' is assigned a value but never used       @typescript-eslint/no-unused-vars
-  286:88  warning  'goal' is assigned a value but never used             @typescript-eslint/no-unused-vars
-  561:13  warning  'remindersStatus' is assigned a value but never used  @typescript-eslint/no-unused-vars
-
-/app/frontend/src/store/workoutStore.ts
-  11:3  warning  'getExercisesByMuscleGroup' is defined but never used  @typescript-eslint/no-unused-vars
-  12:3  warning  'getExercisesByCategory' is defined but never used     @typescript-eslint/no-unused-vars
-
-✖ 86 problems (2 errors, 84 warnings)
-
 info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command. produces React hook has missing dependency warnings.
      - Attempted fixes: None.
      - Next debug checklist: Run env: load .env
@@ -236,8 +79,9 @@ $ /app/frontend/node_modules/.bin/eslint /app/frontend/src /app/frontend/app --f
   400:18  warning  'e' is defined but never used                                                                                    @typescript-eslint/no-unused-vars
 
 /app/frontend/app/(tabs)/index.tsx
-   32:9  warning  'width' is assigned a value but never used                                                                                                             @typescript-eslint/no-unused-vars
-  143:6  warning  React Hook useEffect has missing dependencies: 'checkTutorial', 'loadHistory', and 'setScrollRef'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+   31:9   warning  'width' is assigned a value but never used                                                                                                              @typescript-eslint/no-unused-vars
+  140:6   warning  React Hook useEffect has missing dependencies: 'checkTutorial', 'loadEquipment', and 'loadHistory'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  153:14  warning  'e' is defined but never used                                                                                                                           @typescript-eslint/no-unused-vars
 
 /app/frontend/app/(tabs)/notebook.tsx
    23:40   warning  React Hook useEffect has a missing dependency: 'loadNotebook'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
@@ -252,6 +96,12 @@ $ /app/frontend/node_modules/.bin/eslint /app/frontend/src /app/frontend/app --f
   187:6   warning  React Hook useEffect has a missing dependency: 'loadProfile'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
   276:9   warning  'handleClearProfile' is assigned a value but never used                                                         @typescript-eslint/no-unused-vars
 
+/app/frontend/app/(tabs)/spotify.tsx
+   81:39  warning  React Hook useEffect has a missing dependency: 'checkStatus'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  125:14  warning  'e' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
+  149:14  warning  'e' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
+  175:16  warning  'e' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
+
 /app/frontend/app/_layout.tsx
   28:6  warning  React Hook useEffect has a missing dependency: 'loadTheme'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
 
@@ -259,11 +109,13 @@ $ /app/frontend/node_modules/.bin/eslint /app/frontend/src /app/frontend/app --f
     1:38  warning  'useCallback' is defined but never used                                                                                                                                   @typescript-eslint/no-unused-vars
    22:9   warning  'width' is assigned a value but never used                                                                                                                                @typescript-eslint/no-unused-vars
    50:11  warning  'profile' is assigned a value but never used                                                                                                                              @typescript-eslint/no-unused-vars
-   66:6   warning  React Hook useEffect has a missing dependency: 'loadProfile'. Either include it or remove the dependency array                                                            react-hooks/exhaustive-deps
-   94:6   warning  React Hook useEffect has a missing dependency: 'getToken'. Either include it or remove the dependency array                                                               react-hooks/exhaustive-deps
-  121:11  warning  'exercises' is assigned a value but never used                                                                                                                            @typescript-eslint/no-unused-vars
-  152:6   warning  React Hook useEffect has missing dependencies: 'getMotivationalPrompt', 'lastMessageTime', and 'motivationalMessage'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-  160:9   warning  'totalExercisesInPhase' is assigned a value but never used                                                                                                                @typescript-eslint/no-unused-vars
+   70:10  warning  'totalCustomSets' is assigned a value but never used                                                                                                                      @typescript-eslint/no-unused-vars
+   70:27  warning  'setTotalCustomSets' is assigned a value but never used                                                                                                                   @typescript-eslint/no-unused-vars
+   75:6   warning  React Hook useEffect has a missing dependency: 'loadProfile'. Either include it or remove the dependency array                                                            react-hooks/exhaustive-deps
+  116:6   warning  React Hook useEffect has a missing dependency: 'getToken'. Either include it or remove the dependency array                                                               react-hooks/exhaustive-deps
+  143:11  warning  'exercises' is assigned a value but never used                                                                                                                            @typescript-eslint/no-unused-vars
+  174:6   warning  React Hook useEffect has missing dependencies: 'getMotivationalPrompt', 'lastMessageTime', and 'motivationalMessage'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  182:9   warning  'totalExercisesInPhase' is assigned a value but never used                                                                                                                @typescript-eslint/no-unused-vars
 
 /app/frontend/app/auth/login.tsx
   8:7  warning  'API_URL' is assigned a value but never used  @typescript-eslint/no-unused-vars
@@ -284,7 +136,7 @@ $ /app/frontend/node_modules/.bin/eslint /app/frontend/src /app/frontend/app --f
   35:9   warning  The 'exercises' conditional could make the dependencies of useMemo Hook (at line 48) change on every render. To fix this, wrap the initialization of 'exercises' in its own useMemo() Hook  react-hooks/exhaustive-deps
 
 /app/frontend/app/equipment.tsx
-  22:36  warning  React Hook useEffect has a missing dependency: 'loadData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  24:36  warning  React Hook useEffect has a missing dependency: 'loadData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
 
 /app/frontend/app/history.tsx
   14:45  warning  'MuscleGroup' is defined but never used                                                                         @typescript-eslint/no-unused-vars
@@ -313,15 +165,9 @@ $ /app/frontend/node_modules/.bin/eslint /app/frontend/src /app/frontend/app --f
   39:6   warning  React Hook useEffect has missing dependencies: 'loadHistory' and 'loadWeightHistory'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
   91:6   warning  React Hook useMemo has a missing dependency: 'getCaloriesBurned'. Either include it or remove the dependency array                        react-hooks/exhaustive-deps
 
-/app/frontend/app/spotify.tsx
-   78:39  warning  React Hook useEffect has a missing dependency: 'checkStatus'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-  122:14  warning  'e' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
-  146:14  warning  'e' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
-  172:16  warning  'e' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
-
 /app/frontend/app/subscription.tsx
    9:9   warning  'width' is assigned a value but never used  @typescript-eslint/no-unused-vars
-  35:11  warning  'user' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  40:11  warning  'user' is assigned a value but never used   @typescript-eslint/no-unused-vars
 
 /app/frontend/app/weekly-planner.tsx
    16:30  warning  'DayPlan' is defined but never used                                                                                               @typescript-eslint/no-unused-vars
@@ -377,7 +223,7 @@ $ /app/frontend/node_modules/.bin/eslint /app/frontend/src /app/frontend/app --f
   11:3  warning  'getExercisesByMuscleGroup' is defined but never used  @typescript-eslint/no-unused-vars
   12:3  warning  'getExercisesByCategory' is defined but never used     @typescript-eslint/no-unused-vars
 
-✖ 86 problems (2 errors, 84 warnings)
+✖ 89 problems (2 errors, 87 warnings)
 
 info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command. and add the suggested variables to the dependency arrays of the identified hooks.
      - Why fix this issue and what will be achieved with the fix?: Improves code quality and prevents potential bugs related to stale state.
@@ -396,41 +242,27 @@ info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this comm
      - Blocked on other issue: No.
 
 **In progress Task List**:
--   Task 1: Implement Equipment-Based Workout Generation (P0)
-    -   Where to resume: Modify the workout generation logic in .
-    -   What will be achieved with this?: Workouts will be personalized to the user's available equipment.
+-   Task 1: Implement Editable Reps, Weight, and Timers (P0)
+    -   Where to resume: Continue editing  to add UI controls and state management. Then, update  and .
+    -   What will be achieved with this?: Users will be able to customize workouts in real-time.
     -   Status: IN PROGRESS
-    -   Should Test frontend/backend/both after fix?: backend
+    -   Should Test frontend/backend/both after fix?: both
     -   Blocked on something: No.
--   Task 2: Expand Exercise Database (P0)
-    -   Where to resume: Update the  data structure in .
-    -   What will be achieved with this?: A much richer and more varied library of workouts for the user.
-    -   Status: IN PROGRESS
-    -   Should Test frontend/backend/both after fix?: backend
-    -   Blocked on something: No.
--   Task 3: Refactor Spotify Premium Feature (P1)
-    -   Where to resume: Modify .
-    -   What will be achieved with this?: In-app music controls will become a premium feature, creating the first monetization incentive.
-    -   Status: IN PROGRESS
-    -   Should Test frontend/backend/both after fix?: frontend
-    -   Blocked on something: The app needs a concept of a premium user. This will require backend changes to the user model and a way to set this status.
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks:**
-    -   **Real Subscription/Monetization (P1):** Replace the mocked subscription logic with a real payment provider to support the new premium feature requirement.
-    -   **ESLint Hook Dependency Cleanup (P2):** Address all remaining linting warnings.
+    -   **Real Subscription/Monetization (P1):** Replace the mocked subscription logic with a real payment provider to support the premium features.
 -   **Future Tasks:**
-    -   Investigate and fix the intermittent backend web server error.
+    -   **ESLint Hook Dependency Cleanup (P2):** Address all remaining linting warnings.
+    -   **Investigate Backend Error (P2):** Investigate and fix the intermittent Web server returned an unknown error.
 
 **Completed work in this session**
--   **Feature: Complete Dark/Light Theme:** Theming was applied across all remaining screens (, , , , , ), resulting in a visually consistent UI.
--   **Feature: Procedural Gamification System:** Replaced the static badge system with a procedural/infinite milestone system for badges, streaks, and stats. The backend was rewritten and the frontend  was redesigned.
--   **Feature: Workout Planner/Calendar:** A new feature allowing users to schedule workouts was implemented with a new backend API () and a frontend screen ().
--   **Feature: Visual Workout Sharing:** Community posts for workouts are now rendered as rich visual cards in the feed, with workout data stored in the  collection.
--   **Bug Fix & Enhancement: Spotify Recommendations:** Fixed a bug where Spotify recommendations failed due to a deprecated API endpoint. The backend now uses the  API instead.
--   **Enhancement: Smart Spotify Playback:** Implemented logic to show in-app playback controls for Spotify Premium users and a deep-link to the Spotify app for free users.
--   **Bug Fix: Leaderboard :** Fixed a crash in the leaderboard endpoint caused by an incorrect variable reference.
--   **Testing:** Ran comprehensive test suites via the testing agent multiple times, achieving 93/93 passing tests in the final run, confirming all new features and bug fixes work as expected with no regressions.
+- **Refactor: Complete Tutorial System Overhaul:** The complex, scrolling spotlight tutorial was completely replaced with a simple, static, multi-step card tutorial that sits at the top of the home screen, as per user request. This involved rewriting , , and removing all  wrappers from .
+- **Feature: Spotify as Main Tab:** The Spotify feature was moved from a link within the Profile page to its own dedicated icon and tab in the main bottom navigation bar for easier access. This involved restructuring the file layout, creating , and updating .
+- **Feature: Equipment-Based Workout Generation:** Implemented logic to generate workouts based on the user's saved equipment profile. Bodyweight exercises are always included as a fallback.
+- **Content: Expanded Exercise Database:** Added over 40 new exercises to , each categorized with required equipment.
+- **Feature: Gated Spotify Controls (Mocked):** The in-app Spotify player controls are now hidden for non-premium users, who are instead shown an upsell banner. This logic is tied to a mocked  flag on the user model.
+- **Testing:** Successfully ran a testing suite of 106 tests to verify the equipment-based generation and Spotify premium gating features.
 
 **Earlier issues found/mentioned but not fixed**
    - Issue 1: ESLint configuration still has React hook has missing dependency warnings.
@@ -448,62 +280,56 @@ info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this comm
 -   **Frontend:** React Native, Expo, , Zustand, , .
 -   **Backend:** Python, FastAPI, MongoDB.
 -   **Authentication:** JWT for app auth, OAuth 2.0 for Spotify integration.
--   **State Management:** Zustand for global and feature state.
+-   **State Management:** Zustand for global state.
 
 **key DB schema**
-  - **users**: Modified to support new gamification logic (e.g., , ). Will need an  flag.
-  - **posts**:  object added as an optional field.
-  - **planner_events** (new collection): 
-  - **badges** (legacy): This collection is no longer used by the new procedural gamification system.
+  - **users**: Contains  flag (currently mocked).
+  - **posts**: Stores  for completed workouts. Will need to be updated to handle custom rep/weight data.
+  - **planner_events**: For the workout calendar.
+  - **badges** (legacy): No longer used.
 
 **changes in tech stack**
   - No changes.
 
 **All files of reference**
--   : To implement equipment-based workout generation.
--   : To add the new library of exercises.
--   : To implement the app-premium-gated controls.
--    &  (or similar): To add the  flag to the user model.
--   : To check for the app's premium status and potentially add a Go Premium button.
+-   : **Currently being modified.** For UI overlap fix and adding editable workout controls.
+-   : To update the calorie calculation logic for the workout completion endpoint.
+-   : To send the customized workout data to the backend.
+-    (or similar): The file containing the core calorie calculation formula that will need adjustment.
 
 **Critical Info for New Agent**
--   **Blocker:** The request to lock Spotify controls behind an *in-app premium subscription* is blocked because this feature does not exist. You must first add an  flag (or similar) to the user model on the backend and provide a way to set it. You can start by mocking this (e.g., hardcode a user as premium) to unblock the frontend work.
--   **Prioritize the user's latest request:** The highest priority is the multi-part task: refactor Spotify logic, implement equipment-based workouts, and expand the exercise database. Address this before the older, lower-priority issues like ESLint warnings.
--   **Bodyweight is key:** The user explicitly stated that selecting bodyweight only should still provide bodyweight exercises. Ensure your filtering logic handles this case correctly and doesn't result in zero available workouts.
+-   **Active Refactoring:** You are resuming work in the middle of a refactor of . The file is partially updated but incomplete. The primary goal is to add stepper controls for reps, weight, and timers, and to fix the status bar overlap.
+-   **Backend Dependency:** The frontend changes for editable workouts are blocked on a backend change. The calorie calculation logic must be updated to accept custom values (like total weight lifted) to provide accurate feedback.
+-   **End-to-End Task:** Remember that implementing editable workouts is an end-to-end task. It involves changes on three fronts: the active workout screen (UI), the backend (logic), and the workout completion screen (data submission).
 
 **documents and test reports created in this job**
--   /app/test_reports/iteration_3.json
--   /app/test_reports/iteration_4.json
--   /app/test_reports/iteration_5.json
 -   /app/test_reports/iteration_6.json
 -   /app/memory/PRD.md
--   /app/frontend/app/planner.tsx
--   /app/backend/routes/planner_routes.py
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**: Okay, clicking the song doesn't start Spotify if it's closed. Also, I want the in-app controls to be a premium feature for *our app*. Also, are workouts based on equipment? (PENDING)
-2.  **User**: Yes, generate workouts based on equipment. Make sure bodyweight is always an option. Add a lot more popular workouts and categorize them. (PENDING)
-3.  **User**: Approval to proceed with previous plan. (RESOLVED)
-4.  **User**: Okay, now clicking a song doesn't play it or open Spotify. (PENDING, Partially addressed)
-5.  **User**: Can the app detect Spotify account type (Premium/Free) and either show in-app controls or open the Spotify app to play? (RESOLVED)
-6.  **User**: Spotify doesn't have recommendations for workout styles. (RESOLVED)
-7.  **User**: The app needs a procedural badge generation system for infinite community progression. (RESOLVED)
-8.  **User**: Yes, add monthly badges and allow users to set infinitely scaling long-term streak goals. (RESOLVED)
-9.  **User**: Approval to proceed with previous plan. (RESOLVED)
-10. **User**: The rest of your next actions and backlog need to be worked on. (acknowledged)
+1.  **User**: The app UI is being obscured by the Android status bar. Also, add the ability to change reps/weight/timer during a workout and update calories accordingly. (PENDING)
+2.  **User**: The Spotify integration should have its own icon on the bottom tab bar. (RESOLVED)
+3.  **User**: The back button on the tutorial is missing, and the tutorial is lackluster and missing many features. (RESOLVED)
+4.  **User**: I've made the back button more visible. (Partial fix, superseded by full rewrite)
+5.  **User**: Add a back button to the tutorial. (RESOLVED)
+6.  **User**: Ditch the scrolling/spotlight tutorial. Just make a static tutorial that stays at the top of the screen and explains the app. (RESOLVED)
+7.  **User**: The tutorial highlighting is too big and doesn't follow the screen when I scroll. (RESOLVED)
+8.  **User**: Approval to proceed with previous plan (implementing spotify premium, equipment filter, and db expansion). (RESOLVED)
+9.  **User**: Okay, clicking the song doesn't start Spotify if it's closed. Also, I want the in-app controls to be a premium feature for *our app*. Also, are workouts based on equipment? (RESOLVED)
+10. **User**: Yes, generate workouts based on equipment. Make sure bodyweight is always an option. Add a lot more popular workouts and categorize them. (RESOLVED)
 
 **Project Health Check:**
--   **Broken**: No. The application is stable and tested.
--   **Mocked**: Subscription/Monetization is the primary mocked feature.
+-   **Broken**: No. The application is stable aside from the  screen which is mid-refactor.
+-   **Mocked**: Subscription/Monetization is mocked via an  flag and a debug API endpoint.
 
 **3rd Party Integrations**
 -   **Spotify:** Authentication, search-based recommendations, and smart playback controls (in-app vs. deep-link) are implemented. Uses a User-provided API Key.
 
 **Testing status**
-  - Testing agent used after significant changes: YES (4 times in this session).
+  - Testing agent used after significant changes: YES (For equipment-based workouts and Spotify gating).
   - Troubleshoot agent used after agent stuck in loop: NO
   - Test files created: []
-  - Known regressions: None. Final test run of 93/93 tests passed.
+  - Known regressions: None.
 
 **Credentials to test flow:**
 -   **Spotify Client ID:** 
@@ -511,6 +337,6 @@ info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this comm
 -   App users can be created via the in-app Signup screen.
 
 **What agent forgot to execute**
--   The long-standing low-priority issues have been consistently deferred in favor of new user-requested features:
+-   The agent has consistently deferred two long-standing, low-priority issues in favor of new user-requested features:
     -   Fixing ESLint missing dependency warnings.
     -   Investigating the root cause of the intermittent Web server returned an unknown error.</analysis>
