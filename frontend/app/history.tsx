@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -10,8 +10,9 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useWorkoutStore } from '../src/store/workoutStore';
-import { MUSCLE_GROUP_DISPLAY, WorkoutType } from '../src/data/exerciseDatabase';
+import { useWorkoutStore, CompletedWorkout } from '../src/store/workoutStore';
+import { MUSCLE_GROUP_DISPLAY, WorkoutType, MuscleGroup } from '../src/data/exerciseDatabase';
+import ShareWorkoutModal from '../src/components/ShareWorkoutModal';
 
 const WORKOUT_TYPE_COLORS: Record<WorkoutType, string> = {
   hiit: '#FF6B6B',
@@ -31,6 +32,7 @@ const WORKOUT_TYPE_ICONS: Record<WorkoutType, keyof typeof Ionicons.glyphMap> = 
 
 export default function History() {
   const { workoutHistory, loadHistory, clearHistory } = useWorkoutStore();
+  const [shareWorkout, setShareWorkout] = useState<CompletedWorkout | null>(null);
 
   useEffect(() => {
     loadHistory();
@@ -192,7 +194,7 @@ export default function History() {
                     {workout.muscleGroups.slice(0, 5).map((mg) => (
                       <View key={mg} style={styles.muscleChip}>
                         <Text style={styles.muscleChipText}>
-                          {MUSCLE_GROUP_DISPLAY[mg].name}
+                          {MUSCLE_GROUP_DISPLAY[mg]?.name || mg}
                         </Text>
                       </View>
                     ))}
@@ -205,11 +207,22 @@ export default function History() {
                     )}
                   </View>
 
-                  <View style={styles.exerciseCount}>
-                    <Ionicons name="list-outline" size={14} color="#666" />
-                    <Text style={styles.exerciseCountText}>
-                      {workout.exercises.length} exercises completed
-                    </Text>
+                  <View style={styles.cardFooter}>
+                    <View style={styles.exerciseCount}>
+                      <Ionicons name="list-outline" size={14} color="#666" />
+                      <Text style={styles.exerciseCountText}>
+                        {workout.exercises.length} exercises
+                      </Text>
+                    </View>
+
+                    {/* Share Button */}
+                    <TouchableOpacity
+                      style={styles.shareBtn}
+                      onPress={() => setShareWorkout(workout)}
+                    >
+                      <Ionicons name="share-social-outline" size={16} color="#4ECDC4" />
+                      <Text style={styles.shareBtnText}>Share</Text>
+                    </TouchableOpacity>
                   </View>
                 </View>
               ))}
@@ -219,6 +232,20 @@ export default function History() {
 
         <View style={styles.bottomSpacer} />
       </ScrollView>
+
+      {/* Share Modal */}
+      {shareWorkout && (
+        <ShareWorkoutModal
+          visible={!!shareWorkout}
+          onClose={() => setShareWorkout(null)}
+          workout={null}
+          exercises={shareWorkout.exercises}
+          muscleGroups={shareWorkout.muscleGroups}
+          workoutType={shareWorkout.workoutType}
+          duration={shareWorkout.duration}
+          intensity="intermediate"
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -368,17 +395,38 @@ const styles = StyleSheet.create({
     color: '#CCCCCC',
     fontSize: 11,
   },
-  exerciseCount: {
+  cardFooter: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: '#2D2D2D',
+  },
+  exerciseCount: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   exerciseCountText: {
     color: '#666',
     fontSize: 12,
     marginLeft: 6,
+  },
+  shareBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1A2A2A',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#4ECDC4',
+    gap: 6,
+  },
+  shareBtnText: {
+    color: '#4ECDC4',
+    fontSize: 13,
+    fontWeight: '600',
   },
   bottomSpacer: {
     height: 40,
