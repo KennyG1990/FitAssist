@@ -1,91 +1,83 @@
-# FitAssist - Personal Exercise Assistant PRD
+# FitAssist - Social Fitness App PRD
 
-## Product Overview
-FitAssist is a React Native (Expo) mobile app — a complete fitness ecosystem with AI-driven workout generation, social features, gamification, Spotify integration, and progressive overload tracking.
+## Original Problem Statement
+Build a full-featured social fitness application with accounts, unit conversion, tutorials, gamification, social features, and personalization.
 
-## Technical Stack
-- **Frontend**: React Native, Expo, TypeScript, Zustand, expo-router (tab navigation)
-- **Backend**: Python, FastAPI, MongoDB, Spotipy
-- **State**: Zustand stores + AsyncStorage (offline-first)
-- **Navigation**: Bottom tab bar (Home, Community, Notebook, Profile)
-
-## Implemented Features
-
-### Core
-- Workout generation by body parts, intensity, duration
-- Expandable muscle group selector (fine-tune individual muscles)
-- Active workout mode with timer, rest periods
-- Workout history logging
-
-### Gamification & Progression
-- **FitCoins**: Calorie-based rewards (MET formula with EPOC, age/gender adjustments)
-- **Streaks**: Consecutive workout days with milestone bonuses
-- **Badges & Milestones**: 15 badges across 6 categories (milestone, streak, calorie, coins, strength, variety, special). Auto-awarded on workout completion.
-- **Leaderboard**: Ranked by FitCoins, streak, or total workouts
-- **Progressive Overload**: Log sets (weight/reps), get AI suggestions for next session. Tracks PRs.
-
-### Social
-- Community feed with workout sharing
-- Like/Kudos on posts
-- Friend system
-
-### Recovery & Planning
-- T-pose body recovery map (anatomically-correct SVG, color-coded)
-- Daily readiness score
-- 30-day activity heatmap
-
-### Integrations
-- **Spotify**: OAuth connection, playback control, energy-based song recommendations per workout type
-- **Equipment Profiling**: 12 equipment types, workouts adapt to available gear
-
-### Personalization
-- User profile (age, weight, height, gender, dietary prefs, fitness goals)
-- Daily nutrition targets (calories, protein, carbs, fats)
-- Dark/light mode (partially implemented)
+## Core Requirements
+- User authentication (JWT)
+- Workout generation based on muscle groups, type, duration, intensity
+- Progressive overload suggestions
+- Gamification: fitCoins, streaks, badges, leaderboard
+- Community feed with likes
+- Equipment profile
+- Fitness notebook with custom exercises
+- Spotify integration
+- Dark/light theme
+- Calorie calculations using user biometrics
 
 ## Architecture
-```
-/app
-├── backend/
-│   ├── routes/
-│   │   ├── auth_routes.py
-│   │   ├── social_routes.py
-│   │   ├── workout_routes.py
-│   │   ├── gamification_routes.py  (badges, leaderboard, equipment, overload)
-│   │   └── spotify_routes.py       (OAuth, playback, recommendations)
-│   ├── models.py, auth.py, server.py
-└── frontend/
-    ├── app/
-    │   ├── (tabs)/ (Home, Community, Notebook, Profile)
-    │   ├── badges.tsx, equipment.tsx, leaderboard.tsx, spotify.tsx
-    │   ├── fitness-notebook.tsx, workout-complete.tsx, active-workout.tsx
-    ├── src/components/ (BodyMap, ShareWorkoutModal, SettingsModal...)
-    └── src/store/ (profileStore, workoutStore, themeStore, notebookStore...)
-```
+- **Frontend:** React Native (Expo), expo-router, Zustand state management
+- **Backend:** Python FastAPI, MongoDB (Motor async driver)
+- **Auth:** JWT tokens, OAuth 2.0 for Spotify
 
-## What Was Built (Feb 2026 - Current Session)
-- Body Map SVG redesign (natural anatomy)
-- MET-based calorie calculation (backend + frontend aligned)
-- Expandable muscle group selector
-- Badge system (15 badges, auto-awarding)
-- Leaderboard (3 metrics)
-- Equipment profiling (12 types)
-- Progressive overload tracking (log sets, PR detection, suggestions)
-- Spotify integration (OAuth, playback control, energy-matched recommendations)
-- Quick links from Profile to all new screens
-- **45/45 backend tests passing**
+## What's Been Implemented
+
+### Completed Features
+- Full auth flow (signup, login, JWT)
+- Workout generation engine with phased exercises
+- Active workout screen with timer, progressive overload UI, set logging
+- Workout completion with calorie calculation (MET-based, age/weight/gender)
+- Badge system (15 badges, 6 categories, auto-award on workout completion)
+- Leaderboard with ranked entries
+- Community feed with posts and likes
+- Equipment profile (12 equipment types)
+- Fitness notebook with custom exercise support
+- Spotify OAuth integration (auth flow complete)
+- Natural body map with expandable muscle group selector
+- Onboarding tutorial
+- Dark/light theme system (themeStore with DARK_THEME and LIGHT_THEME)
+- Android tab bar overlap fix
+
+### Theme Implementation Status (Current Session)
+Screens fully themed with `useThemeStore` colors:
+- `active-workout.tsx` - Full theme with overload UI styles
+- `workout-complete.tsx` - Trophy, rewards, stats, buttons
+- `community.tsx` - Feed, friends, find people, create post modal
+- `history.tsx` - Stats, workout cards, share buttons
+- `ShareWorkoutModal.tsx` - Workout card, caption, hashtags
+- `profile.tsx` - Header, avatar, quick links, placeholder colors
+- `badges.tsx` - Already themed
+- `leaderboard.tsx` - Already themed
+- `equipment.tsx` - Already themed
+- `spotify.tsx` - Already themed
+- `notebook.tsx` - Already themed
+- `(tabs)/index.tsx` - Body map and muscle selector
+
+### Backend Test Results
+- 45/45 pytest tests passing (iteration 3)
+- 13 API endpoints manually verified
 
 ## Prioritized Backlog
 
+### P0 - Critical
+- (none remaining)
+
 ### P1 - Next
-- Complete dark/light theme across all screens
-- Visual workout sharing (graphical posts)
-- Fitness Notebook expansion (custom exercises)
-- Surface progressive overload suggestions during active workout
+- Spotify Integration Phase 2: playback controls, energy-based song suggestions
+- Visual workout sharing: generate graphical summary image for community posts
+- Profile settings modal theming completion (remaining inline colors in static StyleSheet)
 
 ### P2 - Future
-- Computer vision form correction
-- Monthly badges and long-term milestones
-- Real subscription/monetization (replace mocked)
+- Real subscription/monetization (currently MOCKED)
 - Workout planner/calendar
-- Fix intermittent "Web server returned an unknown error"
+- ESLint hook dependency warnings cleanup
+- Investigate intermittent "Web server returned an unknown error"
+
+## Known Issues
+- Profile.tsx static StyleSheet still has some hardcoded colors (cosmetic, not breaking)
+- Subscription/monetization is MOCKED
+- Spotify has auth flow only, no playback controls yet
+
+## Credentials
+- Spotify Client ID: cf0a70601bd34eaa9f3ba603ba05f931
+- Spotify Client Secret: f73917d2018f4b5c939728ae0b543f7e
