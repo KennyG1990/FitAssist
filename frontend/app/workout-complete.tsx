@@ -107,6 +107,9 @@ export default function WorkoutComplete() {
             intensity: selectedIntensity,
             num_exercises: numExercises,
             muscle_groups_count: selectedMuscleGroups.length || 3,
+            body_weight_kg: profile.weight || undefined,
+            age: profile.age || undefined,
+            gender: profile.gender || undefined,
           }),
         });
 
