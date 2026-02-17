@@ -118,7 +118,11 @@ export default function ActiveWorkout() {
       const override = exerciseOverrides[exercise.id];
       setCustomReps(override?.reps || exercise.reps || '');
       setCustomWeight(override?.weight || '');
-      setCustomWorkDuration(exercise.duration || currentWorkout.timing.workDuration);
+      // For timed exercises, prefer override duration, then exercise duration, then workout timing
+      const baseDuration = exercise.duration && exercise.duration > 0
+        ? (override?.duration ?? exercise.duration)
+        : currentWorkout.timing.workDuration;
+      setCustomWorkDuration(baseDuration);
       setCustomRestDuration(currentWorkout.timing.restDuration);
     }
   }, [currentPhase, currentExerciseIndex, currentWorkout, isWorkoutActive, exerciseOverrides]);
