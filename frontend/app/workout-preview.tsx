@@ -245,6 +245,7 @@ export default function WorkoutPreview() {
           </View>
           {currentWorkout.main.map((exercise, index) => {
             const override = exerciseOverrides[exercise.id] || { reps: '', weight: '' };
+            const isBodyweight = !exercise.requiredEquipment || exercise.requiredEquipment === 'bodyweight';
             return (
               <View key={exercise.id}>
                 <ExerciseCard exercise={exercise} index={index} showDetails={true} />
@@ -263,17 +264,19 @@ export default function WorkoutPreview() {
                     />
                     <Text style={[styles.overrideUnit, { color: colors.textMuted }]}>reps</Text>
                   </View>
-                  <View style={styles.overrideField}>
-                    <TextInput
-                      style={[styles.overrideInput, { color: colors.text, borderColor: colors.border }]}
-                      value={override.weight}
-                      onChangeText={(v) => setExerciseOverride(exercise.id, override.reps, v)}
-                      placeholder="0"
-                      placeholderTextColor={colors.textMuted}
-                      keyboardType="decimal-pad"
-                    />
-                    <Text style={[styles.overrideUnit, { color: colors.textMuted }]}>kg</Text>
-                  </View>
+                  {!isBodyweight && (
+                    <View style={styles.overrideField}>
+                      <TextInput
+                        style={[styles.overrideInput, { color: colors.text, borderColor: colors.border }]}
+                        value={override.weight}
+                        onChangeText={(v) => setExerciseOverride(exercise.id, override.reps, v)}
+                        placeholder="0"
+                        placeholderTextColor={colors.textMuted}
+                        keyboardType="decimal-pad"
+                      />
+                      <Text style={[styles.overrideUnit, { color: colors.textMuted }]}>kg</Text>
+                    </View>
+                  )}
                 </View>
               </View>
             );
