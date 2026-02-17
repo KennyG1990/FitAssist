@@ -37,6 +37,7 @@ export default function WorkoutPreview() {
     resetWorkout,
     exerciseOverrides,
     setExerciseOverride,
+    updateWorkoutTiming,
   } = useWorkoutStore();
 
   const { 
@@ -48,6 +49,7 @@ export default function WorkoutPreview() {
   } = useProfileStore();
 
   const { colors } = useThemeStore();
+  const [exercisesExpanded, setExercisesExpanded] = useState(false);
 
   useEffect(() => {
     loadProfile();
