@@ -44,6 +44,7 @@ Build a full-featured social fitness application with accounts, unit conversion,
 - **Equipment sync**: Equipment screen now syncs with workout store on save
 - **Home screen**: Loads user equipment profile on mount for filtered workouts
 - **Tutorial UX overhaul**: Replaced circular spotlight with tight rounded-rectangle cutout; added auto-scroll-then-remeasure so spotlight tracks elements correctly after scrolling; targets re-measure on each step change
+- **Tutorial refactored to static inline card**: Completely ditched the spotlight/scroll/measure system. Now a simple static card at the top of the screen with 6 steps explaining app features, ending with Quick Start suggestion. No overlays, no scrolling, no target wrapping.
 
 ## Testing Status
 - 106/106 backend tests passing (13 new premium/equipment tests + 93 existing)
