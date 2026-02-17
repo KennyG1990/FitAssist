@@ -386,18 +386,28 @@ export default function ActiveWorkout() {
 
             {/* Editable Reps / Weight / Work Duration */}
             <View style={[styles.adjustRow, { backgroundColor: colors.surfaceLight }]}>
-              <View style={styles.adjustItem}>
-                <Text style={[styles.adjustLabel, { color: colors.textMuted }]}>Reps</Text>
-                <TextInput
-                  style={[styles.adjustInput, { color: colors.text, borderColor: colors.border }]}
-                  value={customReps}
-                  onChangeText={setCustomReps}
-                  placeholder="-"
-                  placeholderTextColor={colors.textMuted}
-                  keyboardType="default"
-                  editable={true}
-                />
-              </View>
+              {/* For time-based exercises: show "Timed" badge instead of reps */}
+              {currentExercise.duration && currentExercise.duration > 0 ? (
+                <View style={[styles.adjustItem, { opacity: 0.6 }]}>
+                  <Text style={[styles.adjustLabel, { color: colors.textMuted }]}>Type</Text>
+                  <View style={[styles.adjustInput, { borderColor: colors.border, justifyContent: 'center', alignItems: 'center' }]}>
+                    <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '700' }}>Timed</Text>
+                  </View>
+                </View>
+              ) : (
+                <View style={styles.adjustItem}>
+                  <Text style={[styles.adjustLabel, { color: colors.textMuted }]}>Reps</Text>
+                  <TextInput
+                    style={[styles.adjustInput, { color: colors.text, borderColor: colors.border }]}
+                    value={customReps}
+                    onChangeText={setCustomReps}
+                    placeholder="-"
+                    placeholderTextColor={colors.textMuted}
+                    keyboardType="default"
+                    editable={true}
+                  />
+                </View>
+              )}
               {/* Only show weight for non-bodyweight exercises */}
               {!isBodyweightExercise(currentExercise) && (
                 <View style={styles.adjustItem}>
