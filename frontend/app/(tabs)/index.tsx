@@ -510,9 +510,19 @@ const styles = StyleSheet.create({
   adviceText: { fontSize: 12, flex: 1 },
   
   categoryRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  categoryBtn: { flex: 1, alignItems: 'center', paddingVertical: 14, borderRadius: 12, borderWidth: 1.5, gap: 4 },
-  categoryLabel: { fontSize: 12 },
+  categoryBtn: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 12, borderWidth: 1.5, gap: 3 },
+  categoryLabel: { fontSize: 11 },
+  categoryCount: { fontSize: 10, fontWeight: '600' },
   selectedCount: { fontSize: 12, textAlign: 'center', marginTop: 8 },
+  
+  musclePanel: { marginTop: 10, borderRadius: 12, padding: 12, overflow: 'hidden' },
+  panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  panelTitle: { fontSize: 13, fontWeight: '700' },
+  selectAllBtn: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, borderWidth: 1 },
+  selectAllText: { fontSize: 12, fontWeight: '600' },
+  chipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  muscleChip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, gap: 5 },
+  chipText: { fontSize: 12 },
   
   section: { marginBottom: 16 },
   sectionTitle: { fontSize: 16, fontWeight: '700', marginBottom: 10 },
