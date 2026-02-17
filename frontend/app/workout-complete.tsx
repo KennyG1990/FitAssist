@@ -14,6 +14,7 @@ import { router } from 'expo-router';
 import { useWorkoutStore } from '../src/store/workoutStore';
 import { useAuth } from '../src/context/AuthContext';
 import { MUSCLE_GROUP_DISPLAY } from '../src/data/exerciseDatabase';
+import ShareWorkoutModal from '../src/components/ShareWorkoutModal';
 
 const { width } = Dimensions.get('window');
 
