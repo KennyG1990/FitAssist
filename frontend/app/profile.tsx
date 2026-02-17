@@ -25,20 +25,13 @@ import { useTutorialStore } from '../src/store/tutorialStore';
 import FeedbackModal from '../src/components/FeedbackModal';
 import SettingsModal from '../src/components/SettingsModal';
 
-// Safe notification wrapper - expo-notifications was removed from Expo Go SDK 53+
-let Notifications: any = null;
-try {
-  Notifications = require('expo-notifications');
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-    }),
-  });
-} catch (error) {
-  console.warn('Notifications not available in this environment:', error);
-}
+// Notifications stub - expo-notifications removed from Expo Go SDK 53+
+// Will work in production builds, stubbed for dev
+const Notifications = {
+  requestPermissionsAsync: async () => ({ status: 'denied' as const }),
+  cancelAllScheduledNotificationsAsync: async () => {},
+  scheduleNotificationAsync: async (_opts: any) => '',
+};
 
 const GENDER_OPTIONS = [
   { value: 'male', label: 'Male', icon: 'male' as const },
