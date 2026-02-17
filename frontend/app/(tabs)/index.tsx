@@ -245,26 +245,28 @@ export default function Index() {
         </View>
 
         {/* Readiness + Streak */}
-        <View style={styles.dashRow}>
-          <View style={[styles.readinessCard, { backgroundColor: `${readiness.color}15`, borderColor: `${readiness.color}40` }]}>
-            <Ionicons name={readiness.icon} size={20} color={readiness.color} />
-            <Text style={[styles.readinessText, { color: readiness.color }]}>{readiness.label}</Text>
+        <TutorialTarget id="readiness_area">
+          <View style={styles.dashRow}>
+            <View style={[styles.readinessCard, { backgroundColor: `${readiness.color}15`, borderColor: `${readiness.color}40` }]}>
+              <Ionicons name={readiness.icon} size={20} color={readiness.color} />
+              <Text style={[styles.readinessText, { color: readiness.color }]}>{readiness.label}</Text>
+            </View>
+            <View style={[styles.streakCard, { backgroundColor: colors.surface }]}>
+              <Text style={styles.streakEmoji}>🔥</Text>
+              <Text style={[styles.streakNum, { color: colors.text }]}>{streakDays}</Text>
+            </View>
           </View>
-          <View style={[styles.streakCard, { backgroundColor: colors.surface }]}>
-            <Text style={styles.streakEmoji}>🔥</Text>
-            <Text style={[styles.streakNum, { color: colors.text }]}>{streakDays}</Text>
-          </View>
-        </View>
 
-        {/* 30-Day Heatmap */}
-        <View style={[styles.heatmapCard, { backgroundColor: colors.surface }]}>
-          <Text style={[styles.heatmapTitle, { color: colors.textMuted }]}>Last 30 Days</Text>
-          <View style={styles.heatmapGrid}>
-            {heatmap.map((active, i) => (
-              <View key={i} style={[styles.heatmapDot, { backgroundColor: active ? '#4ECDC4' : colors.surfaceLight }]} />
-            ))}
+          {/* 30-Day Heatmap */}
+          <View style={[styles.heatmapCard, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.heatmapTitle, { color: colors.textMuted }]}>Last 30 Days</Text>
+            <View style={styles.heatmapGrid}>
+              {heatmap.map((active, i) => (
+                <View key={i} style={[styles.heatmapDot, { backgroundColor: active ? '#4ECDC4' : colors.surfaceLight }]} />
+              ))}
+            </View>
           </View>
-        </View>
+        </TutorialTarget>
 
         {/* Quick Start */}
         <TouchableOpacity style={styles.quickStartBtn} onPress={handleBlindWorkout} activeOpacity={0.8}>
