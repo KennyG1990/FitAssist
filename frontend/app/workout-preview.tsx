@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
   },
   timingSubtitle: {
     fontSize: 11,
-    marginBottom: 14,
+    marginBottom: 12,
     fontStyle: 'italic',
   },
   sectionHeader: {
@@ -573,45 +573,53 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginBottom: 4,
   },
-  timingGrid: {
+  timingRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 6,
-  },
-  timingBlock: {
     alignItems: 'center',
-    flex: 1,
-    gap: 4,
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  timingLabel: {
-    fontSize: 11,
+  timingRowLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  timingRowLabel: {
+    fontSize: 15,
     fontWeight: '500',
   },
-  timingStepper: {
+  timingRowStepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 2,
+    gap: 10,
+  },
+  timingRowValue: {
+    fontSize: 18,
+    fontWeight: '800',
+    minWidth: 52,
+    textAlign: 'center',
   },
   stepperBtn: {
-    width: 26,
-    height: 26,
-    borderRadius: 6,
+    width: 34,
+    height: 34,
+    borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepperBtnText: {
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: '700',
-    lineHeight: 20,
+    lineHeight: 24,
   },
-  stepperValue: {
-    fontSize: 13,
-    fontWeight: '700',
-    minWidth: 32,
-    textAlign: 'center',
-  },
+  // Legacy columns kept for any remaining references
+  timingGrid: { flexDirection: 'row' },
+  timingBlock: { alignItems: 'center', flex: 1 },
+  timingLabel: { fontSize: 11 },
+  timingStepper: { flexDirection: 'row' },
+  stepperValue: { fontSize: 13, fontWeight: '700' },
   exercisesPanel: {
     marginTop: 12,
     borderTopWidth: 1,
