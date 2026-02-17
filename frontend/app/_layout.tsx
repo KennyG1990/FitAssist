@@ -5,6 +5,7 @@ import { useFonts } from 'expo-font';
 import { Ionicons } from '@expo/vector-icons';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { useThemeStore } from '../src/store/themeStore';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -13,6 +14,7 @@ export default function RootLayout() {
   const [loaded, error] = useFonts({
     ...Ionicons.font,
   });
+  const { loadTheme } = useThemeStore();
 
   useEffect(() => {
     if (error) throw error;
@@ -20,6 +22,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (loaded) {
+      loadTheme();
       SplashScreen.hideAsync();
     }
   }, [loaded]);
