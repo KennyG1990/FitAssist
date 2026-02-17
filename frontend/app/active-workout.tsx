@@ -218,6 +218,14 @@ export default function ActiveWorkout() {
   };
 
   const handleSkipExercise = () => {
+    // Record weight volume for main-phase exercises that have weight set
+    if (currentPhase === 'main' && !isResting) {
+      const w = parseFloat(customWeight);
+      const r = parseInt(customReps, 10);
+      if (!isNaN(w) && w > 0 && !isNaN(r) && r > 0) {
+        addWeightVolume(w, r);
+      }
+    }
     setMotivationalMessage(''); // Reset to get new message
     setLastMessageTime(0);
     nextExercise();
