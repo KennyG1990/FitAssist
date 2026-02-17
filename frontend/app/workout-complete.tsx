@@ -363,7 +363,6 @@ export default function WorkoutComplete() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121212',
   },
   confettiContainer: {
     position: 'absolute',
@@ -392,12 +391,9 @@ const styles = StyleSheet.create({
     width: 130,
     height: 130,
     borderRadius: 65,
-    backgroundColor: '#1E1E1E',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 4,
-    borderColor: '#FFE66D',
-    shadowColor: '#FFE66D',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.5,
     shadowRadius: 20,
@@ -410,22 +406,17 @@ const styles = StyleSheet.create({
   congratsText: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#FFFFFF',
     marginBottom: 6,
   },
   motivationText: {
     fontSize: 15,
-    color: '#666',
   },
-  // Reward Card - Main calorie/coin display
   rewardCard: {
-    backgroundColor: '#1E1E1E',
     borderRadius: 20,
     padding: 20,
     width: '100%',
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#2D2D2D',
   },
   rewardRow: {
     flexDirection: 'row',
@@ -447,16 +438,13 @@ const styles = StyleSheet.create({
   rewardValue: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#FF6B6B',
   },
   rewardLabel: {
     fontSize: 13,
-    color: '#888',
     marginTop: 2,
   },
   rewardDivider: {
     height: 1,
-    backgroundColor: '#2D2D2D',
     marginVertical: 8,
   },
   streakBonusRow: {
@@ -466,16 +454,13 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   streakBonusText: {
-    color: '#FFE66D',
     fontSize: 14,
     fontWeight: '600',
     marginLeft: 8,
   },
-  // Syncing state
   syncingCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E1E1E',
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderRadius: 16,
@@ -484,13 +469,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   syncingText: {
-    color: '#666',
     fontSize: 14,
     marginLeft: 10,
   },
-  // Stats
   statsCard: {
-    backgroundColor: '#1E1E1E',
     borderRadius: 20,
     padding: 20,
     width: '100%',
@@ -508,22 +490,17 @@ const styles = StyleSheet.create({
   statDivider: {
     width: 1,
     height: 50,
-    backgroundColor: '#2D2D2D',
   },
   statValue: {
     fontSize: 26,
     fontWeight: 'bold',
-    color: '#FFFFFF',
     marginTop: 6,
   },
   statLabel: {
     fontSize: 11,
-    color: '#666',
     marginTop: 4,
   },
-  // Muscles
   musclesCard: {
-    backgroundColor: '#1E1E1E',
     borderRadius: 16,
     padding: 16,
     width: '100%',
@@ -532,7 +509,6 @@ const styles = StyleSheet.create({
   musclesTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#4ECDC4',
     marginBottom: 12,
   },
   muscleTagsContainer: {
@@ -541,20 +517,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   muscleTag: {
-    backgroundColor: '#2D2D2D',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 14,
   },
   muscleTagText: {
-    color: '#CCCCCC',
     fontSize: 13,
   },
-  // Type badge
   typeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#4ECDC4',
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 20,
@@ -566,19 +538,15 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     fontSize: 14,
   },
-  // Balance card
   balanceCard: {
-    backgroundColor: '#1A1A2E',
     borderRadius: 16,
     padding: 16,
     width: '100%',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#FFD70033',
   },
   balanceLabel: {
     fontSize: 12,
-    color: '#888',
     marginBottom: 8,
   },
   balanceRow: {
@@ -588,32 +556,26 @@ const styles = StyleSheet.create({
   balanceValue: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#FFD700',
     marginLeft: 10,
   },
-  // Button
   buttonContainer: {
     padding: 20,
     gap: 10,
   },
   shareButton: {
-    backgroundColor: '#1E1E1E',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#4ECDC4',
     gap: 10,
   },
   shareButtonText: {
-    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
   },
   homeButton: {
-    backgroundColor: '#4ECDC4',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
