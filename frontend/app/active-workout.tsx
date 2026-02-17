@@ -430,16 +430,24 @@ export default function ActiveWorkout() {
             <Ionicons name="pause-circle-outline" size={64} color={colors.warning} />
             <Text style={[styles.restTitle, { color: colors.warning }]}>Rest</Text>
             <Text style={[styles.restSubtitle, { color: colors.textMuted }]}>Catch your breath!</Text>
+            <View style={[styles.restTimerAdjust, { backgroundColor: colors.surfaceLight }]}>
+              <Text style={[styles.adjustLabel, { color: colors.textMuted }]}>Rest Duration</Text>
+              <View style={styles.adjustStepper}>
+                <TouchableOpacity onPress={() => setCustomRestDuration(Math.max(5, customRestDuration - 5))} style={[styles.stepBtn, { borderColor: colors.border }]}>
+                  <Ionicons name="remove" size={16} color={colors.text} />
+                </TouchableOpacity>
+                <Text style={[styles.adjustValue, { color: colors.text }]}>{customRestDuration}s</Text>
+                <TouchableOpacity onPress={() => setCustomRestDuration(customRestDuration + 5)} style={[styles.stepBtn, { borderColor: colors.border }]}>
+                  <Ionicons name="add" size={16} color={colors.text} />
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
         )}
 
         {/* Timer */}
         <Timer
-          duration={
-            isResting
-              ? currentWorkout.timing.restDuration
-              : currentExercise.duration || currentWorkout.timing.workDuration
-          }
+          duration={isResting ? customRestDuration : customWorkDuration}
           timeRemaining={timeRemaining}
           isResting={isResting}
           isPaused={isPaused}
