@@ -397,7 +397,6 @@ function CreatePostModal({ visible, onClose, getToken, colors, onPostCreated }: 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121212',
   },
   content: {
     flex: 1,
@@ -414,7 +413,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#2D2D2D',
   },
   headerTitle: {
     fontSize: 20,
