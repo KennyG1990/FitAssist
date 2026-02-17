@@ -23,7 +23,6 @@ import {
   MuscleGroup,
 } from '../../src/data/exerciseDatabase';
 import { useTutorialStore } from '../../src/store/tutorialStore';
-import { TutorialTarget } from '../../src/components/tutorial/TutorialTarget';
 import TutorialOverlay from '../../src/components/tutorial/TutorialOverlay';
 import { useThemeStore } from '../../src/store/themeStore';
 import { useAuth } from '../../src/context/AuthContext';
