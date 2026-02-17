@@ -500,10 +500,10 @@ class TestSocialRegression:
         assert response.status_code == 200, f"Failed: {response.text}"
         
         data = response.json()
-        assert "posts" in data
-        assert isinstance(data["posts"], list)
+        # Feed returns a list directly
+        assert isinstance(data, list), f"Expected list, got {type(data)}"
         
-        print(f"✓ Social feed working: {len(data['posts'])} posts")
+        print(f"✓ Social feed working: {len(data)} posts")
 
 
 class TestPlannerRegression:
