@@ -63,9 +63,6 @@ export default function Notebook() {
     <View style={[styles.container, { paddingTop: insets.top, backgroundColor: colors.background }]}>
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
-        </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>Fitness Notebook</Text>
         <TouchableOpacity onPress={() => setShowAddLift(true)} style={styles.addLiftBtn}>
           <Ionicons name="add" size={24} color="#4ECDC4" />
