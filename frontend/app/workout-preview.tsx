@@ -547,44 +547,57 @@ const styles = StyleSheet.create({
   },
   timingSection: {
     borderRadius: 12,
-    padding: 14,
+    padding: 16,
     marginBottom: 20,
   },
+  timingSubtitle: {
+    fontSize: 11,
+    marginBottom: 14,
+    fontStyle: 'italic',
+  },
   sectionHeader: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginBottom: 12,
+    fontSize: 15,
+    fontWeight: '700',
+    marginBottom: 4,
   },
   timingGrid: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    gap: 6,
   },
-  timingItem: {
+  timingBlock: {
     alignItems: 'center',
     flex: 1,
+    gap: 4,
   },
   timingLabel: {
     fontSize: 11,
-    marginTop: 4,
-  },
-  timingValue: {
-    fontSize: 13,
-    fontWeight: 'bold',
-    marginTop: 2,
+    fontWeight: '500',
   },
   timingStepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
-    gap: 2,
+    gap: 4,
+    marginTop: 2,
   },
-  tinyStepBtn: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+  stepperBtn: {
+    width: 26,
+    height: 26,
+    borderRadius: 6,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  stepperBtnText: {
+    fontSize: 16,
+    fontWeight: '700',
+    lineHeight: 20,
+  },
+  stepperValue: {
+    fontSize: 13,
+    fontWeight: '700',
+    minWidth: 32,
+    textAlign: 'center',
   },
   exercisesPanel: {
     marginTop: 12,
