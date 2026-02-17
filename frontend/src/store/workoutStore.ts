@@ -114,6 +114,10 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
   currentPhase: 'warmup',
   timeRemaining: 0,
   isResting: false,
+  totalWeightVolume: 0,
+
+  addWeightVolume: (weightKg, reps) =>
+    set((state) => ({ totalWeightVolume: state.totalWeightVolume + weightKg * reps })),
 
   setSelectedMuscleGroups: (groups) => set({ selectedMuscleGroups: groups }),
   setUserEquipment: (equipment) => set({ userEquipment: equipment }),
