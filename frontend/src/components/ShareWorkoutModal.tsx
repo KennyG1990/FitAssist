@@ -141,7 +141,7 @@ export default function ShareWorkoutModal({
     postContent += `\u{1F4CA} Intensity: ${intensity.charAt(0).toUpperCase() + intensity.slice(1)}\n`;
     if (caloriesBurned) postContent += `\u{1F525} Calories: ~${caloriesBurned} cal\n`;
     if (coinsEarned) postContent += `\u{1FA99} Earned: +${coinsEarned} FitCoins\n`;
-    postContent += `\n\u{1F3CB} Exercises:\n${exerciseList}\n`;
+    postContent += `\n\u{1F3CB} Exercises:\n${exerciseNames}\n`;
     if (caption.trim()) postContent += `\n${caption.trim()}\n`;
     postContent += `\n${selectedTags.join(' ')}`;
 
