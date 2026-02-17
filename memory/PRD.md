@@ -1,88 +1,91 @@
 # FitAssist - Personal Exercise Assistant PRD
 
 ## Product Overview
-FitAssist is a React Native (Expo) mobile application designed to generate personalized workouts, track progress, and provide nutritional advice. It functions as a complete offline exercise assistant with social/gamification features.
-
-## Core Features
-
-### 1. Workout Generation
-- Customizable workouts by body parts, intensity, and duration
-- **Expandable Muscle Group Selector**: 3 body categories (Upper Body, Core, Lower Body) that expand to show individual muscle group chips for fine-grained targeting
-- "Blind Workout" mode for one-tap random generation
-- Extensive exercise database with stick figure visualizations
-
-### 2. Weekly Planner
-- Auto-generated weekly schedules based on fitness goals
-- Manual customization of rest days and workout types
-- Calendar integration for export
-
-### 3. User Profile & Personalization
-- Biometrics: Height, Weight, Age, Gender for BMI and calorie calculations
-- Dietary Preferences: Vegan, Vegetarian, Pescatarian, Omnivore
-- Fitness goals affect workout intensity and nutritional targets
-
-### 4. Active Workout Mode
-- Visual timer with audio cues
-- Next exercise previews, rest timers
-
-### 5. Progress Tracking
-- Workout history logging
-- Weight history and consistency tracking
-
-### 6. Social & Gamification
-- Community feed for sharing workouts
-- FitCoins earned based on calorie burn
-- Workout streaks with 7-day milestone bonuses
-- Fitness Notebook for tracking personal records
-- Share workouts from completion screen and history
-
-### 7. Recovery Tracking
-- T-pose body recovery map (SVG) showing muscle group recovery status
-- Color-coded: Fresh (dark), Ready (teal), Moderate (yellow), Rest (red)
-- Recovery advice based on muscle group status
-
-### 8. Theme System
-- Dark/Light mode toggle (partially implemented)
+FitAssist is a React Native (Expo) mobile app — a complete fitness ecosystem with AI-driven workout generation, social features, gamification, Spotify integration, and progressive overload tracking.
 
 ## Technical Stack
 - **Frontend**: React Native, Expo, TypeScript, Zustand, expo-router (tab navigation)
-- **Backend**: Python, FastAPI, MongoDB
+- **Backend**: Python, FastAPI, MongoDB, Spotipy
 - **State**: Zustand stores + AsyncStorage (offline-first)
 - **Navigation**: Bottom tab bar (Home, Community, Notebook, Profile)
 
-## What's Been Implemented
+## Implemented Features
 
-### Feb 2026 - Expandable Muscle Group Selector
-- Category buttons (Upper Body, Core, Lower Body) now expand on tap to reveal individual muscle group chips
-- Each chip can be toggled independently for fine-grained workout targeting
-- "Select All" / "Clear All" button in each expanded panel
-- Category button shows selection count (e.g., "9/11") with partial/full state indicators
-- Smooth LayoutAnimation for expand/collapse transitions
+### Core
+- Workout generation by body parts, intensity, duration
+- Expandable muscle group selector (fine-tune individual muscles)
+- Active workout mode with timer, rest periods
+- Workout history logging
 
-### Feb 2026 - Body Map & Calorie Improvements
-- Body Map redesigned with anatomically-correct SVG using smooth bezier curves
+### Gamification & Progression
+- **FitCoins**: Calorie-based rewards (MET formula with EPOC, age/gender adjustments)
+- **Streaks**: Consecutive workout days with milestone bonuses
+- **Badges & Milestones**: 15 badges across 6 categories (milestone, streak, calorie, coins, strength, variety, special). Auto-awarded on workout completion.
+- **Leaderboard**: Ranked by FitCoins, streak, or total workouts
+- **Progressive Overload**: Log sets (weight/reps), get AI suggestions for next session. Tracks PRs.
+
+### Social
+- Community feed with workout sharing
+- Like/Kudos on posts
+- Friend system
+
+### Recovery & Planning
+- T-pose body recovery map (anatomically-correct SVG, color-coded)
+- Daily readiness score
+- 30-day activity heatmap
+
+### Integrations
+- **Spotify**: OAuth connection, playback control, energy-based song recommendations per workout type
+- **Equipment Profiling**: 12 equipment types, workouts adapt to available gear
+
+### Personalization
+- User profile (age, weight, height, gender, dietary prefs, fitness goals)
+- Daily nutrition targets (calories, protein, carbs, fats)
+- Dark/light mode (partially implemented)
+
+## Architecture
+```
+/app
+├── backend/
+│   ├── routes/
+│   │   ├── auth_routes.py
+│   │   ├── social_routes.py
+│   │   ├── workout_routes.py
+│   │   ├── gamification_routes.py  (badges, leaderboard, equipment, overload)
+│   │   └── spotify_routes.py       (OAuth, playback, recommendations)
+│   ├── models.py, auth.py, server.py
+└── frontend/
+    ├── app/
+    │   ├── (tabs)/ (Home, Community, Notebook, Profile)
+    │   ├── badges.tsx, equipment.tsx, leaderboard.tsx, spotify.tsx
+    │   ├── fitness-notebook.tsx, workout-complete.tsx, active-workout.tsx
+    ├── src/components/ (BodyMap, ShareWorkoutModal, SettingsModal...)
+    └── src/store/ (profileStore, workoutStore, themeStore, notebookStore...)
+```
+
+## What Was Built (Feb 2026 - Current Session)
+- Body Map SVG redesign (natural anatomy)
 - MET-based calorie calculation (backend + frontend aligned)
-- Formula: MET x weight x duration_hours + EPOC + age/gender adjustments
-- Frontend sends user profile (weight, age, gender) to backend for personalized estimates
-- 17/17 backend tests pass
-
-### Previous Session
-- Tab-based navigation, FitCoins, streaks, Fitness Notebook
-- Dark/Light mode system (partially applied)
-- Workout sharing, Android crash fix
+- Expandable muscle group selector
+- Badge system (15 badges, auto-awarding)
+- Leaderboard (3 metrics)
+- Equipment profiling (12 types)
+- Progressive overload tracking (log sets, PR detection, suggestions)
+- Spotify integration (OAuth, playback control, energy-matched recommendations)
+- Quick links from Profile to all new screens
+- **45/45 backend tests passing**
 
 ## Prioritized Backlog
 
-### P1 - Upcoming
-- Complete dark/light theme across all components
-- Visual workout sharing (generate graphics for posts)
-- AI hashtag suggestions for ShareWorkoutModal
+### P1 - Next
+- Complete dark/light theme across all screens
+- Visual workout sharing (graphical posts)
 - Fitness Notebook expansion (custom exercises)
+- Surface progressive overload suggestions during active workout
 
 ### P2 - Future
-- "High-five"/like feature on community posts
-- Monthly badges and milestone tracking
-- Real payment provider (replace mocked subscription)
-- Workout planner/calendar feature
+- Computer vision form correction
+- Monthly badges and long-term milestones
+- Real subscription/monetization (replace mocked)
+- Workout planner/calendar
 - Fix intermittent "Web server returned an unknown error"
-- Clean up ESLint hook dependency warnings
