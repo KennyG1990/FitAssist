@@ -8,26 +8,27 @@ import { useThemeStore } from '../../src/store/themeStore';
 
 export default function CommunityScreen() {
   const { user, getToken } = useAuth();
+  const { colors } = useThemeStore();
   const [activeTab, setActiveTab] = useState<'feed' | 'friends' | 'find'>('feed');
   const [showCreatePost, setShowCreatePost] = useState(false);
   const [refreshFeedTrigger, setRefreshFeedTrigger] = useState(0);
 
   if (!user) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={[styles.header, { borderBottomColor: colors.border }]}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+            <Ionicons name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Community</Text>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>Community</Text>
           <View style={{ width: 24 }} />
         </View>
         <View style={styles.centerContent}>
-          <Ionicons name="people-outline" size={64} color="#666" />
-          <Text style={styles.loginTitle}>Join the Community</Text>
-          <Text style={styles.loginSubtitle}>Sign in to find friends, share progress, and compete!</Text>
+          <Ionicons name="people-outline" size={64} color={colors.textMuted} />
+          <Text style={[styles.loginTitle, { color: colors.text }]}>Join the Community</Text>
+          <Text style={[styles.loginSubtitle, { color: colors.textMuted }]}>Sign in to find friends, share progress, and compete!</Text>
           <TouchableOpacity 
-            style={styles.loginButton}
+            style={[styles.loginButton, { backgroundColor: colors.accent }]}
             onPress={() => router.push('/auth/login' as any)}
           >
             <Text style={styles.loginButtonText}>Sign In</Text>
@@ -38,48 +39,49 @@ export default function CommunityScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[styles.header, { borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Community</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>Community</Text>
         <TouchableOpacity onPress={() => setShowCreatePost(true)}>
-             <Ionicons name="create-outline" size={24} color="#4ECDC4" />
+             <Ionicons name="create-outline" size={24} color={colors.accent} />
         </TouchableOpacity>
       </View>
 
-      <View style={styles.tabs}>
+      <View style={[styles.tabs, { borderBottomColor: colors.border }]}>
         <TouchableOpacity 
           style={[styles.tab, activeTab === 'feed' && styles.activeTab]}
           onPress={() => setActiveTab('feed')}
         >
-          <Text style={[styles.tabText, activeTab === 'feed' && styles.activeTabText]}>Feed</Text>
+          <Text style={[styles.tabText, { color: colors.textMuted }, activeTab === 'feed' && { color: colors.accent }]}>Feed</Text>
         </TouchableOpacity>
         <TouchableOpacity 
           style={[styles.tab, activeTab === 'friends' && styles.activeTab]}
           onPress={() => setActiveTab('friends')}
         >
-          <Text style={[styles.tabText, activeTab === 'friends' && styles.activeTabText]}>Friends</Text>
+          <Text style={[styles.tabText, { color: colors.textMuted }, activeTab === 'friends' && { color: colors.accent }]}>Friends</Text>
         </TouchableOpacity>
         <TouchableOpacity 
           style={[styles.tab, activeTab === 'find' && styles.activeTab]}
           onPress={() => setActiveTab('find')}
         >
-          <Text style={[styles.tabText, activeTab === 'find' && styles.activeTabText]}>Find</Text>
+          <Text style={[styles.tabText, { color: colors.textMuted }, activeTab === 'find' && { color: colors.accent }]}>Find</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.content}>
-        {activeTab === 'feed' && <FeedList getToken={getToken} refreshTrigger={refreshFeedTrigger} />}
-        {activeTab === 'friends' && <FriendsList getToken={getToken} />}
-        {activeTab === 'find' && <FindPeople getToken={getToken} />}
+        {activeTab === 'feed' && <FeedList getToken={getToken} refreshTrigger={refreshFeedTrigger} colors={colors} />}
+        {activeTab === 'friends' && <FriendsList getToken={getToken} colors={colors} />}
+        {activeTab === 'find' && <FindPeople getToken={getToken} colors={colors} />}
       </View>
       
       <CreatePostModal 
         visible={showCreatePost} 
         onClose={() => setShowCreatePost(false)} 
         getToken={getToken}
+        colors={colors}
         onPostCreated={() => {
             setShowCreatePost(false);
             setRefreshFeedTrigger(prev => prev + 1);
