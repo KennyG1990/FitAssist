@@ -39,6 +39,7 @@ const STEPS = [
 
 export default function TutorialOverlay() {
   const { isActive, currentStep, nextStep, prevStep, stopTutorial } = useTutorialStore();
+  const insets = useSafeAreaInsets();
 
   if (!isActive) return null;
 
