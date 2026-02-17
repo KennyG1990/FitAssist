@@ -165,6 +165,47 @@ function FeedList({ getToken, refreshTrigger, colors }: { getToken: any, refresh
                             <Text style={[styles.timestamp, { color: colors.textMuted }]}>{new Date(item.created_at).toLocaleDateString()}</Text>
                         </View>
                     </View>
+
+                    {/* Visual Workout Card */}
+                    {item.workout_data ? (
+                      <View style={[feedStyles.workoutSummary, { backgroundColor: colors.surfaceLight, borderColor: colors.border }]}>
+                        <View style={feedStyles.summaryHeader}>
+                          <Text style={[feedStyles.summaryType, { color: colors.accent }]}>{item.workout_data.workout_type?.toUpperCase()}</Text>
+                          <Text style={[feedStyles.summaryDuration, { color: colors.textMuted }]}>{item.workout_data.duration} min</Text>
+                        </View>
+                        <View style={feedStyles.summaryStats}>
+                          {item.workout_data.calories_burned > 0 && (
+                            <View style={feedStyles.summaryStatItem}>
+                              <Ionicons name="flame" size={14} color={colors.danger} />
+                              <Text style={[feedStyles.summaryStatVal, { color: colors.text }]}>{item.workout_data.calories_burned}</Text>
+                              <Text style={[feedStyles.summaryStatLabel, { color: colors.textMuted }]}>cal</Text>
+                            </View>
+                          )}
+                          <View style={feedStyles.summaryStatItem}>
+                            <Ionicons name="barbell" size={14} color={colors.accent} />
+                            <Text style={[feedStyles.summaryStatVal, { color: colors.text }]}>{item.workout_data.exercise_count}</Text>
+                            <Text style={[feedStyles.summaryStatLabel, { color: colors.textMuted }]}>exercises</Text>
+                          </View>
+                          {item.workout_data.coins_earned > 0 && (
+                            <View style={feedStyles.summaryStatItem}>
+                              <Ionicons name="cash" size={14} color={colors.coin} />
+                              <Text style={[feedStyles.summaryStatVal, { color: colors.text }]}>+{item.workout_data.coins_earned}</Text>
+                              <Text style={[feedStyles.summaryStatLabel, { color: colors.textMuted }]}>coins</Text>
+                            </View>
+                          )}
+                        </View>
+                        {item.workout_data.muscle_groups?.length > 0 && (
+                          <View style={feedStyles.summaryMuscles}>
+                            {item.workout_data.muscle_groups.slice(0, 4).map((mg: string) => (
+                              <View key={mg} style={[feedStyles.summaryChip, { backgroundColor: colors.surface }]}>
+                                <Text style={[feedStyles.summaryChipText, { color: colors.textSecondary }]}>{mg}</Text>
+                              </View>
+                            ))}
+                          </View>
+                        )}
+                      </View>
+                    ) : null}
+
                     <Text style={[styles.postContent, { color: colors.text }]}>{item.content}</Text>
                     <View style={styles.postActions}>
                         <TouchableOpacity 
