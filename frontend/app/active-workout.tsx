@@ -74,6 +74,19 @@ export default function ActiveWorkout() {
     loadProfile();
   }, []);
 
+  // Reset custom values when exercise changes
+  useEffect(() => {
+    if (!currentWorkout || !isWorkoutActive) return;
+    const exercises = currentWorkout[currentPhase];
+    const exercise = exercises[currentExerciseIndex];
+    if (exercise) {
+      setCustomReps(exercise.reps || '');
+      setCustomWeight('');
+      setCustomWorkDuration(exercise.duration || currentWorkout.timing.workDuration);
+      setCustomRestDuration(currentWorkout.timing.restDuration);
+    }
+  }, [currentPhase, currentExerciseIndex, currentWorkout, isWorkoutActive]);
+
   // Redirect if no active workout
   useEffect(() => {
     if (!currentWorkout || !isWorkoutActive) {
