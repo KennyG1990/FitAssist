@@ -188,31 +188,44 @@ async def get_recommendations(
     limit: int = 20,
     current_user: UserInDB = Depends(get_current_user),
 ):
-    """Get workout-energy-matched song recommendations."""
+    """Get workout-energy-matched song recommendations via search."""
     sp = await get_spotify_client(current_user.username)
     profile = ENERGY_PROFILES.get(workout_type.lower(), ENERGY_PROFILES["strength"])
 
+    # Spotify deprecated /v1/recommendations. Use search with workout-themed queries.
+    SEARCH_QUERIES: dict = {
+        "hiit": ["hiit workout", "high energy workout mix", "gym beast mode"],
+        "cardio": ["cardio workout", "running music", "dance workout"],
+        "interval": ["interval training music", "EDM workout", "high energy electronic"],
+        "power": ["power lifting music", "heavy workout", "metal gym"],
+        "strength": ["gym motivation", "hip hop workout", "lifting music"],
+        "mobility": ["yoga music", "stretching chill", "relaxing ambient"],
+    }
+    queries = SEARCH_QUERIES.get(workout_type.lower(), SEARCH_QUERIES["strength"])
+
     try:
-        results = sp.recommendations(
-            seed_genres=profile["genres"][:2],
-            limit=limit,
-            target_energy=profile["target_energy"],
-            min_tempo=profile["min_tempo"],
-            max_tempo=profile["max_tempo"],
-            target_valence=profile["target_valence"],
-        )
         tracks = []
-        for t in results.get("tracks", []):
-            tracks.append({
-                "id": t["id"],
-                "name": t["name"],
-                "artist": ", ".join(a["name"] for a in t["artists"]),
-                "album_art": t["album"]["images"][0]["url"] if t["album"]["images"] else None,
-                "uri": t["uri"],
-                "duration_ms": t["duration_ms"],
-                "preview_url": t.get("preview_url"),
-            })
-        return {"tracks": tracks, "workout_type": workout_type, "energy": profile["target_energy"]}
+        seen_ids = set()
+        per_query = max(limit // len(queries), 5)
+
+        for q in queries:
+            results = sp.search(q=q, type="track", limit=per_query)
+            for t in results.get("tracks", {}).get("items", []):
+                if t["id"] not in seen_ids:
+                    seen_ids.add(t["id"])
+                    tracks.append({
+                        "id": t["id"],
+                        "name": t["name"],
+                        "artist": ", ".join(a["name"] for a in t["artists"]),
+                        "album_art": t["album"]["images"][0]["url"] if t["album"]["images"] else None,
+                        "uri": t["uri"],
+                        "duration_ms": t["duration_ms"],
+                        "preview_url": t.get("preview_url"),
+                    })
+            if len(tracks) >= limit:
+                break
+
+        return {"tracks": tracks[:limit], "workout_type": workout_type, "energy": profile["target_energy"]}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
