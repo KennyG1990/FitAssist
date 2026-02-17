@@ -177,43 +177,43 @@ export default function ShareWorkoutModal({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <View style={styles.modal}>
+        <View style={[styles.modal, { backgroundColor: colors.background }]}>
           <View style={styles.header}>
-            <Text style={styles.title}>Share Workout</Text>
+            <Text style={[styles.title, { color: colors.text }]}>Share Workout</Text>
             <TouchableOpacity onPress={onClose}>
-              <Ionicons name="close" size={24} color="#FFFFFF" />
+              <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
 
           <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
             {/* Workout Visual Card */}
-            <View style={styles.workoutCard}>
+            <View style={[styles.workoutCard, { backgroundColor: colors.surface }]}>
               <View style={styles.cardHeader}>
-                <View style={styles.typeChip}>
+                <View style={[styles.typeChip, { backgroundColor: colors.accent }]}>
                   <Text style={styles.typeChipText}>{workoutType.toUpperCase()}</Text>
                 </View>
-                <Text style={styles.cardDuration}>{duration} min</Text>
+                <Text style={[styles.cardDuration, { color: colors.textMuted }]}>{duration} min</Text>
               </View>
 
               {/* Stats Row */}
               <View style={styles.cardStats}>
                 {caloriesBurned ? (
                   <View style={styles.cardStatItem}>
-                    <Ionicons name="flame" size={18} color="#FF6B6B" />
-                    <Text style={styles.cardStatValue}>{caloriesBurned}</Text>
-                    <Text style={styles.cardStatLabel}>cal</Text>
+                    <Ionicons name="flame" size={18} color={colors.danger} />
+                    <Text style={[styles.cardStatValue, { color: colors.text }]}>{caloriesBurned}</Text>
+                    <Text style={[styles.cardStatLabel, { color: colors.textMuted }]}>cal</Text>
                   </View>
                 ) : null}
                 <View style={styles.cardStatItem}>
-                  <Ionicons name="barbell" size={18} color="#4ECDC4" />
-                  <Text style={styles.cardStatValue}>{allExercises.length}</Text>
-                  <Text style={styles.cardStatLabel}>exercises</Text>
+                  <Ionicons name="barbell" size={18} color={colors.accent} />
+                  <Text style={[styles.cardStatValue, { color: colors.text }]}>{allExercises.length}</Text>
+                  <Text style={[styles.cardStatLabel, { color: colors.textMuted }]}>exercises</Text>
                 </View>
                 {coinsEarned ? (
                   <View style={styles.cardStatItem}>
-                    <Ionicons name="cash" size={18} color="#FFD700" />
-                    <Text style={styles.cardStatValue}>+{coinsEarned}</Text>
-                    <Text style={styles.cardStatLabel}>coins</Text>
+                    <Ionicons name="cash" size={18} color={colors.coin} />
+                    <Text style={[styles.cardStatValue, { color: colors.text }]}>+{coinsEarned}</Text>
+                    <Text style={[styles.cardStatLabel, { color: colors.textMuted }]}>coins</Text>
                   </View>
                 ) : null}
               </View>
@@ -221,8 +221,8 @@ export default function ShareWorkoutModal({
               {/* Muscle Groups */}
               <View style={styles.muscleRow}>
                 {muscleGroups.slice(0, 5).map((mg) => (
-                  <View key={mg} style={styles.muscleChip}>
-                    <Text style={styles.muscleChipText}>
+                  <View key={mg} style={[styles.muscleChip, { backgroundColor: colors.surfaceLight }]}>
+                    <Text style={[styles.muscleChipText, { color: colors.textSecondary }]}>
                       {MUSCLE_GROUP_DISPLAY[mg]?.name || mg}
                     </Text>
                   </View>
@@ -233,30 +233,30 @@ export default function ShareWorkoutModal({
               <View style={styles.exerciseSection}>
                 {workout ? (
                   <>
-                    <Text style={styles.phaseLabel}>Warm Up</Text>
+                    <Text style={[styles.phaseLabel, { color: colors.warning }]}>Warm Up</Text>
                     {workout.warmup.map((ex, i) => (
-                      <Text key={`w-${i}`} style={styles.exerciseName}>
+                      <Text key={`w-${i}`} style={[styles.exerciseName, { color: colors.textSecondary }]}>
                         {ex.name}
                       </Text>
                     ))}
-                    <Text style={[styles.phaseLabel, { color: '#4ECDC4' }]}>Main Workout</Text>
+                    <Text style={[styles.phaseLabel, { color: colors.accent }]}>Main Workout</Text>
                     {workout.main.map((ex, i) => (
-                      <Text key={`m-${i}`} style={styles.exerciseName}>
+                      <Text key={`m-${i}`} style={[styles.exerciseName, { color: colors.textSecondary }]}>
                         {ex.name}
                       </Text>
                     ))}
                     <Text style={[styles.phaseLabel, { color: '#5DADE2' }]}>Cool Down</Text>
                     {workout.cooldown.map((ex, i) => (
-                      <Text key={`c-${i}`} style={styles.exerciseName}>
+                      <Text key={`c-${i}`} style={[styles.exerciseName, { color: colors.textSecondary }]}>
                         {ex.name}
                       </Text>
                     ))}
                   </>
                 ) : exercises && exercises.length > 0 ? (
                   <>
-                    <Text style={[styles.phaseLabel, { color: '#4ECDC4' }]}>Exercises</Text>
+                    <Text style={[styles.phaseLabel, { color: colors.accent }]}>Exercises</Text>
                     {exercises.map((ex, i) => (
-                      <Text key={`e-${i}`} style={styles.exerciseName}>
+                      <Text key={`e-${i}`} style={[styles.exerciseName, { color: colors.textSecondary }]}>
                         {ex.name}
                       </Text>
                     ))}
@@ -267,13 +267,13 @@ export default function ShareWorkoutModal({
 
             {/* Caption */}
             <View style={styles.captionSection}>
-              <Text style={styles.sectionLabel}>Add a comment</Text>
+              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>Add a comment</Text>
               <TextInput
-                style={styles.captionInput}
+                style={[styles.captionInput, { backgroundColor: colors.surface, color: colors.text, borderColor: colors.border }]}
                 value={caption}
                 onChangeText={setCaption}
                 placeholder="How was your workout?"
-                placeholderTextColor="#666"
+                placeholderTextColor={colors.textMuted}
                 multiline
                 numberOfLines={3}
               />
@@ -281,21 +281,23 @@ export default function ShareWorkoutModal({
 
             {/* Hashtags */}
             <View style={styles.tagsSection}>
-              <Text style={styles.sectionLabel}>Suggested Hashtags</Text>
+              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>Suggested Hashtags</Text>
               <View style={styles.tagsContainer}>
                 {suggestedTags.map((tag) => (
                   <TouchableOpacity
                     key={tag}
                     style={[
                       styles.tagChip,
-                      selectedTags.includes(tag) && styles.tagChipSelected,
+                      { borderColor: colors.border },
+                      selectedTags.includes(tag) && { backgroundColor: colors.accent, borderColor: colors.accent },
                     ]}
                     onPress={() => toggleTag(tag)}
                   >
                     <Text
                       style={[
                         styles.tagText,
-                        selectedTags.includes(tag) && styles.tagTextSelected,
+                        { color: colors.textMuted },
+                        selectedTags.includes(tag) && { color: '#121212' },
                       ]}
                     >
                       {tag}
@@ -308,7 +310,7 @@ export default function ShareWorkoutModal({
 
           {/* Share Button */}
           <TouchableOpacity
-            style={[styles.shareButton, loading && { opacity: 0.7 }]}
+            style={[styles.shareButton, { backgroundColor: colors.accent }, loading && { opacity: 0.7 }]}
             onPress={handleShare}
             disabled={loading}
           >
