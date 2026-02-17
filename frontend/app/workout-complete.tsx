@@ -351,19 +351,19 @@ const styles = StyleSheet.create({
     height: 10,
     borderRadius: 2,
   },
-  content: {
-    flex: 1,
+  scrollContent: {
     alignItems: 'center',
-    justifyContent: 'center',
     paddingHorizontal: 20,
+    paddingTop: 40,
+    paddingBottom: 20,
   },
   trophyContainer: {
     marginBottom: 24,
   },
   trophyCircle: {
-    width: 150,
-    height: 150,
-    borderRadius: 75,
+    width: 130,
+    height: 130,
+    borderRadius: 65,
     backgroundColor: '#1E1E1E',
     justifyContent: 'center',
     alignItems: 'center',
@@ -377,24 +377,96 @@ const styles = StyleSheet.create({
   },
   textContainer: {
     alignItems: 'center',
-    marginBottom: 32,
+    marginBottom: 24,
   },
   congratsText: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   motivationText: {
-    fontSize: 16,
+    fontSize: 15,
     color: '#666',
   },
+  // Reward Card - Main calorie/coin display
+  rewardCard: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 20,
+    padding: 20,
+    width: '100%',
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#2D2D2D',
+  },
+  rewardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  rewardIconCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#2D1515',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  rewardInfo: {
+    flex: 1,
+  },
+  rewardValue: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#FF6B6B',
+  },
+  rewardLabel: {
+    fontSize: 13,
+    color: '#888',
+    marginTop: 2,
+  },
+  rewardDivider: {
+    height: 1,
+    backgroundColor: '#2D2D2D',
+    marginVertical: 8,
+  },
+  streakBonusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 8,
+  },
+  streakBonusText: {
+    color: '#FFE66D',
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 8,
+  },
+  // Syncing state
+  syncingCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1E1E1E',
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderRadius: 16,
+    marginBottom: 16,
+    width: '100%',
+    justifyContent: 'center',
+  },
+  syncingText: {
+    color: '#666',
+    fontSize: 14,
+    marginLeft: 10,
+  },
+  // Stats
   statsCard: {
     backgroundColor: '#1E1E1E',
     borderRadius: 20,
     padding: 20,
     width: '100%',
-    marginBottom: 20,
+    marginBottom: 16,
   },
   statsRow: {
     flexDirection: 'row',
@@ -411,16 +483,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#2D2D2D',
   },
   statValue: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginTop: 8,
+    marginTop: 6,
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#666',
     marginTop: 4,
   },
+  // Muscles
   musclesCard: {
     backgroundColor: '#1E1E1E',
     borderRadius: 16,
@@ -445,27 +518,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 14,
   },
-  coinsBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#1E1E1E',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 25,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: '#FFD700',
-  },
-  coinsText: {
-    color: '#FFD700',
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginLeft: 8,
-  },
   muscleTagText: {
     color: '#CCCCCC',
     fontSize: 13,
   },
+  // Type badge
   typeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -473,6 +530,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 20,
+    marginBottom: 16,
   },
   typeText: {
     color: '#121212',
@@ -480,6 +538,32 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     fontSize: 14,
   },
+  // Balance card
+  balanceCard: {
+    backgroundColor: '#1A1A2E',
+    borderRadius: 16,
+    padding: 16,
+    width: '100%',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#FFD70033',
+  },
+  balanceLabel: {
+    fontSize: 12,
+    color: '#888',
+    marginBottom: 8,
+  },
+  balanceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  balanceValue: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#FFD700',
+    marginLeft: 10,
+  },
+  // Button
   buttonContainer: {
     padding: 20,
   },
