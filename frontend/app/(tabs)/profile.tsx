@@ -907,20 +907,20 @@ export default function Profile() {
           {/* Quick Links - Features */}
           <View style={styles.quickLinksSection}>
             {[
-              { label: 'Badges', icon: 'ribbon' as const, route: '/badges', color: '#FFD700' },
-              { label: 'Equipment', icon: 'barbell' as const, route: '/equipment', color: '#4ECDC4' },
+              { label: 'Badges', icon: 'ribbon' as const, route: '/badges', color: colors.coin },
+              { label: 'Equipment', icon: 'barbell' as const, route: '/equipment', color: colors.accent },
               { label: 'Leaderboard', icon: 'trophy' as const, route: '/leaderboard', color: '#FF9F43' },
               { label: 'Spotify', icon: 'musical-notes' as const, route: '/spotify', color: '#1DB954' },
             ].map((link) => (
               <TouchableOpacity
                 key={link.label}
-                style={[styles.quickLinkCard, { backgroundColor: '#1E1E1E', borderColor: '#333' }]}
+                style={[styles.quickLinkCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
                 onPress={() => router.push(link.route as any)}
                 data-testid={`profile-link-${link.label.toLowerCase()}`}
               >
                 <Ionicons name={link.icon} size={22} color={link.color} />
-                <Text style={{ color: '#FFF', fontSize: 13, fontWeight: '600' }}>{link.label}</Text>
-                <Ionicons name="chevron-forward" size={16} color="#666" style={{ marginLeft: 'auto' }} />
+                <Text style={{ color: colors.text, fontSize: 13, fontWeight: '600' }}>{link.label}</Text>
+                <Ionicons name="chevron-forward" size={16} color={colors.textMuted} style={{ marginLeft: 'auto' }} />
               </TouchableOpacity>
             ))}
           </View>
