@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, ActivityIndicator, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useAuth } from '../src/context/AuthContext';
-import { useThemeStore } from '../src/store/themeStore';
-import { useWorkoutStore } from '../src/store/workoutStore';
+import { useAuth } from '../../src/context/AuthContext';
+import { useThemeStore } from '../../src/store/themeStore';
+import { useWorkoutStore } from '../../src/store/workoutStore';
 
 interface Track {
   id: string;
