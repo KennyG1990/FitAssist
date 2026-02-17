@@ -125,9 +125,12 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
   addWeightVolume: (weightKg, reps) =>
     set((state) => ({ totalWeightVolume: state.totalWeightVolume + weightKg * reps })),
 
-  setExerciseOverride: (exerciseId, reps, weight) =>
+  setExerciseOverride: (exerciseId, reps, weight, duration) =>
     set((state) => ({
-      exerciseOverrides: { ...state.exerciseOverrides, [exerciseId]: { reps, weight } },
+      exerciseOverrides: {
+        ...state.exerciseOverrides,
+        [exerciseId]: { reps, weight, ...(duration !== undefined ? { duration } : {}) },
+      },
     })),
 
   setSelectedMuscleGroups: (groups) => set({ selectedMuscleGroups: groups }),
