@@ -206,10 +206,10 @@ def test_profile_endpoint(token):
         log_test("Profile Connection", "FAIL", f"Connection error: {str(e)}")
         return False
 
-def test_workout_complete_endpoint(token):
-    """Test POST /api/workouts/complete endpoint"""
+def test_calorie_based_workout_complete_endpoint(token):
+    """Test POST /api/workouts/complete endpoint with calorie-based system"""
     print("=" * 60)
-    print("TESTING WORKOUT COMPLETE ENDPOINT")
+    print("TESTING CALORIE-BASED WORKOUT COMPLETE ENDPOINT")
     print("=" * 60)
     
     if not token:
@@ -232,54 +232,325 @@ def test_workout_complete_endpoint(token):
         initial_coins = initial_profile.get("fit_coins", 0)
         initial_streak = initial_profile.get("streak_days", 0)
         
-        # Complete workout
-        response = requests.post(
+        print(f"Initial state: {initial_coins} coins, {initial_streak} streak days")
+        
+        # Test Scenario A: Default/empty body
+        log_test("Test Scenario A", "INFO", "Testing default workout (empty body)")
+        response_a = requests.post(
             f"{BASE_URL}/workouts/complete",
+            json={},
             headers=headers,
             timeout=10
         )
         
-        log_test("Workout Complete Request", "PASS" if response.status_code == 200 else "FAIL",
-                f"Status: {response.status_code}, Response: {response.text[:200]}")
+        log_test("Default Workout Request", "PASS" if response_a.status_code == 200 else "FAIL",
+                f"Status: {response_a.status_code}, Response: {response_a.text[:300]}")
         
-        if response.status_code == 200:
+        if response_a.status_code == 200:
             try:
-                response_data = response.json()
+                data_a = response_a.json()
                 
-                # Check required fields
-                required_fields = ["username", "fit_coins", "streak_days"]
-                missing_fields = [field for field in required_fields if field not in response_data]
-                
-                if missing_fields:
-                    log_test("Workout Complete Response Structure", "FAIL", f"Missing fields: {missing_fields}")
+                # Check new response structure
+                if "user" in data_a and "workout_summary" in data_a:
+                    log_test("New Response Structure", "PASS", "Contains 'user' and 'workout_summary' keys")
+                    
+                    user_data = data_a["user"]
+                    summary_data = data_a["workout_summary"]
+                    
+                    # Check user data structure
+                    user_required = ["id", "username", "email", "fit_coins", "streak_days", "is_active"]
+                    user_missing = [field for field in user_required if field not in user_data]
+                    if user_missing:
+                        log_test("User Data Structure", "FAIL", f"Missing fields: {user_missing}")
+                        return False
+                    else:
+                        log_test("User Data Structure", "PASS", "All required user fields present")
+                    
+                    # Check workout summary structure
+                    summary_required = ["calories_burned", "coins_earned", "streak_bonus", "new_streak", "workout_type", "duration_minutes"]
+                    summary_missing = [field for field in summary_required if field not in summary_data]
+                    if summary_missing:
+                        log_test("Workout Summary Structure", "FAIL", f"Missing fields: {summary_missing}")
+                        return False
+                    else:
+                        log_test("Workout Summary Structure", "PASS", "All required summary fields present")
+                    
+                    # Check default values (30min strength intermediate)
+                    expected_duration = 30
+                    expected_type = "strength"
+                    
+                    if summary_data.get("duration_minutes") == expected_duration:
+                        log_test("Default Duration", "PASS", f"Duration is {expected_duration} minutes")
+                    else:
+                        log_test("Default Duration", "FAIL", f"Expected {expected_duration}, got {summary_data.get('duration_minutes')}")
+                    
+                    if summary_data.get("workout_type") == expected_type:
+                        log_test("Default Workout Type", "PASS", f"Type is {expected_type}")
+                    else:
+                        log_test("Default Workout Type", "FAIL", f"Expected {expected_type}, got {summary_data.get('workout_type')}")
+                    
+                    # Check calorie range (should be around 200-220 for 30min strength intermediate)
+                    calories = summary_data.get("calories_burned", 0)
+                    coins = summary_data.get("coins_earned", 0)
+                    
+                    if 150 <= calories <= 300:
+                        log_test("Default Calories Range", "PASS", f"Calories burned: {calories} (within expected range)")
+                    else:
+                        log_test("Default Calories Range", "WARN", f"Calories burned: {calories} (outside expected 150-300 range)")
+                    
+                    # Check coin range (should be ~14-15 for default)
+                    if 10 <= coins <= 25:
+                        log_test("Default Coins Range", "PASS", f"Coins earned: {coins} (within expected range)")
+                    else:
+                        log_test("Default Coins Range", "WARN", f"Coins earned: {coins} (outside expected 10-25 range)")
+                    
+                    # Check coins accumulation
+                    new_coins = user_data.get("fit_coins", 0)
+                    expected_new_coins = initial_coins + coins
+                    if new_coins == expected_new_coins:
+                        log_test("Coins Accumulation", "PASS", f"Coins correctly accumulated: {initial_coins} + {coins} = {new_coins}")
+                    else:
+                        log_test("Coins Accumulation", "FAIL", f"Expected {expected_new_coins}, got {new_coins}")
+                    
+                else:
+                    log_test("New Response Structure", "FAIL", "Missing 'user' or 'workout_summary' keys")
                     return False
                 
-                # Check coins were awarded (should be at least 10 more)
-                new_coins = response_data.get("fit_coins", 0)
-                if new_coins > initial_coins:
-                    log_test("Workout Complete Coins Award", "PASS", f"Coins increased from {initial_coins} to {new_coins}")
-                else:
-                    log_test("Workout Complete Coins Award", "FAIL", f"Coins not increased: {initial_coins} -> {new_coins}")
-                
-                # Check streak was updated
-                new_streak = response_data.get("streak_days", 0)
-                if new_streak >= initial_streak:
-                    log_test("Workout Complete Streak Update", "PASS", f"Streak updated from {initial_streak} to {new_streak}")
-                else:
-                    log_test("Workout Complete Streak Update", "FAIL", f"Streak decreased: {initial_streak} -> {new_streak}")
-                
-                log_test("Workout Complete Response Structure", "PASS", "All required fields present")
-                return True
+                # Update initial values for next tests
+                initial_coins = data_a["user"]["fit_coins"]
+                initial_streak = data_a["user"]["streak_days"]
                 
             except json.JSONDecodeError:
-                log_test("Workout Complete Response Parsing", "FAIL", "Invalid JSON response")
+                log_test("Default Workout Response Parsing", "FAIL", "Invalid JSON response")
                 return False
         else:
-            log_test("Workout Complete Request", "FAIL", f"Request failed: {response.text}")
+            log_test("Default Workout Request", "FAIL", f"Request failed: {response_a.text}")
             return False
-            
+        
+        # Test Scenario B: HIIT 45min advanced
+        log_test("Test Scenario B", "INFO", "Testing HIIT 45min advanced workout")
+        hiit_data = {
+            "duration_minutes": 45,
+            "workout_type": "hiit",
+            "intensity": "advanced",
+            "num_exercises": 8,
+            "muscle_groups_count": 5
+        }
+        
+        response_b = requests.post(
+            f"{BASE_URL}/workouts/complete",
+            json=hiit_data,
+            headers=headers,
+            timeout=10
+        )
+        
+        log_test("HIIT Advanced Request", "PASS" if response_b.status_code == 200 else "FAIL",
+                f"Status: {response_b.status_code}")
+        
+        if response_b.status_code == 200:
+            try:
+                data_b = response_b.json()
+                summary_b = data_b["workout_summary"]
+                
+                hiit_calories = summary_b.get("calories_burned", 0)
+                hiit_coins = summary_b.get("coins_earned", 0)
+                
+                # HIIT should burn more calories (~500-700)
+                if hiit_calories >= 400:
+                    log_test("HIIT Calories Check", "PASS", f"HIIT burned {hiit_calories} calories (high intensity)")
+                else:
+                    log_test("HIIT Calories Check", "WARN", f"HIIT burned {hiit_calories} calories (expected >400)")
+                
+                # Should earn more coins (~30-40+)
+                if hiit_coins >= 25:
+                    log_test("HIIT Coins Check", "PASS", f"HIIT earned {hiit_coins} coins (high reward)")
+                else:
+                    log_test("HIIT Coins Check", "WARN", f"HIIT earned {hiit_coins} coins (expected >25)")
+                
+                # Check workout type matches
+                if summary_b.get("workout_type") == "hiit":
+                    log_test("HIIT Type Check", "PASS", "Workout type correctly set to hiit")
+                else:
+                    log_test("HIIT Type Check", "FAIL", f"Expected hiit, got {summary_b.get('workout_type')}")
+                
+                initial_coins = data_b["user"]["fit_coins"]
+                
+            except json.JSONDecodeError:
+                log_test("HIIT Workout Response Parsing", "FAIL", "Invalid JSON response")
+                return False
+        else:
+            log_test("HIIT Advanced Request", "FAIL", f"Request failed: {response_b.text}")
+            return False
+        
+        # Test Scenario C: Mobility 15min beginner
+        log_test("Test Scenario C", "INFO", "Testing Mobility 15min beginner workout")
+        mobility_data = {
+            "duration_minutes": 15,
+            "workout_type": "mobility",
+            "intensity": "beginner",
+            "num_exercises": 3,
+            "muscle_groups_count": 2
+        }
+        
+        response_c = requests.post(
+            f"{BASE_URL}/workouts/complete",
+            json=mobility_data,
+            headers=headers,
+            timeout=10
+        )
+        
+        log_test("Mobility Beginner Request", "PASS" if response_c.status_code == 200 else "FAIL",
+                f"Status: {response_c.status_code}")
+        
+        if response_c.status_code == 200:
+            try:
+                data_c = response_c.json()
+                summary_c = data_c["workout_summary"]
+                
+                mobility_calories = summary_c.get("calories_burned", 0)
+                mobility_coins = summary_c.get("coins_earned", 0)
+                
+                # Mobility should burn fewer calories (~40-50)
+                if 20 <= mobility_calories <= 80:
+                    log_test("Mobility Calories Check", "PASS", f"Mobility burned {mobility_calories} calories (low intensity)")
+                else:
+                    log_test("Mobility Calories Check", "WARN", f"Mobility burned {mobility_calories} calories (expected 20-80)")
+                
+                # Should earn minimum 5 coins
+                if mobility_coins >= 5:
+                    log_test("Mobility Coins Minimum", "PASS", f"Mobility earned {mobility_coins} coins (minimum 5 enforced)")
+                else:
+                    log_test("Mobility Coins Minimum", "FAIL", f"Mobility earned {mobility_coins} coins (should be minimum 5)")
+                
+                initial_coins = data_c["user"]["fit_coins"]
+                
+            except json.JSONDecodeError:
+                log_test("Mobility Workout Response Parsing", "FAIL", "Invalid JSON response")
+                return False
+        else:
+            log_test("Mobility Beginner Request", "FAIL", f"Request failed: {response_c.text}")
+            return False
+        
+        # Test Scenario D: Same day streak test
+        log_test("Test Scenario D", "INFO", "Testing same day workout (streak should not increment)")
+        
+        response_d = requests.post(
+            f"{BASE_URL}/workouts/complete",
+            json={},
+            headers=headers,
+            timeout=10
+        )
+        
+        if response_d.status_code == 200:
+            try:
+                data_d = response_d.json()
+                current_streak = data_d["user"]["streak_days"]
+                
+                if current_streak == initial_streak:
+                    log_test("Same Day Streak Check", "PASS", f"Streak remained at {current_streak} (same day)")
+                else:
+                    log_test("Same Day Streak Check", "FAIL", f"Streak changed from {initial_streak} to {current_streak} (should stay same)")
+                    
+            except json.JSONDecodeError:
+                log_test("Same Day Workout Response Parsing", "FAIL", "Invalid JSON response")
+                return False
+        
+        return True
+        
     except requests.exceptions.RequestException as e:
         log_test("Workout Complete Connection", "FAIL", f"Connection error: {str(e)}")
+        return False
+
+def test_workout_auto_post(token):
+    """Test that workout completion creates auto-post with calorie info"""
+    print("=" * 60)
+    print("TESTING WORKOUT AUTO-POST FEATURE")
+    print("=" * 60)
+    
+    if not token:
+        log_test("Auto-Post Test Setup", "FAIL", "No token available for testing")
+        return False
+    
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json"
+    }
+    
+    try:
+        # Get initial feed count
+        feed_response = requests.get(f"{BASE_URL}/social/feed", headers=headers, timeout=10)
+        if feed_response.status_code != 200:
+            log_test("Auto-Post Pre-check", "FAIL", "Could not get initial feed")
+            return False
+        
+        initial_posts = len(feed_response.json())
+        
+        # Complete a workout
+        workout_data = {
+            "duration_minutes": 30,
+            "workout_type": "strength",
+            "intensity": "intermediate",
+            "num_exercises": 5,
+            "muscle_groups_count": 3
+        }
+        
+        workout_response = requests.post(
+            f"{BASE_URL}/workouts/complete",
+            json=workout_data,
+            headers=headers,
+            timeout=10
+        )
+        
+        if workout_response.status_code != 200:
+            log_test("Auto-Post Workout Complete", "FAIL", "Workout completion failed")
+            return False
+        
+        workout_data_response = workout_response.json()
+        calories_burned = workout_data_response["workout_summary"]["calories_burned"]
+        coins_earned = workout_data_response["workout_summary"]["coins_earned"]
+        
+        # Check feed again
+        feed_response2 = requests.get(f"{BASE_URL}/social/feed", headers=headers, timeout=10)
+        if feed_response2.status_code != 200:
+            log_test("Auto-Post Feed Check", "FAIL", "Could not get updated feed")
+            return False
+        
+        updated_posts = feed_response2.json()
+        new_post_count = len(updated_posts)
+        
+        # Check if new post was created
+        if new_post_count > initial_posts:
+            log_test("Auto-Post Creation", "PASS", f"New post created ({initial_posts} -> {new_post_count})")
+            
+            # Find the newest post (should be first in list)
+            newest_post = updated_posts[0]
+            post_content = newest_post.get("content", "")
+            
+            # Check if post contains calorie information
+            if str(calories_burned) in post_content and "cal" in post_content.lower():
+                log_test("Auto-Post Calorie Info", "PASS", f"Post contains calorie info: {calories_burned} cal")
+            else:
+                log_test("Auto-Post Calorie Info", "FAIL", f"Post missing calorie info. Content: {post_content[:100]}")
+            
+            # Check if post contains coin information
+            if str(coins_earned) in post_content and "coin" in post_content.lower():
+                log_test("Auto-Post Coin Info", "PASS", f"Post contains coin info: {coins_earned} coins")
+            else:
+                log_test("Auto-Post Coin Info", "FAIL", f"Post missing coin info. Content: {post_content[:100]}")
+            
+            # Check if post contains workout type
+            if "strength" in post_content.lower():
+                log_test("Auto-Post Workout Type", "PASS", "Post contains workout type")
+            else:
+                log_test("Auto-Post Workout Type", "FAIL", f"Post missing workout type. Content: {post_content[:100]}")
+            
+            return True
+        else:
+            log_test("Auto-Post Creation", "FAIL", f"No new post created ({initial_posts} posts remain)")
+            return False
+        
+    except requests.exceptions.RequestException as e:
+        log_test("Auto-Post Connection", "FAIL", f"Connection error: {str(e)}")
         return False
 
 def test_social_feed_endpoint(token):
