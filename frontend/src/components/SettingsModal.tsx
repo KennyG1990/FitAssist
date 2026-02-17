@@ -28,7 +28,7 @@ export default function SettingsModal({
   setMeasurementSystem,
 }: SettingsModalProps) {
   const { startTutorial } = useTutorialStore();
-  const { mode, toggleTheme } = useThemeStore();
+  const { mode, toggleTheme, colors } = useThemeStore();
 
   const handleReplayTutorial = () => {
     onClose();
