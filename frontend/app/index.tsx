@@ -186,6 +186,12 @@ export default function Index() {
           <View style={styles.headerButtons}>
             <TouchableOpacity
               style={styles.headerButton}
+              onPress={() => router.push('/notebook' as any)}
+            >
+              <Ionicons name="book-outline" size={24} color="#FFFFFF" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.headerButton}
               onPress={() => router.push('/community' as any)}
             >
               <Ionicons name="people-circle-outline" size={26} color="#FFFFFF" />
