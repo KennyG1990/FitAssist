@@ -417,7 +417,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#FFFFFF',
   },
   backButton: {
     padding: 4,
@@ -425,18 +424,15 @@ const styles = StyleSheet.create({
   loginTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#FFFFFF',
     marginTop: 16,
     marginBottom: 8,
   },
   loginSubtitle: {
     fontSize: 16,
-    color: '#95A5A6',
     textAlign: 'center',
     marginBottom: 32,
   },
   loginButton: {
-    backgroundColor: '#4ECDC4',
     paddingHorizontal: 32,
     paddingVertical: 16,
     borderRadius: 12,
@@ -449,7 +445,6 @@ const styles = StyleSheet.create({
   tabs: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: '#2D2D2D',
   },
   tab: {
     flex: 1,
@@ -461,7 +456,6 @@ const styles = StyleSheet.create({
     borderBottomColor: '#4ECDC4',
   },
   tabText: {
-    color: '#666',
     fontSize: 14,
     fontWeight: '600',
   },
@@ -475,15 +469,11 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    backgroundColor: '#1E1E1E',
     borderRadius: 12,
     padding: 12,
-    color: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#2D2D2D',
   },
   searchButton: {
-    backgroundColor: '#4ECDC4',
     width: 48,
     borderRadius: 12,
     justifyContent: 'center',
@@ -495,13 +485,11 @@ const styles = StyleSheet.create({
   userCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E1E1E',
     padding: 12,
     borderRadius: 12,
     marginBottom: 12,
   },
   postCard: {
-    backgroundColor: '#1E1E1E',
     padding: 16,
     borderRadius: 16,
     marginBottom: 12,
@@ -515,13 +503,11 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#2D2D2D',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
   },
   avatarText: {
-    color: '#FFFFFF',
     fontSize: 18,
     fontWeight: 'bold',
   },
@@ -529,21 +515,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   username: {
-    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
   },
   userStats: {
-    color: '#95A5A6',
     fontSize: 12,
     marginTop: 2,
   },
   timestamp: {
-    color: '#666',
     fontSize: 12,
   },
   postContent: {
-    color: '#FFFFFF',
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 12,
@@ -558,11 +540,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   actionText: {
-    color: '#666',
     fontSize: 14,
   },
   addButton: {
-    backgroundColor: '#4ECDC4',
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
@@ -582,7 +562,6 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   emptyText: {
-    color: '#666',
     fontSize: 16,
     textAlign: 'center',
   },
@@ -593,26 +572,21 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalContent: {
-    backgroundColor: '#1E1E1E',
     borderRadius: 20,
     padding: 20,
   },
   modalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#FFFFFF',
     marginBottom: 16,
   },
   postInput: {
-    backgroundColor: '#121212',
     borderRadius: 12,
     padding: 16,
-    color: '#FFFFFF',
     fontSize: 16,
     minHeight: 100,
     textAlignVertical: 'top',
     borderWidth: 1,
-    borderColor: '#2D2D2D',
     marginBottom: 16,
   },
   modalButtons: {
@@ -623,18 +597,15 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 14,
     borderRadius: 12,
-    backgroundColor: '#2D2D2D',
     alignItems: 'center',
   },
   cancelButtonText: {
-    color: '#FFFFFF',
     fontWeight: 'bold',
   },
   postButton: {
     flex: 1,
     padding: 14,
     borderRadius: 12,
-    backgroundColor: '#4ECDC4',
     alignItems: 'center',
   },
   postButtonText: {
