@@ -34,6 +34,7 @@ const WORKOUT_TYPE_ICONS: Record<WorkoutType, keyof typeof Ionicons.glyphMap> = 
 export default function History() {
   const { workoutHistory, loadHistory, clearHistory } = useWorkoutStore();
   const [shareWorkout, setShareWorkout] = useState<CompletedWorkout | null>(null);
+  const { colors } = useThemeStore();
 
   useEffect(() => {
     loadHistory();
