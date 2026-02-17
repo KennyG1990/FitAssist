@@ -137,6 +137,7 @@ async def complete_workout(
         body_weight_kg=workout_data.body_weight_kg,
         age=workout_data.age,
         gender=workout_data.gender,
+        total_weight_volume=workout_data.total_weight_volume,
     )
     
     # Convert calories to coins
