@@ -72,10 +72,42 @@ export default function ActiveWorkout() {
 
   const API = process.env.EXPO_PUBLIC_BACKEND_URL;
 
-  // Load profile
+  // Load profile + check Spotify connection
   useEffect(() => {
     loadProfile();
+    // Check if Spotify is connected (silently, for pause/resume feature)
+    const checkSpotify = async () => {
+      const token = await getToken();
+      if (!token) return;
+      try {
+        const res = await fetch(`${API}/api/spotify/status`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setSpotifyConnected(data.connected === true);
+        }
+      } catch {}
+    };
+    checkSpotify();
   }, []);
+
+  // Pause / Resume Spotify when workout is paused/resumed
+  useEffect(() => {
+    if (!spotifyConnected) return;
+    const controlSpotify = async () => {
+      const token = await getToken();
+      if (!token) return;
+      try {
+        const action = isPaused ? 'pause' : 'play';
+        await fetch(`${API}/api/spotify/${action}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch {} // Silent — don't interrupt the workout
+    };
+    controlSpotify();
+  }, [isPaused, spotifyConnected]);
 
   // Reset custom values when exercise changes
   useEffect(() => {
