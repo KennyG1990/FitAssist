@@ -225,32 +225,32 @@ export default function Index() {
         {/* Quick Access Menu */}
         <View style={styles.quickAccessMenu}>
           <TouchableOpacity
-            style={styles.quickAccessButton}
+            style={[styles.quickAccessButton, { backgroundColor: colors.surface }]}
             onPress={() => router.push('/weekly-planner' as any)}
           >
             <Ionicons name="calendar" size={22} color="#4ECDC4" />
-            <Text style={styles.quickAccessText}>Weekly Plan</Text>
+            <Text style={[styles.quickAccessText, { color: colors.text }]}>Weekly Plan</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.quickAccessButton}
+            style={[styles.quickAccessButton, { backgroundColor: colors.surface }]}
             onPress={() => router.push('/calendar' as any)}
           >
             <Ionicons name="calendar-outline" size={22} color="#9B59B6" />
-            <Text style={styles.quickAccessText}>Calendar</Text>
+            <Text style={[styles.quickAccessText, { color: colors.text }]}>Calendar</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.quickAccessButton}
+            style={[styles.quickAccessButton, { backgroundColor: colors.surface }]}
             onPress={() => router.push('/progress')}
           >
             <Ionicons name="trending-up" size={22} color="#FFE66D" />
-            <Text style={styles.quickAccessText}>Progress</Text>
+            <Text style={[styles.quickAccessText, { color: colors.text }]}>Progress</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.quickAccessButton}
+            style={[styles.quickAccessButton, { backgroundColor: colors.surface }]}
             onPress={() => router.push('/history')}
           >
             <Ionicons name="time" size={22} color="#95E1D3" />
-            <Text style={styles.quickAccessText}>History</Text>
+            <Text style={[styles.quickAccessText, { color: colors.text }]}>History</Text>
           </TouchableOpacity>
         </View>
 
