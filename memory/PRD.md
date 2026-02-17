@@ -7,6 +7,7 @@ FitAssist is a React Native (Expo) mobile application designed to generate perso
 
 ### 1. Workout Generation
 - Customizable workouts by body parts, intensity, and duration
+- **Expandable Muscle Group Selector**: 3 body categories (Upper Body, Core, Lower Body) that expand to show individual muscle group chips for fine-grained targeting
 - "Blind Workout" mode for one-tap random generation
 - Extensive exercise database with stick figure visualizations
 
@@ -51,23 +52,24 @@ FitAssist is a React Native (Expo) mobile application designed to generate perso
 
 ## What's Been Implemented
 
-### Feb 2026 - Calorie & Body Map Improvements
-- **Body Map Redesign**: Replaced blocky SVG with anatomically-correct human figure using smooth bezier curves
-- **MET-based Calorie Calculation**: Backend now uses scientifically-grounded MET values from Compendium of Physical Activities
-  - Formula: MET × body_weight_kg × duration_hours
-  - Adjustments: age (2%/decade past 30), gender (8% female reduction), EPOC afterburn, muscle diversity, exercise density
-  - Frontend sends user profile data (weight, age, gender) to backend
-  - Frontend profileStore aligned with same MET values
-- **All 17 backend tests pass (100%)**
+### Feb 2026 - Expandable Muscle Group Selector
+- Category buttons (Upper Body, Core, Lower Body) now expand on tap to reveal individual muscle group chips
+- Each chip can be toggled independently for fine-grained workout targeting
+- "Select All" / "Clear All" button in each expanded panel
+- Category button shows selection count (e.g., "9/11") with partial/full state indicators
+- Smooth LayoutAnimation for expand/collapse transitions
+
+### Feb 2026 - Body Map & Calorie Improvements
+- Body Map redesigned with anatomically-correct SVG using smooth bezier curves
+- MET-based calorie calculation (backend + frontend aligned)
+- Formula: MET x weight x duration_hours + EPOC + age/gender adjustments
+- Frontend sends user profile (weight, age, gender) to backend for personalized estimates
+- 17/17 backend tests pass
 
 ### Previous Session
-- Tab-based navigation (Home, Community, Notebook, Profile)
-- FitCoins system with calorie-based rewards
-- Workout streaks with 7-day bonuses
-- Fitness Notebook for tracking 6 default lifts
+- Tab-based navigation, FitCoins, streaks, Fitness Notebook
 - Dark/Light mode system (partially applied)
-- Workout sharing from completion screen and history
-- Android crash fix (expo-notifications removed)
+- Workout sharing, Android crash fix
 
 ## Prioritized Backlog
 
