@@ -1052,5 +1052,6 @@ def test_new_endpoints_flow():
         return False
 
 if __name__ == "__main__":
-    success = test_new_endpoints_flow()
+    # Test the specific calorie-based system as requested in the review
+    success = test_calorie_based_system()
     sys.exit(0 if success else 1)
