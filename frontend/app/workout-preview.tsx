@@ -35,6 +35,8 @@ export default function WorkoutPreview() {
     generateWorkout,
     startWorkout,
     resetWorkout,
+    exerciseOverrides,
+    setExerciseOverride,
   } = useWorkoutStore();
 
   const { 
@@ -44,6 +46,8 @@ export default function WorkoutPreview() {
     getNutritionalAdvice,
     isProfileComplete,
   } = useProfileStore();
+
+  const { colors } = useThemeStore();
 
   useEffect(() => {
     loadProfile();
