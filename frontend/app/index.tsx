@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -25,6 +25,7 @@ import BodyPartQuickSelect from '../src/components/BodyPartQuickSelect';
 import { useTutorialStore } from '../src/store/tutorialStore';
 import { TutorialTarget } from '../src/components/tutorial/TutorialTarget';
 import TutorialOverlay from '../src/components/tutorial/TutorialOverlay';
+import { useThemeStore } from '../src/store/themeStore';
 
 const { width } = Dimensions.get('window');
 
