@@ -1,247 +1,210 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
-import Svg, { Defs, Rect as SvgRect, Mask } from 'react-native-svg';
-import { useTutorialStore, TargetMeasurement } from '../../store/tutorialStore';
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
-const PADDING = 10;
-const BORDER_RADIUS = 14;
+import { useTutorialStore } from '../../store/tutorialStore';
 
 const STEPS = [
   {
-    id: 'intro',
-    targetId: null,
-    title: 'Welcome to FitAssist!',
-    text: 'Your all-in-one fitness companion. Track recovery, generate smart workouts, earn badges, and train with your favorite music. Let me show you around.',
-    position: 'center',
+    icon: 'fitness' as const,
+    title: 'Welcome to FitAssist',
+    text: 'Your all-in-one fitness companion. Tap through this quick guide to learn the basics.',
   },
   {
-    id: 'readiness',
-    targetId: 'readiness_area',
-    title: 'Daily Readiness & Streaks',
-    text: 'Your readiness score tells you if your body is primed to train. Keep your streak alive to earn bonus FitCoins and unlock badges!',
-    position: 'below',
+    icon: 'body' as const,
+    title: 'Body Map & Muscles',
+    text: 'The body map shows your recovery status. Tap a category below it (Upper Body, Core, Lower Body) to pick which muscles to train.',
   },
   {
-    id: 'body_map',
-    targetId: 'body_map_area',
-    title: 'Recovery Heatmap',
-    text: 'This body map shows your muscle recovery status. Green = ready, Yellow = moderate, Red = needs rest. Use it to plan smarter workouts.',
-    position: 'below',
+    icon: 'barbell' as const,
+    title: 'Workout Style & Intensity',
+    text: 'Scroll down to choose a workout type (HIIT, Strength, etc.), intensity level, and duration. Then hit Generate Workout.',
   },
   {
-    id: 'muscles',
-    targetId: 'muscle_selector',
-    title: 'Target & Fine-Tune',
-    text: 'Tap a body category to expand it and pick individual muscles. Select just Chest and Triceps, or go full Upper Body \u2014 it\'s your call.',
-    position: 'below',
+    icon: 'trophy' as const,
+    title: 'Earn & Compete',
+    text: 'Every workout earns FitCoins and keeps your streak alive. Check your Profile for badges, leaderboards, and equipment setup.',
   },
   {
-    id: 'type',
-    targetId: 'workout_type',
-    title: 'Choose Your Style',
-    text: 'HIIT for max burn, Strength for muscle, Power for explosiveness, or Mobility to recover. Pick what fits your day.',
-    position: 'below',
+    icon: 'musical-notes' as const,
+    title: 'Music & More',
+    text: 'Connect Spotify from your Profile to get workout playlists. Use the Planner to schedule sessions ahead of time.',
   },
   {
-    id: 'intensity',
-    targetId: 'intensity_section',
-    title: 'Set Intensity & Time',
-    text: 'Match your energy level and schedule. Even 15 minutes is enough for a solid session.',
-    position: 'below',
-  },
-  {
-    id: 'generate',
-    targetId: 'generate_button',
-    title: 'Generate Your Workout',
-    text: 'Hit this button to build a personalized workout. Or use Quick Start above for a random surprise workout!',
-    position: 'above',
-  },
-  {
-    id: 'outro',
-    targetId: null,
-    title: 'You\'re All Set!',
-    text: 'Explore your Profile for Badges, Equipment setup, Leaderboards, and Spotify integration. Every workout earns FitCoins. Now go crush it!',
-    position: 'center',
+    icon: 'rocket' as const,
+    title: 'Ready to Go!',
+    text: 'Hit Quick Start below for an instant random workout, or pick your muscles and generate a custom one. Let\'s get moving!',
   },
 ];
 
 export default function TutorialOverlay() {
-  const { isActive, currentStep, targets, nextStep, stopTutorial, scrollToTarget } = useTutorialStore();
-  const [ready, setReady] = useState(false);
-
-  // On step change: scroll to target, wait for re-measure, then show
-  useEffect(() => {
-    if (!isActive) return;
-    setReady(false);
-    const step = STEPS[currentStep];
-
-    if (step?.targetId) {
-      scrollToTarget(step.targetId);
-      // Wait for scroll + re-measure to settle
-      const timer = setTimeout(() => setReady(true), 550);
-      return () => clearTimeout(timer);
-    } else {
-      // Center steps (intro/outro) — show immediately
-      setReady(true);
-    }
-  }, [currentStep, isActive]);
+  const { isActive, currentStep, nextStep, prevStep, stopTutorial } = useTutorialStore();
 
   if (!isActive) return null;
-  if (!ready) return null; // Don't render while scrolling/measuring
 
   const step = STEPS[currentStep];
-  const target: TargetMeasurement | null = step.targetId ? targets[step.targetId] : null;
-
-  const handleNext = () => {
-    if (currentStep < STEPS.length - 1) {
-      nextStep();
-    } else {
-      stopTutorial();
-    }
-  };
-
-  // Rounded rect cutout coordinates
-  const cutX = target ? target.x - PADDING : 0;
-  const cutY = target ? target.y - PADDING : 0;
-  const cutW = target ? target.width + PADDING * 2 : 0;
-  const cutH = target ? target.height + PADDING * 2 : 0;
-
-  // Position the info bubble relative to the target
-  let bubbleStyle: any = {};
-  const BUBBLE_HEIGHT = 200;
-  if (step.position === 'center' || !target) {
-    bubbleStyle = { top: SCREEN_HEIGHT / 2 - 100 };
-  } else if (step.position === 'below') {
-    const desiredTop = cutY + cutH + 14;
-    // If bubble would overflow bottom, place it above
-    if (desiredTop + BUBBLE_HEIGHT > SCREEN_HEIGHT - 60) {
-      bubbleStyle = { bottom: SCREEN_HEIGHT - cutY + 14 };
-    } else {
-      bubbleStyle = { top: desiredTop };
-    }
-  } else if (step.position === 'above') {
-    const desiredBottom = SCREEN_HEIGHT - cutY + 14;
-    if (cutY < BUBBLE_HEIGHT + 40) {
-      bubbleStyle = { top: cutY + cutH + 14 };
-    } else {
-      bubbleStyle = { bottom: desiredBottom };
-    }
-  }
+  const isLast = currentStep === STEPS.length - 1;
+  const isFirst = currentStep === 0;
 
   return (
-    <View style={StyleSheet.absoluteFill}>
-      <TouchableOpacity
-        activeOpacity={1}
-        style={StyleSheet.absoluteFill}
-        onPress={handleNext}
-      >
-        <Svg height={SCREEN_HEIGHT} width={SCREEN_WIDTH} style={StyleSheet.absoluteFill}>
-          <Defs>
-            <Mask id="spotMask" x="0" y="0" width={SCREEN_WIDTH} height={SCREEN_HEIGHT}>
-              <SvgRect x="0" y="0" width={SCREEN_WIDTH} height={SCREEN_HEIGHT} fill="#fff" />
-              {target && (
-                <SvgRect
-                  x={cutX}
-                  y={cutY}
-                  width={cutW}
-                  height={cutH}
-                  rx={BORDER_RADIUS}
-                  ry={BORDER_RADIUS}
-                  fill="black"
-                />
-              )}
-            </Mask>
-          </Defs>
-          {/* Dark overlay with cutout */}
-          <SvgRect
-            x="0" y="0"
-            width={SCREEN_WIDTH} height={SCREEN_HEIGHT}
-            fill="rgba(0,0,0,0.82)"
-            mask="url(#spotMask)"
-          />
-          {/* Highlight border around cutout */}
-          {target && (
-            <SvgRect
-              x={cutX}
-              y={cutY}
-              width={cutW}
-              height={cutH}
-              rx={BORDER_RADIUS}
-              ry={BORDER_RADIUS}
-              stroke="#4ECDC4"
-              strokeWidth="2.5"
-              fill="none"
-              opacity="0.9"
+    <View style={styles.wrapper} data-testid="tutorial-overlay">
+      <View style={styles.card}>
+        {/* Progress bar */}
+        <View style={styles.progressRow}>
+          {STEPS.map((_, i) => (
+            <View
+              key={i}
+              style={[
+                styles.progressSeg,
+                i <= currentStep ? styles.progressFilled : styles.progressEmpty,
+              ]}
             />
-          )}
-        </Svg>
-      </TouchableOpacity>
+          ))}
+        </View>
 
-      {/* Info bubble */}
-      <View style={[styles.bubbleContainer, bubbleStyle]} pointerEvents="box-none">
-        <View style={styles.bubble}>
-          <View style={styles.stepIndicator}>
-            {STEPS.map((_, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.stepDot,
-                  i === currentStep && styles.stepDotActive,
-                  i < currentStep && styles.stepDotDone,
-                ]}
-              />
-            ))}
+        {/* Content */}
+        <View style={styles.content}>
+          <View style={styles.iconCircle}>
+            <Ionicons name={step.icon} size={22} color="#121212" />
           </View>
-
-          <View style={styles.bubbleHeader}>
-            <Ionicons name="information-circle" size={22} color="#4ECDC4" />
-            <Text style={styles.bubbleTitle}>{step.title}</Text>
+          <View style={styles.textBlock}>
+            <Text style={styles.title}>{step.title}</Text>
+            <Text style={styles.body}>{step.text}</Text>
           </View>
-          <Text style={styles.bubbleText}>{step.text}</Text>
+        </View>
 
-          <View style={styles.buttonRow}>
-            <TouchableOpacity style={styles.skipButton} onPress={stopTutorial} data-testid="tutorial-skip">
-              <Text style={styles.skipButtonText}>Skip</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.nextButton} onPress={handleNext} data-testid="tutorial-next">
-              <Text style={styles.nextButtonText}>
-                {currentStep === STEPS.length - 1 ? "Let's Go!" : 'Next'}
-              </Text>
-              <Ionicons name="arrow-forward" size={16} color="#121212" />
+        {/* Actions */}
+        <View style={styles.actions}>
+          <TouchableOpacity onPress={stopTutorial} data-testid="tutorial-skip">
+            <Text style={styles.skipText}>Skip</Text>
+          </TouchableOpacity>
+
+          <View style={styles.navButtons}>
+            {!isFirst && (
+              <TouchableOpacity style={styles.backBtn} onPress={prevStep} data-testid="tutorial-prev">
+                <Ionicons name="chevron-back" size={18} color="#aaa" />
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              style={styles.nextBtn}
+              onPress={isLast ? stopTutorial : nextStep}
+              data-testid="tutorial-next"
+            >
+              <Text style={styles.nextText}>{isLast ? "Let's Go!" : 'Next'}</Text>
+              <Ionicons name={isLast ? 'checkmark' : 'chevron-forward'} size={16} color="#121212" />
             </TouchableOpacity>
           </View>
         </View>
+
+        {/* Step counter */}
+        <Text style={styles.counter}>{currentStep + 1} / {STEPS.length}</Text>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bubbleContainer: { position: 'absolute', left: 20, right: 20, alignItems: 'center' },
-  bubble: {
-    backgroundColor: '#1E1E1E',
-    borderRadius: 18,
-    padding: 18,
-    width: '100%',
+  wrapper: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 100,
+    paddingHorizontal: 12,
+    paddingTop: 8,
+  },
+  card: {
+    backgroundColor: '#1A2A2A',
+    borderRadius: 16,
+    padding: 16,
     borderWidth: 1,
-    borderColor: '#4ECDC4',
-    elevation: 10,
+    borderColor: '#4ECDC440',
   },
-  stepIndicator: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: 12 },
-  stepDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#2D2D2D' },
-  stepDotActive: { backgroundColor: '#4ECDC4', width: 20 },
-  stepDotDone: { backgroundColor: '#4ECDC466' },
-  bubbleHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 8, gap: 8 },
-  bubbleTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: 'bold', flex: 1 },
-  bubbleText: { color: '#CCCCCC', fontSize: 14, lineHeight: 21, marginBottom: 16 },
-  buttonRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  skipButton: { paddingVertical: 8, paddingHorizontal: 14 },
-  skipButtonText: { color: '#666', fontSize: 13 },
-  nextButton: {
-    flexDirection: 'row', backgroundColor: '#4ECDC4', paddingVertical: 9,
-    paddingHorizontal: 18, borderRadius: 22, alignItems: 'center', gap: 5,
+  progressRow: {
+    flexDirection: 'row',
+    gap: 4,
+    marginBottom: 14,
   },
-  nextButtonText: { color: '#121212', fontSize: 14, fontWeight: 'bold' },
+  progressSeg: {
+    flex: 1,
+    height: 3,
+    borderRadius: 2,
+  },
+  progressFilled: {
+    backgroundColor: '#4ECDC4',
+  },
+  progressEmpty: {
+    backgroundColor: '#2D2D2D',
+  },
+  content: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 14,
+  },
+  iconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#4ECDC4',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+  },
+  textBlock: {
+    flex: 1,
+  },
+  title: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  body: {
+    color: '#B0B0B0',
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  skipText: {
+    color: '#666',
+    fontSize: 13,
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+  },
+  navButtons: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+  },
+  backBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#2D2D2D',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nextBtn: {
+    flexDirection: 'row',
+    backgroundColor: '#4ECDC4',
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    alignItems: 'center',
+    gap: 4,
+  },
+  nextText: {
+    color: '#121212',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  counter: {
+    color: '#555',
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: 10,
+  },
 });
