@@ -741,7 +741,7 @@ export default function Profile() {
           {/* Fitness Goal */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>
-              <Ionicons name="flag-outline" size={18} color="#4ECDC4" /> Fitness Goal
+              <Ionicons name="flag-outline" size={18} color={colors.accent} /> Fitness Goal
             </Text>
 
             <View style={styles.goalsGrid}>
@@ -757,7 +757,7 @@ export default function Profile() {
                   <Ionicons
                     name={goal.icon}
                     size={28}
-                    color={fitnessGoal === goal.value ? '#121212' : '#4ECDC4'}
+                    color={fitnessGoal === goal.value ? '#121212' : colors.accent}
                   />
                   <Text
                     style={[
@@ -791,13 +791,13 @@ export default function Profile() {
           <View style={styles.section}>
             <View style={styles.sectionHeaderRow}>
               <Text style={styles.sectionTitle}>
-                <Ionicons name="megaphone-outline" size={18} color="#4ECDC4" /> Custom Messages
+                <Ionicons name="megaphone-outline" size={18} color={colors.accent} /> Custom Messages
               </Text>
               <TouchableOpacity 
                 style={styles.addButton}
                 onPress={() => setShowMessageModal(true)}
               >
-                <Ionicons name="add" size={20} color="#4ECDC4" />
+                <Ionicons name="add" size={20} color={colors.accent} />
               </TouchableOpacity>
             </View>
             
@@ -807,7 +807,7 @@ export default function Profile() {
 
             {profile.customMotivationalMessages.length === 0 ? (
               <View style={styles.emptyMessages}>
-                <Ionicons name="chatbubble-outline" size={32} color="#2D2D2D" />
+                <Ionicons name="chatbubble-outline" size={32} color={colors.surfaceLight} />
                 <Text style={styles.emptyText}>No custom messages yet</Text>
                 <Text style={styles.emptyHint}>Tap + to add your own!</Text>
               </View>
@@ -815,13 +815,13 @@ export default function Profile() {
               <View style={styles.messagesList}>
                 {profile.customMotivationalMessages.map((msg, index) => (
                   <View key={index} style={styles.messageItem}>
-                    <Ionicons name="chatbubble" size={16} color="#4ECDC4" />
+                    <Ionicons name="chatbubble" size={16} color={colors.accent} />
                     <Text style={styles.messageText} numberOfLines={2}>{msg}</Text>
                     <TouchableOpacity 
                       onPress={() => removeCustomMessage(index)}
                       style={styles.removeButton}
                     >
-                      <Ionicons name="close-circle" size={20} color="#FF6B6B" />
+                      <Ionicons name="close-circle" size={20} color={colors.danger} />
                     </TouchableOpacity>
                   </View>
                 ))}
@@ -832,7 +832,7 @@ export default function Profile() {
           {/* Workout Reminders */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>
-              <Ionicons name="notifications-outline" size={18} color="#4ECDC4" /> Workout Reminders
+              <Ionicons name="notifications-outline" size={18} color={colors.accent} /> Workout Reminders
             </Text>
             
             {Platform.OS === 'web' && (
@@ -846,14 +846,14 @@ export default function Profile() {
 
             <View style={styles.reminderToggle}>
               <View style={styles.reminderToggleLeft}>
-                <Ionicons name="alarm-outline" size={24} color="#FFE66D" />
+                <Ionicons name="alarm-outline" size={24} color={colors.warning} />
                 <Text style={styles.reminderToggleText}>Enable Reminders</Text>
               </View>
               <Switch
                 value={reminderEnabled}
                 onValueChange={setReminderEnabled}
-                trackColor={{ false: '#2D2D2D', true: '#4ECDC4' }}
-                thumbColor={reminderEnabled ? '#FFFFFF' : '#666'}
+                trackColor={{ false: colors.surfaceLight, true: colors.accent }}
+                thumbColor={reminderEnabled ? '#FFFFFF' : colors.textMuted}
               />
             </View>
 
@@ -930,7 +930,7 @@ export default function Profile() {
             style={styles.feedbackButton} 
             onPress={() => setShowFeedbackModal(true)}
           >
-            <Ionicons name="chatbox-ellipses-outline" size={24} color="#FFFFFF" />
+            <Ionicons name="chatbox-ellipses-outline" size={24} color={colors.text} />
             <Text style={styles.feedbackButtonText}>Send Feedback</Text>
           </TouchableOpacity>
 
