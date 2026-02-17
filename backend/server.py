@@ -57,6 +57,10 @@ app.include_router(social_routes.router, prefix="/api")
 from routes import workout_routes
 app.include_router(workout_routes.router, prefix="/api")
 app.include_router(auth_routes.router, prefix="/api")
+from routes import spotify_routes
+app.include_router(spotify_routes.router, prefix="/api")
+from routes import gamification_routes
+app.include_router(gamification_routes.router, prefix="/api")
 
 # Include the router in the main app
 app.include_router(api_router)
