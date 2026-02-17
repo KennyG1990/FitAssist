@@ -48,7 +48,7 @@ export default function TutorialOverlay() {
   const isFirst = currentStep === 0;
 
   return (
-    <View style={styles.wrapper} data-testid="tutorial-overlay">
+    <View style={[styles.wrapper, { paddingTop: insets.top + 4 }]} data-testid="tutorial-overlay">
       <View style={styles.card}>
         {/* Progress bar */}
         <View style={styles.progressRow}>
