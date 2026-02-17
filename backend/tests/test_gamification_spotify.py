@@ -105,10 +105,10 @@ def auth_headers(auth_token):
 # ─── Badge Tests ───
 
 class TestBadgeDefinitions:
-    """Tests for badge definitions endpoint"""
+    """Tests for legacy badge definitions endpoint (4 badges after procedural milestone migration)"""
     
-    def test_get_badge_definitions_returns_15_badges(self):
-        """GET /api/gamification/badges/definitions returns 15 badges"""
+    def test_get_badge_definitions_returns_4_legacy_badges(self):
+        """GET /api/gamification/badges/definitions returns 4 legacy badges"""
         response = requests.get(f"{BASE_URL}/api/gamification/badges/definitions")
         assert response.status_code == 200, f"Badge definitions failed: {response.text}"
         
@@ -116,7 +116,8 @@ class TestBadgeDefinitions:
         assert "badges" in data
         badges = data["badges"]
         
-        assert len(badges) == 15, f"Expected 15 badges, got {len(badges)}"
+        # Legacy system now has 4 badges (first_workout, pr_set, early_bird, night_owl)
+        assert len(badges) == 4, f"Expected 4 legacy badges, got {len(badges)}"
         
         # Verify badge structure
         for badge in badges:
@@ -126,12 +127,12 @@ class TestBadgeDefinitions:
             assert "icon" in badge
             assert "category" in badge
         
-        # Verify categories exist
-        categories = set(b["category"] for b in badges)
-        expected_categories = {"milestone", "streak", "calorie", "coins", "strength", "variety", "special"}
-        assert categories == expected_categories, f"Missing categories: {expected_categories - categories}"
+        # Verify specific legacy badge IDs
+        badge_ids = [b["id"] for b in badges]
+        expected_ids = ["first_workout", "pr_set", "early_bird", "night_owl"]
+        assert set(badge_ids) == set(expected_ids), f"Expected {expected_ids}, got {badge_ids}"
         
-        print(f"✓ Badge definitions: {len(badges)} badges across {len(categories)} categories")
+        print(f"✓ Legacy badge definitions: {len(badges)} badges ({badge_ids})")
     
     def test_badge_definitions_public_endpoint(self):
         """Badge definitions endpoint should work without auth"""
