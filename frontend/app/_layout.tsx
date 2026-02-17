@@ -63,6 +63,7 @@ export default function RootLayout() {
         <Stack.Screen name="legal/terms" options={{ presentation: 'modal' }} />
         <Stack.Screen name="progress" />
         <Stack.Screen name="community" />
+        <Stack.Screen name="notebook" />
         <Stack.Screen name="auth/login" options={{ presentation: 'modal' }} />
         <Stack.Screen name="auth/signup" options={{ presentation: 'modal' }} />
       </Stack>
