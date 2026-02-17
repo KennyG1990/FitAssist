@@ -9,7 +9,7 @@ interface Props extends ViewProps {
 
 export const TutorialTarget: React.FC<Props> = ({ id, children, style, ...props }) => {
   const ref = useRef<View>(null);
-  const { registerTarget } = useTutorialStore();
+  const { registerTarget, isActive, currentStep } = useTutorialStore();
 
   const measure = () => {
     ref.current?.measureInWindow((x, y, width, height) => {
@@ -19,22 +19,23 @@ export const TutorialTarget: React.FC<Props> = ({ id, children, style, ...props 
     });
   };
 
+  // Re-measure whenever step changes (positions shift after scroll)
   useEffect(() => {
-    // Measure after a small delay to ensure layout is complete
-    const timer = setTimeout(() => {
-      ref.current?.measureInWindow((x, y, width, height) => {
-        if (width > 0 && height > 0) {
-          registerTarget(id, { x, y, width, height });
-        }
-      });
-    }, 500);
+    if (!isActive) return;
+    const timer = setTimeout(measure, 350);
     return () => clearTimeout(timer);
-  }, [id, registerTarget]);
+  }, [currentStep, isActive]);
+
+  // Initial measure
+  useEffect(() => {
+    const timer = setTimeout(measure, 500);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
-    <View 
-      ref={ref} 
-      style={style} 
+    <View
+      ref={ref}
+      style={style}
       onLayout={measure}
       collapsable={false}
       {...props}
