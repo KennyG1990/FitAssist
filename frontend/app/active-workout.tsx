@@ -311,6 +311,63 @@ export default function ActiveWorkout() {
                   : currentExercise.reps}
               </Text>
             </View>
+
+            {/* Progressive Overload Suggestion */}
+            {overloadSuggestion?.suggestion && (
+              <View style={[styles.overloadCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <View style={styles.overloadHeader}>
+                  <Ionicons name="trending-up" size={16} color="#4ECDC4" />
+                  <Text style={[styles.overloadTitle, { color: '#4ECDC4' }]}>Progressive Overload</Text>
+                </View>
+                <Text style={[styles.overloadMsg, { color: colors.text }]}>{overloadSuggestion.message}</Text>
+                <Text style={[styles.overloadTarget, { color: colors.textMuted }]}>
+                  Target: {overloadSuggestion.suggestion.weight}{overloadSuggestion.suggestion.unit} x {overloadSuggestion.suggestion.reps}
+                </Text>
+              </View>
+            )}
+
+            {/* Log Set Button */}
+            {currentPhase === 'main' && !showLogSet && (
+              <TouchableOpacity
+                style={[styles.logSetBtn, { backgroundColor: colors.surface, borderColor: '#4ECDC4' }]}
+                onPress={() => { setShowLogSet(true); if (overloadSuggestion?.suggestion) { setLogWeight(String(overloadSuggestion.suggestion.weight)); setLogReps(String(overloadSuggestion.suggestion.reps)); } }}
+                data-testid="log-set-btn"
+              >
+                <Ionicons name="create-outline" size={18} color="#4ECDC4" />
+                <Text style={{ color: '#4ECDC4', fontWeight: '600', fontSize: 14 }}>Log Set</Text>
+              </TouchableOpacity>
+            )}
+
+            {/* Quick Log Set Input */}
+            {showLogSet && (
+              <View style={[styles.logSetPanel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <TextInput
+                    style={[styles.logInput, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
+                    value={logWeight}
+                    onChangeText={setLogWeight}
+                    placeholder="kg"
+                    placeholderTextColor={colors.textMuted}
+                    keyboardType="decimal-pad"
+                  />
+                  <Text style={{ color: colors.textMuted, alignSelf: 'center' }}>x</Text>
+                  <TextInput
+                    style={[styles.logInput, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
+                    value={logReps}
+                    onChangeText={setLogReps}
+                    placeholder="reps"
+                    placeholderTextColor={colors.textMuted}
+                    keyboardType="number-pad"
+                  />
+                  <TouchableOpacity style={styles.logSaveBtn} onPress={handleLogSet} data-testid="log-save-btn">
+                    <Ionicons name="checkmark" size={20} color="#121212" />
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => { setShowLogSet(false); setLogWeight(''); setLogReps(''); }}>
+                    <Ionicons name="close" size={22} color={colors.textMuted} />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
           </View>
         )}
 
