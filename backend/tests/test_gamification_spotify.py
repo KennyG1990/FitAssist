@@ -1,9 +1,9 @@
 """
 Backend tests for FitAssist gamification features and Spotify integration.
 
-Tests:
-- Badge definitions (15 badges)
-- User badges (earned status)
+Tests (Updated for Procedural Milestone System):
+- Legacy badge definitions (4 badges: first_workout, pr_set, early_bird, night_owl)
+- User earned legacy badges
 - Equipment options (12 equipment types)
 - Equipment profile save/retrieve
 - Leaderboard (fit_coins, streak, workouts metrics)
@@ -11,6 +11,9 @@ Tests:
 - Workout complete with badge awarding
 - Spotify status and login URL
 - Like/unlike community posts
+
+Note: Old static badges (workouts_10, streak_7, etc.) have been replaced by the
+procedural milestone system. See test_milestone_system.py for milestone tests.
 """
 
 import pytest
