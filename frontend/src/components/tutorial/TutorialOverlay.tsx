@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Dimensions, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
 import Svg, { Defs, Rect, Mask, Circle } from 'react-native-svg';
 import { useTutorialStore } from '../../store/tutorialStore';
 import { Ionicons } from '@expo/vector-icons';
