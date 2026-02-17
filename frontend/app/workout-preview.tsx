@@ -14,7 +14,7 @@ import { useWorkoutStore } from '../src/store/workoutStore';
 import { useProfileStore } from '../src/store/profileStore';
 import { useThemeStore } from '../src/store/themeStore';
 import ExerciseCard from '../src/components/ExerciseCard';
-import { MUSCLE_GROUP_DISPLAY, TIMING_BY_WORKOUT_TYPE } from '../src/data/exerciseDatabase';
+import { MUSCLE_GROUP_DISPLAY } from '../src/data/exerciseDatabase';
 
 const WORKOUT_TYPE_COLORS: Record<string, string> = {
   hiit: '#FF6B6B',
