@@ -457,7 +457,17 @@ export default function ActiveWorkout() {
             {currentPhase === 'main' && !showLogSet && (
               <TouchableOpacity
                 style={[styles.logSetBtn, { backgroundColor: colors.surface, borderColor: colors.accent }]}
-                onPress={() => { setShowLogSet(true); if (overloadSuggestion?.suggestion) { setLogWeight(String(overloadSuggestion.suggestion.weight)); setLogReps(String(overloadSuggestion.suggestion.reps)); } }}
+                onPress={() => {
+                  setShowLogSet(true);
+                  setIsPaused(true); // Auto-pause so user can type comfortably
+                  if (overloadSuggestion?.suggestion) {
+                    setLogWeight(String(overloadSuggestion.suggestion.weight));
+                    setLogReps(String(overloadSuggestion.suggestion.reps));
+                  } else {
+                    setLogWeight(customWeight || '');
+                    setLogReps(customReps || '');
+                  }
+                }}
                 data-testid="log-set-btn"
               >
                 <Ionicons name="create-outline" size={18} color={colors.accent} />
@@ -468,28 +478,39 @@ export default function ActiveWorkout() {
             {/* Quick Log Set Input */}
             {showLogSet && (
               <View style={[styles.logSetPanel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Text style={[styles.adjustLabel, { color: colors.textMuted, marginBottom: 8 }]}>Log this set:</Text>
+                <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                  {!isBodyweightExercise(currentExercise) && (
+                    <>
+                      <TextInput
+                        style={[styles.logInput, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
+                        value={logWeight}
+                        onChangeText={setLogWeight}
+                        placeholder="kg"
+                        placeholderTextColor={colors.textMuted}
+                        keyboardType="decimal-pad"
+                        editable={true}
+                        autoFocus={true}
+                        returnKeyType="next"
+                      />
+                      <Text style={{ color: colors.textMuted, alignSelf: 'center', fontSize: 14 }}>kg ×</Text>
+                    </>
+                  )}
                   <TextInput
-                    style={[styles.logInput, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
-                    value={logWeight}
-                    onChangeText={setLogWeight}
-                    placeholder="kg"
-                    placeholderTextColor={colors.textMuted}
-                    keyboardType="decimal-pad"
-                  />
-                  <Text style={{ color: colors.textMuted, alignSelf: 'center' }}>x</Text>
-                  <TextInput
-                    style={[styles.logInput, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
+                    style={[styles.logInput, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border, flex: 1 }]}
                     value={logReps}
                     onChangeText={setLogReps}
                     placeholder="reps"
                     placeholderTextColor={colors.textMuted}
                     keyboardType="number-pad"
+                    editable={true}
+                    autoFocus={isBodyweightExercise(currentExercise)}
+                    returnKeyType="done"
                   />
                   <TouchableOpacity style={[styles.logSaveBtn, { backgroundColor: colors.accent }]} onPress={handleLogSet} data-testid="log-save-btn">
                     <Ionicons name="checkmark" size={20} color="#121212" />
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => { setShowLogSet(false); setLogWeight(''); setLogReps(''); }}>
+                  <TouchableOpacity onPress={() => { setShowLogSet(false); setLogWeight(''); setLogReps(''); setIsPaused(false); }}>
                     <Ionicons name="close" size={22} color={colors.textMuted} />
                   </TouchableOpacity>
                 </View>
