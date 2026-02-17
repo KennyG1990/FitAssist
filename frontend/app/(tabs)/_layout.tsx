@@ -8,8 +8,10 @@ export default function TabLayout() {
   const { colors } = useThemeStore();
   const insets = useSafeAreaInsets();
 
-  // Use safe area bottom inset to avoid overlapping system nav buttons
-  const bottomPadding = Math.max(insets.bottom, 8);
+  // Android 3-button nav bar is ~48dp; insets.bottom often returns 0 in Expo Go
+  const bottomPadding = Platform.OS === 'android'
+    ? Math.max(insets.bottom, 48)
+    : Math.max(insets.bottom, 28);
   const tabBarHeight = 56 + bottomPadding;
 
   return (
