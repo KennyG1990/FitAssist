@@ -67,8 +67,6 @@ export default function ActiveWorkout() {
   const [customWeight, setCustomWeight] = useState('');
   const [customWorkDuration, setCustomWorkDuration] = useState(0);
   const [customRestDuration, setCustomRestDuration] = useState(0);
-  // Track total custom volume for calorie adjustment
-  const [totalCustomSets, setTotalCustomSets] = useState<{ weight: number; reps: number }[]>([]);
 
   // Load profile
   useEffect(() => {
