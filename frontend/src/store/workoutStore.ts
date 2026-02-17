@@ -102,6 +102,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
   selectedWorkoutType: 'strength',
   selectedIntensity: 'intermediate',
   selectedDuration: 30,
+  userEquipment: [],
   currentWorkout: null,
   workoutHistory: [],
   isWorkoutActive: false,
@@ -111,6 +112,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
   isResting: false,
 
   setSelectedMuscleGroups: (groups) => set({ selectedMuscleGroups: groups }),
+  setUserEquipment: (equipment) => set({ userEquipment: equipment }),
 
   toggleMuscleGroup: (group) => {
     const current = get().selectedMuscleGroups;
