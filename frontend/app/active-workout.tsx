@@ -391,30 +391,48 @@ export default function ActiveWorkout() {
                   placeholder="-"
                   placeholderTextColor={colors.textMuted}
                   keyboardType="default"
+                  editable={true}
                 />
               </View>
-              <View style={styles.adjustItem}>
-                <Text style={[styles.adjustLabel, { color: colors.textMuted }]}>Weight</Text>
-                <View style={styles.adjustInputRow}>
-                  <TextInput
-                    style={[styles.adjustInput, { color: colors.text, borderColor: colors.border }]}
-                    value={customWeight}
-                    onChangeText={setCustomWeight}
-                    placeholder="0"
-                    placeholderTextColor={colors.textMuted}
-                    keyboardType="decimal-pad"
-                  />
-                  <Text style={[styles.adjustUnit, { color: colors.textMuted }]}>kg</Text>
+              {/* Only show weight for non-bodyweight exercises */}
+              {!isBodyweightExercise(currentExercise) && (
+                <View style={styles.adjustItem}>
+                  <Text style={[styles.adjustLabel, { color: colors.textMuted }]}>Weight</Text>
+                  <View style={styles.adjustInputRow}>
+                    <TextInput
+                      style={[styles.adjustInput, { color: colors.text, borderColor: colors.border }]}
+                      value={customWeight}
+                      onChangeText={setCustomWeight}
+                      placeholder="0"
+                      placeholderTextColor={colors.textMuted}
+                      keyboardType="decimal-pad"
+                      editable={true}
+                    />
+                    <Text style={[styles.adjustUnit, { color: colors.textMuted }]}>kg</Text>
+                  </View>
                 </View>
-              </View>
+              )}
               <View style={styles.adjustItem}>
                 <Text style={[styles.adjustLabel, { color: colors.textMuted }]}>Work</Text>
                 <View style={styles.adjustStepper}>
-                  <TouchableOpacity onPress={() => setCustomWorkDuration(Math.max(10, customWorkDuration - 5))} style={[styles.stepBtn, { borderColor: colors.border }]}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      const newDur = Math.max(10, customWorkDuration - 5);
+                      const delta = newDur - customWorkDuration;
+                      setCustomWorkDuration(newDur);
+                      setTimeRemaining(Math.max(1, timeRemaining + delta));
+                    }}
+                    style={[styles.stepBtn, { borderColor: colors.border }]}>
                     <Ionicons name="remove" size={16} color={colors.text} />
                   </TouchableOpacity>
                   <Text style={[styles.adjustValue, { color: colors.text }]}>{customWorkDuration}s</Text>
-                  <TouchableOpacity onPress={() => setCustomWorkDuration(customWorkDuration + 5)} style={[styles.stepBtn, { borderColor: colors.border }]}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      const newDur = customWorkDuration + 5;
+                      setCustomWorkDuration(newDur);
+                      setTimeRemaining(timeRemaining + 5);
+                    }}
+                    style={[styles.stepBtn, { borderColor: colors.border }]}>
                     <Ionicons name="add" size={16} color={colors.text} />
                   </TouchableOpacity>
                 </View>
