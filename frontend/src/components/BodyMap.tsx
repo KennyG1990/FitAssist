@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Svg, { Path, Ellipse, Circle, G } from 'react-native-svg';
+import Svg, { Path, Ellipse, G, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { MuscleGroup } from '../data/exerciseDatabase';
 
 interface MuscleRecovery {
@@ -36,7 +36,7 @@ export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays
   if (lowerDays >= 0 && lowerDays <= 1) suggestions.push('Legs need rest');
   if (suggestions.length === 0) {
     if (upperDays < 0 && coreDays < 0 && lowerDays < 0) return 'All muscle groups ready — pick anything!';
-    return 'All recovered — go all out! 💪';
+    return 'All recovered — go all out!';
   }
   const ready: string[] = [];
   if (upperDays < 0 || upperDays >= 2) ready.push('upper body');
@@ -66,130 +66,177 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
   const upperLegsColor = getRegionColor(['quads', 'hamstrings', 'glutes', 'hip_flexors', 'adductors', 'abductors']);
   const lowerLegsColor = getRegionColor(['calves', 'shins']);
 
-  const stroke = '#3A3A3A';
+  const outline = '#444';
 
   return (
     <View style={styles.container}>
-      <Svg width={180} height={260} viewBox="0 0 200 290">
+      <Svg width={160} height={240} viewBox="0 0 200 300">
+        <Defs>
+          <LinearGradient id="skinShade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#666" stopOpacity="0.15" />
+            <Stop offset="1" stopColor="#000" stopOpacity="0.1" />
+          </LinearGradient>
+        </Defs>
         <G>
-          {/* Head */}
-          <Ellipse cx="100" cy="24" rx="16" ry="19" fill="#555" stroke={stroke} strokeWidth="0.8" />
-
+          {/* Head - natural oval with slight chin taper */}
+          <Path
+            d="M100 6 C112 6 120 14 120 25 C120 34 114 42 108 44 C104 46 96 46 92 44 C86 42 80 34 80 25 C80 14 88 6 100 6 Z"
+            fill="#444" stroke={outline} strokeWidth="0.6"
+          />
           {/* Neck */}
-          <Path d="M92 42 Q92 48 94 50 L106 50 Q108 48 108 42" fill="#555" stroke={stroke} strokeWidth="0.5" />
+          <Path
+            d="M93 44 C93 48 93 52 94 54 L106 54 C107 52 107 48 107 44"
+            fill="#444" stroke={outline} strokeWidth="0.5"
+          />
 
-          {/* Shoulders / Traps - curved deltoid caps */}
-          <Path d="M94 50 Q80 48 65 55 Q58 58 56 65 L62 68 Q68 60 80 56 L94 54 Z"
-            fill={shouldersColor} stroke={stroke} strokeWidth="0.6" opacity={0.92} />
-          <Path d="M106 50 Q120 48 135 55 Q142 58 144 65 L138 68 Q132 60 120 56 L106 54 Z"
-            fill={shouldersColor} stroke={stroke} strokeWidth="0.6" opacity={0.92} />
+          {/* Left Shoulder - rounded deltoid */}
+          <Path
+            d="M94 54 C88 53 78 52 70 56 C63 60 58 66 57 72 L64 74 C66 68 70 62 78 58 C84 55 90 54 94 54 Z"
+            fill={shouldersColor} stroke={outline} strokeWidth="0.5" opacity={0.92}
+          />
+          {/* Right Shoulder */}
+          <Path
+            d="M106 54 C112 53 122 52 130 56 C137 60 142 66 143 72 L136 74 C134 68 130 62 122 58 C116 55 110 54 106 54 Z"
+            fill={shouldersColor} stroke={outline} strokeWidth="0.5" opacity={0.92}
+          />
 
-          {/* Chest / Upper torso */}
-          <Path d="M80 56 Q90 54 100 55 Q110 54 120 56 L122 60 Q116 72 110 78 Q105 82 100 83 Q95 82 90 78 Q84 72 78 60 Z"
-            fill={chestColor} stroke={stroke} strokeWidth="0.6" opacity={0.9} />
+          {/* Chest - pectoral shape */}
+          <Path
+            d="M82 58 C88 56 96 55 100 55 C104 55 112 56 118 58 C122 62 124 68 122 76 C118 82 112 86 100 87 C88 86 82 82 78 76 C76 68 78 62 82 58 Z"
+            fill={chestColor} stroke={outline} strokeWidth="0.5" opacity={0.9}
+          />
 
-          {/* Back visible as side lats */}
-          <Path d="M78 60 L74 68 Q72 80 73 90 L78 92 L82 80 Q80 70 78 60 Z"
-            fill={backColor} stroke={stroke} strokeWidth="0.5" opacity={0.85} />
-          <Path d="M122 60 L126 68 Q128 80 127 90 L122 92 L118 80 Q120 70 122 60 Z"
-            fill={backColor} stroke={stroke} strokeWidth="0.5" opacity={0.85} />
+          {/* Back / Lats - visible as torso sides */}
+          <Path
+            d="M78 65 C76 68 74 75 73 84 C72 90 73 96 76 100 L80 96 C78 90 77 82 78 74 Z"
+            fill={backColor} stroke={outline} strokeWidth="0.4" opacity={0.85}
+          />
+          <Path
+            d="M122 65 C124 68 126 75 127 84 C128 90 127 96 124 100 L120 96 C122 90 123 82 122 74 Z"
+            fill={backColor} stroke={outline} strokeWidth="0.4" opacity={0.85}
+          />
 
-          {/* Mid torso / obliques */}
-          <Path d="M78 92 Q80 84 90 78 Q95 82 100 83 Q105 82 110 78 Q120 84 122 92
-                   L124 105 Q122 112 118 118 L82 118 Q78 112 76 105 Z"
-            fill={chestColor} stroke={stroke} strokeWidth="0.5" opacity={0.8} />
+          {/* Mid-torso / obliques */}
+          <Path
+            d="M76 100 C78 92 82 86 88 83 C94 86 100 87 100 87 C100 87 106 86 112 83 C118 86 122 92 124 100 L126 112 C124 118 120 124 118 126 L82 126 C80 124 76 118 74 112 Z"
+            fill={chestColor} stroke={outline} strokeWidth="0.4" opacity={0.75}
+          />
 
-          {/* Core / Abs overlay */}
-          <Path d="M90 88 Q95 86 100 87 Q105 86 110 88 L112 105 Q110 114 108 118
-                   L92 118 Q90 114 88 105 Z"
-            fill={coreColor} stroke={stroke} strokeWidth="0.6" opacity={0.88} />
+          {/* Core / Abs - defined center panel */}
+          <Path
+            d="M92 90 C96 88 100 88 100 88 C100 88 104 88 108 90 L110 100 C111 108 110 116 109 122 L108 126 L92 126 L91 122 C90 116 89 108 90 100 Z"
+            fill={coreColor} stroke={outline} strokeWidth="0.5" opacity={0.88}
+          />
+          {/* Subtle ab lines */}
+          <Path d="M100 92 L100 124" stroke={outline} strokeWidth="0.3" opacity={0.25} />
+          <Path d="M92 100 L108 100" stroke={outline} strokeWidth="0.2" opacity={0.2} />
+          <Path d="M91 108 L109 108" stroke={outline} strokeWidth="0.2" opacity={0.2} />
+          <Path d="M91 116 L109 116" stroke={outline} strokeWidth="0.2" opacity={0.2} />
 
-          {/* Left upper arm */}
-          <Path d="M62 68 Q56 65 54 70 Q50 80 48 92 Q46 100 48 106
-                   L54 108 Q56 100 56 92 Q58 80 62 72 Z"
-            fill={armsColor} stroke={stroke} strokeWidth="0.6" opacity={0.9} />
+          {/* Left Upper Arm - natural bicep curve */}
+          <Path
+            d="M64 74 C60 72 56 74 54 78 C51 84 48 92 47 100 C46 106 47 110 48 114 L56 114 C55 108 55 102 56 94 C58 86 60 78 64 74 Z"
+            fill={armsColor} stroke={outline} strokeWidth="0.5" opacity={0.9}
+          />
+          {/* Right Upper Arm */}
+          <Path
+            d="M136 74 C140 72 144 74 146 78 C149 84 152 92 153 100 C154 106 153 110 152 114 L144 114 C145 108 145 102 144 94 C142 86 140 78 136 74 Z"
+            fill={armsColor} stroke={outline} strokeWidth="0.5" opacity={0.9}
+          />
 
-          {/* Right upper arm */}
-          <Path d="M138 68 Q144 65 146 70 Q150 80 152 92 Q154 100 152 106
-                   L146 108 Q144 100 144 92 Q142 80 138 72 Z"
-            fill={armsColor} stroke={stroke} strokeWidth="0.6" opacity={0.9} />
+          {/* Left Forearm - tapered */}
+          <Path
+            d="M48 114 C46 118 42 128 40 136 C38 142 37 148 38 152 L44 152 C45 148 46 142 47 136 C49 128 52 120 56 114 Z"
+            fill={armsColor} stroke={outline} strokeWidth="0.4" opacity={0.85}
+          />
+          {/* Right Forearm */}
+          <Path
+            d="M152 114 C154 118 158 128 160 136 C162 142 163 148 162 152 L156 152 C155 148 154 142 153 136 C151 128 148 120 144 114 Z"
+            fill={armsColor} stroke={outline} strokeWidth="0.4" opacity={0.85}
+          />
 
-          {/* Left forearm */}
-          <Path d="M48 106 Q44 112 40 124 Q38 132 38 138
-                   L44 140 Q46 134 48 126 Q50 116 54 108 Z"
-            fill={armsColor} stroke={stroke} strokeWidth="0.5" opacity={0.85} />
+          {/* Left Hand */}
+          <Path
+            d="M38 152 C36 154 34 158 35 162 C36 166 40 168 44 166 C46 164 46 158 44 152 Z"
+            fill={armsColor} stroke={outline} strokeWidth="0.3" opacity={0.7}
+          />
+          {/* Right Hand */}
+          <Path
+            d="M162 152 C164 154 166 158 165 162 C164 166 160 168 156 166 C154 164 154 158 156 152 Z"
+            fill={armsColor} stroke={outline} strokeWidth="0.3" opacity={0.7}
+          />
 
-          {/* Right forearm */}
-          <Path d="M152 106 Q156 112 160 124 Q162 132 162 138
-                   L156 140 Q154 134 152 126 Q150 116 146 108 Z"
-            fill={armsColor} stroke={stroke} strokeWidth="0.5" opacity={0.85} />
+          {/* Hip / Pelvis */}
+          <Path
+            d="M82 126 L118 126 C120 130 120 136 118 140 C114 144 108 146 100 147 C92 146 86 144 82 140 C80 136 80 130 82 126 Z"
+            fill={upperLegsColor} stroke={outline} strokeWidth="0.4" opacity={0.7}
+          />
 
-          {/* Left hand */}
-          <Ellipse cx="40" cy="144" rx="5" ry="7" fill={armsColor} opacity={0.7} stroke={stroke} strokeWidth="0.3" />
+          {/* Left Thigh - natural quad shape */}
+          <Path
+            d="M82 140 C86 142 90 144 94 146 C96 160 96 174 94 186 C92 194 90 198 88 202 L78 202 C76 198 76 192 76 184 C74 172 74 158 78 146 Z"
+            fill={upperLegsColor} stroke={outline} strokeWidth="0.5" opacity={0.9}
+          />
+          {/* Right Thigh */}
+          <Path
+            d="M118 140 C114 142 110 144 106 146 C104 160 104 174 106 186 C108 194 110 198 112 202 L122 202 C124 198 124 192 124 184 C126 172 126 158 122 146 Z"
+            fill={upperLegsColor} stroke={outline} strokeWidth="0.5" opacity={0.9}
+          />
 
-          {/* Right hand */}
-          <Ellipse cx="160" cy="144" rx="5" ry="7" fill={armsColor} opacity={0.7} stroke={stroke} strokeWidth="0.3" />
+          {/* Left Knee cap */}
+          <Path
+            d="M78 202 L88 202 C90 206 90 210 88 212 L78 212 C76 210 76 206 78 202 Z"
+            fill={lowerLegsColor} stroke={outline} strokeWidth="0.3" opacity={0.6}
+          />
+          {/* Right Knee cap */}
+          <Path
+            d="M122 202 L112 202 C110 206 110 210 112 212 L122 212 C124 210 124 206 122 202 Z"
+            fill={lowerLegsColor} stroke={outline} strokeWidth="0.3" opacity={0.6}
+          />
 
-          {/* Hip / Pelvis bridge */}
-          <Path d="M82 118 L118 118 Q120 124 118 130 Q112 135 100 136 Q88 135 82 130 Q80 124 82 118 Z"
-            fill={upperLegsColor} stroke={stroke} strokeWidth="0.5" opacity={0.7} />
+          {/* Left Calf - natural bulge shape */}
+          <Path
+            d="M78 212 L88 212 C90 218 90 226 88 236 C86 246 84 256 82 264 L76 264 C75 256 74 248 74 238 C74 228 75 218 78 212 Z"
+            fill={lowerLegsColor} stroke={outline} strokeWidth="0.5" opacity={0.88}
+          />
+          {/* Right Calf */}
+          <Path
+            d="M122 212 L112 212 C110 218 110 226 112 236 C114 246 116 256 118 264 L124 264 C125 256 126 248 126 238 C126 228 125 218 122 212 Z"
+            fill={lowerLegsColor} stroke={outline} strokeWidth="0.5" opacity={0.88}
+          />
 
-          {/* Left thigh */}
-          <Path d="M82 130 Q84 128 90 130 L92 136
-                   Q94 155 92 170 Q90 180 88 188
-                   L80 188 Q78 180 78 170 Q76 155 78 140 Z"
-            fill={upperLegsColor} stroke={stroke} strokeWidth="0.6" opacity={0.9} />
-
-          {/* Right thigh */}
-          <Path d="M118 130 Q116 128 110 130 L108 136
-                   Q106 155 108 170 Q110 180 112 188
-                   L120 188 Q122 180 122 170 Q124 155 122 140 Z"
-            fill={upperLegsColor} stroke={stroke} strokeWidth="0.6" opacity={0.9} />
-
-          {/* Left knee + calf */}
-          <Path d="M80 188 L88 188
-                   Q90 194 89 200
-                   Q88 220 86 238 Q84 248 82 254
-                   L76 254 Q76 248 76 238 Q74 220 75 200
-                   Q76 194 80 188 Z"
-            fill={lowerLegsColor} stroke={stroke} strokeWidth="0.5" opacity={0.88} />
-
-          {/* Right knee + calf */}
-          <Path d="M120 188 L112 188
-                   Q110 194 111 200
-                   Q112 220 114 238 Q116 248 118 254
-                   L124 254 Q124 248 124 238 Q126 220 125 200
-                   Q124 194 120 188 Z"
-            fill={lowerLegsColor} stroke={stroke} strokeWidth="0.5" opacity={0.88} />
-
-          {/* Left foot */}
-          <Path d="M76 254 L82 254 Q86 256 88 260 Q88 264 84 266 L72 266 Q68 264 68 260 Q70 256 76 254 Z"
-            fill={lowerLegsColor} stroke={stroke} strokeWidth="0.4" opacity={0.7} />
-
-          {/* Right foot */}
-          <Path d="M124 254 L118 254 Q114 256 112 260 Q112 264 116 266 L128 266 Q132 264 132 260 Q130 256 124 254 Z"
-            fill={lowerLegsColor} stroke={stroke} strokeWidth="0.4" opacity={0.7} />
+          {/* Left Foot */}
+          <Path
+            d="M76 264 L82 264 C84 266 86 270 86 274 C85 278 80 280 74 278 C70 276 68 272 70 268 C72 266 74 264 76 264 Z"
+            fill={lowerLegsColor} stroke={outline} strokeWidth="0.3" opacity={0.7}
+          />
+          {/* Right Foot */}
+          <Path
+            d="M124 264 L118 264 C116 266 114 270 114 274 C115 278 120 280 126 278 C130 276 132 272 130 268 C128 266 126 264 124 264 Z"
+            fill={lowerLegsColor} stroke={outline} strokeWidth="0.3" opacity={0.7}
+          />
         </G>
       </Svg>
 
       {/* Legend */}
       <View style={styles.legend}>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: '#2D2D2D', borderWidth: 1, borderColor: '#555' }]} />
-          <Text style={styles.legendText}>Fresh</Text>
-        </View>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: '#4ECDC4' }]} />
-          <Text style={styles.legendText}>Ready</Text>
-        </View>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: '#FFD700' }]} />
-          <Text style={styles.legendText}>Moderate</Text>
-        </View>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: '#FF4444' }]} />
-          <Text style={styles.legendText}>Rest</Text>
-        </View>
+        {[
+          { color: '#2D2D2D', label: 'Fresh', border: true },
+          { color: '#4ECDC4', label: 'Ready', border: false },
+          { color: '#FFD700', label: 'Moderate', border: false },
+          { color: '#FF4444', label: 'Rest', border: false },
+        ].map((item) => (
+          <View key={item.label} style={styles.legendItem}>
+            <View
+              style={[
+                styles.legendDot,
+                { backgroundColor: item.color },
+                item.border && { borderWidth: 1, borderColor: '#555' },
+              ]}
+            />
+            <Text style={styles.legendText}>{item.label}</Text>
+          </View>
+        ))}
       </View>
     </View>
   );
