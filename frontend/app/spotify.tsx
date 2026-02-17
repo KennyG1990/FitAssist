@@ -19,8 +19,47 @@ interface SpotifyStatus {
   connected: boolean;
   display_name?: string;
   is_premium?: boolean;
-  image?: string;
 }
+
+const WORKOUT_TYPES = ['hiit', 'cardio', 'strength', 'power', 'mobility', 'interval'];
+const ENERGY_LABELS: Record<string, string> = {
+  hiit: 'Max Energy', cardio: 'High Energy', interval: 'High Energy',
+  power: 'Medium-High', strength: 'Medium', mobility: 'Chill',
+};
+
+// Curated fallback playlists when API recommendations fail
+const CURATED_PLAYLISTS: Record<string, { name: string; description: string; uri: string }[]> = {
+  hiit: [
+    { name: 'Beast Mode', description: 'High-intensity bangers', uri: 'spotify:playlist:37i9dQZF1DX76Wlfdnj7AP' },
+    { name: 'Workout Twerkout', description: 'Hip-hop energy', uri: 'spotify:playlist:37i9dQZF1DX0HRj9P7NxeE' },
+    { name: 'Power Workout', description: 'Electronic power', uri: 'spotify:playlist:37i9dQZF1DX20Clhhp3pBk' },
+  ],
+  cardio: [
+    { name: 'Cardio', description: 'Keep your heart pumping', uri: 'spotify:playlist:37i9dQZF1DX0HRj9P7NxeE' },
+    { name: 'Running Wild', description: 'For your runs', uri: 'spotify:playlist:37i9dQZF1DWUVpAXiEPK8P' },
+    { name: 'Dance Party', description: 'Pop dance hits', uri: 'spotify:playlist:37i9dQZF1DX0BcQWzuB7ZO' },
+  ],
+  strength: [
+    { name: 'Gym Motivation', description: 'Lift heavier', uri: 'spotify:playlist:37i9dQZF1DX70RN3TfnE9m' },
+    { name: 'All Out 00s', description: 'Classic energy', uri: 'spotify:playlist:37i9dQZF1DX4o1oenSJRJd' },
+    { name: 'Rock Workout', description: 'Rock your reps', uri: 'spotify:playlist:37i9dQZF1DWTl4y3vgJOXW' },
+  ],
+  power: [
+    { name: 'Power Metal', description: 'Heavy lifting energy', uri: 'spotify:playlist:37i9dQZF1DWTcqUzwhNmKv' },
+    { name: 'Rap Workout', description: 'Hip-hop power', uri: 'spotify:playlist:37i9dQZF1DX0UrRvztWcAU' },
+    { name: 'Adrenaline', description: 'Maximum intensity', uri: 'spotify:playlist:37i9dQZF1DX6GwdWRQMQpq' },
+  ],
+  mobility: [
+    { name: 'Deep Focus', description: 'Calm stretching', uri: 'spotify:playlist:37i9dQZF1DWZeKCadgRdKQ' },
+    { name: 'Yoga & Meditation', description: 'Gentle recovery', uri: 'spotify:playlist:37i9dQZF1DX9uKNf5jGX6m' },
+    { name: 'Peaceful Piano', description: 'Piano chill', uri: 'spotify:playlist:37i9dQZF1DX4sWSpwq3LiO' },
+  ],
+  interval: [
+    { name: 'EDM Workout', description: 'Electronic intervals', uri: 'spotify:playlist:37i9dQZF1DX8tZsk68tuDw' },
+    { name: 'Hype', description: 'Hip-hop intervals', uri: 'spotify:playlist:37i9dQZF1DX4eRPd9frC1m' },
+    { name: 'Motivation Mix', description: 'Mixed energy', uri: 'spotify:playlist:37i9dQZF1DXdxcBWuJkbcy' },
+  ],
+};
 
 export default function SpotifyScreen() {
   const { getToken } = useAuth();
@@ -32,17 +71,9 @@ export default function SpotifyScreen() {
   const [loading, setLoading] = useState(true);
   const [loadingRecs, setLoadingRecs] = useState(false);
   const [selectedType, setSelectedType] = useState(selectedWorkoutType || 'strength');
+  const [recError, setRecError] = useState<string | null>(null);
 
   const API = process.env.EXPO_PUBLIC_BACKEND_URL;
-  const WORKOUT_TYPES = ['hiit', 'cardio', 'strength', 'power', 'mobility', 'interval'];
-  const ENERGY_LABELS: Record<string, string> = {
-    hiit: 'Max Energy',
-    cardio: 'High Energy',
-    interval: 'High Energy',
-    power: 'Medium-High',
-    strength: 'Medium',
-    mobility: 'Chill',
-  };
 
   useEffect(() => { checkStatus(); }, []);
 
@@ -55,36 +86,29 @@ export default function SpotifyScreen() {
       if (res.ok) {
         const data = await res.json();
         setStatus(data);
-        if (data.connected) fetchPlayback();
+        if (data.connected) {
+          fetchPlayback();
+          fetchRecommendations(selectedType);
+        }
       }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
+    } catch (e) { console.error(e); }
+    finally { setLoading(false); }
   };
 
   const connectSpotify = async () => {
     const token = await getToken();
     try {
-      const res = await fetch(`${API}/api/spotify/login`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch(`${API}/api/spotify/login`, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) {
         const { auth_url } = await res.json();
         await Linking.openURL(auth_url);
       }
-    } catch (e) {
-      console.error(e);
-    }
+    } catch (e) { console.error(e); }
   };
 
   const disconnectSpotify = async () => {
     const token = await getToken();
-    await fetch(`${API}/api/spotify/disconnect`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    await fetch(`${API}/api/spotify/disconnect`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
     setStatus({ connected: false });
     setRecommendations([]);
     setPlayback(null);
@@ -93,9 +117,7 @@ export default function SpotifyScreen() {
   const fetchPlayback = async () => {
     const token = await getToken();
     try {
-      const res = await fetch(`${API}/api/spotify/playback`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch(`${API}/api/spotify/playback`, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) setPlayback(await res.json());
     } catch (e) {}
   };
@@ -103,6 +125,7 @@ export default function SpotifyScreen() {
   const fetchRecommendations = async (type: string) => {
     setLoadingRecs(true);
     setSelectedType(type);
+    setRecError(null);
     const token = await getToken();
     try {
       const res = await fetch(`${API}/api/spotify/recommendations?workout_type=${type}`, {
@@ -110,10 +133,19 @@ export default function SpotifyScreen() {
       });
       if (res.ok) {
         const data = await res.json();
-        setRecommendations(data.tracks);
+        if (data.tracks && data.tracks.length > 0) {
+          setRecommendations(data.tracks);
+        } else {
+          setRecommendations([]);
+          setRecError('No tracks found. Showing curated playlists instead.');
+        }
+      } else {
+        setRecommendations([]);
+        setRecError('Could not load recommendations. Showing curated playlists instead.');
       }
     } catch (e) {
-      console.error(e);
+      setRecommendations([]);
+      setRecError('Connection error. Showing curated playlists instead.');
     } finally {
       setLoadingRecs(false);
     }
@@ -128,17 +160,17 @@ export default function SpotifyScreen() {
         body: JSON.stringify({ track_uri: uri }),
       });
       fetchPlayback();
-    } catch (e) {
-      console.error(e);
-    }
+    } catch (e) { console.error(e); }
+  };
+
+  const openPlaylist = (uri: string) => {
+    const id = uri.split(':').pop();
+    Linking.openURL(`https://open.spotify.com/playlist/${id}`);
   };
 
   const controlPlayback = async (action: 'play' | 'pause' | 'next' | 'previous') => {
     const token = await getToken();
-    await fetch(`${API}/api/spotify/${action}`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    await fetch(`${API}/api/spotify/${action}`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
     setTimeout(fetchPlayback, 500);
   };
 
@@ -147,6 +179,8 @@ export default function SpotifyScreen() {
     const sec = Math.floor((ms % 60000) / 1000);
     return `${min}:${sec.toString().padStart(2, '0')}`;
   };
+
+  const curatedForType = CURATED_PLAYLISTS[selectedType] || CURATED_PLAYLISTS['strength'];
 
   if (loading) return <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}><ActivityIndicator color="#1DB954" style={{ marginTop: 40 }} /></SafeAreaView>;
 
@@ -168,7 +202,7 @@ export default function SpotifyScreen() {
             </View>
             <Text style={[styles.connectTitle, { color: colors.text }]}>Connect Spotify</Text>
             <Text style={[styles.connectDesc, { color: colors.textMuted }]}>
-              Get workout-matched music based on your exercise energy. Control playback from inside FitAssist.
+              Get workout-matched music based on your exercise energy.
             </Text>
             <TouchableOpacity style={styles.connectBtn} onPress={connectSpotify} data-testid="spotify-connect-btn">
               <Ionicons name="musical-notes" size={20} color="#FFF" />
@@ -177,20 +211,15 @@ export default function SpotifyScreen() {
           </View>
         ) : (
           <>
-            {/* Connected Status */}
+            {/* Connected */}
             <View style={[styles.statusCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <View style={styles.statusRow}>
                 <Ionicons name="checkmark-circle" size={20} color="#1DB954" />
                 <Text style={[styles.statusName, { color: colors.text }]}>{status.display_name}</Text>
                 <TouchableOpacity onPress={disconnectSpotify} data-testid="spotify-disconnect-btn">
-                  <Text style={{ color: '#FF6B6B', fontSize: 12 }}>Disconnect</Text>
+                  <Text style={{ color: colors.danger, fontSize: 12 }}>Disconnect</Text>
                 </TouchableOpacity>
               </View>
-              {!status.is_premium && (
-                <Text style={styles.premiumNote}>
-                  Spotify Premium required for playback control
-                </Text>
-              )}
             </View>
 
             {/* Now Playing */}
@@ -200,37 +229,25 @@ export default function SpotifyScreen() {
                 <Text style={[styles.npTrack, { color: colors.text }]}>{playback.track_name}</Text>
                 <Text style={[styles.npArtist, { color: colors.textMuted }]}>{playback.artist}</Text>
                 <View style={styles.controls}>
-                  <TouchableOpacity onPress={() => controlPlayback('previous')} data-testid="spotify-prev-btn">
-                    <Ionicons name="play-skip-back" size={24} color={colors.text} />
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => controlPlayback(playback.is_playing ? 'pause' : 'play')} data-testid="spotify-playpause-btn">
-                    <Ionicons name={playback.is_playing ? 'pause-circle' : 'play-circle'} size={40} color="#1DB954" />
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => controlPlayback('next')} data-testid="spotify-next-btn">
-                    <Ionicons name="play-skip-forward" size={24} color={colors.text} />
-                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => controlPlayback('previous')}><Ionicons name="play-skip-back" size={24} color={colors.text} /></TouchableOpacity>
+                  <TouchableOpacity onPress={() => controlPlayback(playback.is_playing ? 'pause' : 'play')}><Ionicons name={playback.is_playing ? 'pause-circle' : 'play-circle'} size={40} color="#1DB954" /></TouchableOpacity>
+                  <TouchableOpacity onPress={() => controlPlayback('next')}><Ionicons name="play-skip-forward" size={24} color={colors.text} /></TouchableOpacity>
                 </View>
               </View>
             )}
 
-            {/* Workout Energy Selector */}
+            {/* Workout Energy */}
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Workout Energy</Text>
             <Text style={[styles.sectionDesc, { color: colors.textMuted }]}>Pick your workout type for matched music</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.typeRow}>
               {WORKOUT_TYPES.map((t) => (
                 <TouchableOpacity
                   key={t}
-                  style={[
-                    styles.typeChip,
-                    { borderColor: colors.border },
-                    selectedType === t && { borderColor: '#1DB954', backgroundColor: '#1DB95420' },
-                  ]}
+                  style={[styles.typeChip, { borderColor: colors.border }, selectedType === t && { borderColor: '#1DB954', backgroundColor: '#1DB95420' }]}
                   onPress={() => fetchRecommendations(t)}
                   data-testid={`spotify-type-${t}`}
                 >
-                  <Text style={[styles.typeLabel, { color: selectedType === t ? '#1DB954' : colors.text }]}>
-                    {t.toUpperCase()}
-                  </Text>
+                  <Text style={[styles.typeLabel, { color: selectedType === t ? '#1DB954' : colors.text }]}>{t.toUpperCase()}</Text>
                   <Text style={[styles.energyLabel, { color: colors.textMuted }]}>{ENERGY_LABELS[t]}</Text>
                 </TouchableOpacity>
               ))}
@@ -241,6 +258,9 @@ export default function SpotifyScreen() {
               <ActivityIndicator color="#1DB954" style={{ marginTop: 20 }} />
             ) : recommendations.length > 0 ? (
               <View style={styles.trackList}>
+                <Text style={[styles.trackListHeader, { color: colors.textSecondary }]}>
+                  {recommendations.length} tracks matched for {selectedType}
+                </Text>
                 {recommendations.map((track) => (
                   <TouchableOpacity
                     key={track.id}
@@ -248,6 +268,9 @@ export default function SpotifyScreen() {
                     onPress={() => playTrack(track.uri)}
                     data-testid={`spotify-track-${track.id}`}
                   >
+                    <View style={[styles.trackIcon, { backgroundColor: '#1DB95420' }]}>
+                      <Ionicons name="musical-note" size={16} color="#1DB954" />
+                    </View>
                     <View style={styles.trackInfo}>
                       <Text style={[styles.trackName, { color: colors.text }]} numberOfLines={1}>{track.name}</Text>
                       <Text style={[styles.trackArtist, { color: colors.textMuted }]} numberOfLines={1}>{track.artist}</Text>
@@ -258,12 +281,40 @@ export default function SpotifyScreen() {
                 ))}
               </View>
             ) : (
-              <View style={styles.emptyRecs}>
-                <Ionicons name="musical-notes-outline" size={40} color={colors.textMuted} />
-                <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-                  Tap a workout type above to get matched songs
+              <>
+                {/* Error / Fallback */}
+                {recError && (
+                  <View style={[styles.errorBanner, { backgroundColor: `${colors.warning}15`, borderColor: colors.warning }]}>
+                    <Ionicons name="alert-circle-outline" size={16} color={colors.warning} />
+                    <Text style={{ color: colors.warning, fontSize: 12, flex: 1 }}>{recError}</Text>
+                  </View>
+                )}
+
+                {/* Curated Playlists */}
+                <Text style={[styles.curatedTitle, { color: colors.text }]}>
+                  Curated {selectedType.charAt(0).toUpperCase() + selectedType.slice(1)} Playlists
                 </Text>
-              </View>
+                <Text style={[styles.curatedDesc, { color: colors.textMuted }]}>
+                  Open in Spotify for the best {ENERGY_LABELS[selectedType]?.toLowerCase()} workout vibes
+                </Text>
+                {curatedForType.map((pl, i) => (
+                  <TouchableOpacity
+                    key={i}
+                    style={[styles.playlistCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                    onPress={() => openPlaylist(pl.uri)}
+                    data-testid={`curated-playlist-${i}`}
+                  >
+                    <View style={[styles.playlistIcon, { backgroundColor: '#1DB95420' }]}>
+                      <Ionicons name="headset" size={22} color="#1DB954" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.playlistName, { color: colors.text }]}>{pl.name}</Text>
+                      <Text style={[styles.playlistDesc, { color: colors.textMuted }]}>{pl.description}</Text>
+                    </View>
+                    <Ionicons name="open-outline" size={18} color="#1DB954" />
+                  </TouchableOpacity>
+                ))}
+              </>
             )}
           </>
         )}
@@ -286,7 +337,6 @@ const styles = StyleSheet.create({
   statusCard: { borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 16 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   statusName: { flex: 1, fontSize: 15, fontWeight: '600' },
-  premiumNote: { color: '#FF9F43', fontSize: 11, marginTop: 6 },
   nowPlaying: { borderRadius: 12, borderWidth: 1, padding: 16, marginBottom: 16, alignItems: 'center' },
   npLabel: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
   npTrack: { fontSize: 16, fontWeight: '700', marginTop: 4 },
@@ -299,11 +349,18 @@ const styles = StyleSheet.create({
   typeLabel: { fontSize: 12, fontWeight: '700' },
   energyLabel: { fontSize: 9, marginTop: 2 },
   trackList: { marginTop: 4 },
-  trackRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 0.5, gap: 10 },
+  trackListHeader: { fontSize: 12, fontWeight: '600', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
+  trackRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 0.5, gap: 10 },
+  trackIcon: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
   trackInfo: { flex: 1 },
   trackName: { fontSize: 14, fontWeight: '600' },
   trackArtist: { fontSize: 12, marginTop: 1 },
   trackDuration: { fontSize: 11 },
-  emptyRecs: { alignItems: 'center', paddingTop: 40, gap: 12 },
-  emptyText: { fontSize: 13, textAlign: 'center' },
+  errorBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 10, borderWidth: 1, marginBottom: 12 },
+  curatedTitle: { fontSize: 16, fontWeight: '700', marginTop: 4 },
+  curatedDesc: { fontSize: 12, marginBottom: 12 },
+  playlistCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, borderWidth: 1, marginBottom: 8 },
+  playlistIcon: { width: 44, height: 44, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+  playlistName: { fontSize: 14, fontWeight: '700' },
+  playlistDesc: { fontSize: 11, marginTop: 2 },
 });
