@@ -502,6 +502,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
       timeRemaining: 0,
       isResting: false,
       totalWeightVolume: 0,
+      exerciseOverrides: {},
     });
   },
 
