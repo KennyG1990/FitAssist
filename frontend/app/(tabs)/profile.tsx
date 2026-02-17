@@ -467,7 +467,7 @@ export default function Profile() {
                 value={name}
                 onChangeText={setName}
                 placeholder="Enter your name"
-                placeholderTextColor="#666"
+                placeholderTextColor={colors.textMuted}
               />
             </View>
 
@@ -478,7 +478,7 @@ export default function Profile() {
                 value={age}
                 onChangeText={setAge}
                 placeholder="Enter your age"
-                placeholderTextColor="#666"
+                placeholderTextColor={colors.textMuted}
                 keyboardType="number-pad"
               />
             </View>
@@ -494,7 +494,7 @@ export default function Profile() {
                       value={height}
                       onChangeText={updateHeightMetric}
                       placeholder="170"
-                      placeholderTextColor="#666"
+                      placeholderTextColor={colors.textMuted}
                       keyboardType="decimal-pad"
                     />
                   </View>
@@ -506,7 +506,7 @@ export default function Profile() {
                       value={weight}
                       onChangeText={updateWeightMetric}
                       placeholder="70"
-                      placeholderTextColor="#666"
+                      placeholderTextColor={colors.textMuted}
                       keyboardType="decimal-pad"
                     />
                   </View>
@@ -522,7 +522,7 @@ export default function Profile() {
                         value={heightFt}
                         onChangeText={updateHeightFt}
                         placeholder="5"
-                        placeholderTextColor="#666"
+                        placeholderTextColor={colors.textMuted}
                         keyboardType="decimal-pad"
                         />
                         <TextInput
@@ -530,7 +530,7 @@ export default function Profile() {
                         value={heightIn}
                         onChangeText={updateHeightIn}
                         placeholder="7"
-                        placeholderTextColor="#666"
+                        placeholderTextColor={colors.textMuted}
                         keyboardType="decimal-pad"
                         />
                     </View>
@@ -543,7 +543,7 @@ export default function Profile() {
                       value={weightLbs}
                       onChangeText={updateWeightLbs}
                       placeholder="150"
-                      placeholderTextColor="#666"
+                      placeholderTextColor={colors.textMuted}
                       keyboardType="decimal-pad"
                     />
                   </View>
@@ -867,7 +867,7 @@ export default function Profile() {
                       value={reminderTime}
                       onChangeText={setReminderTime}
                       placeholder="08:00"
-                      placeholderTextColor="#666"
+                      placeholderTextColor={colors.textMuted}
                       keyboardType="numbers-and-punctuation"
                     />
                     <Text style={styles.timeHint}>24-hour format (HH:MM)</Text>
