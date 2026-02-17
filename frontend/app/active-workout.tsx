@@ -109,18 +109,19 @@ export default function ActiveWorkout() {
     controlSpotify();
   }, [isPaused, spotifyConnected]);
 
-  // Reset custom values when exercise changes
+  // Reset custom values when exercise changes — use preview overrides as defaults
   useEffect(() => {
     if (!currentWorkout || !isWorkoutActive) return;
     const exercises = currentWorkout[currentPhase];
     const exercise = exercises[currentExerciseIndex];
     if (exercise) {
-      setCustomReps(exercise.reps || '');
-      setCustomWeight('');
+      const override = exerciseOverrides[exercise.id];
+      setCustomReps(override?.reps || exercise.reps || '');
+      setCustomWeight(override?.weight || '');
       setCustomWorkDuration(exercise.duration || currentWorkout.timing.workDuration);
       setCustomRestDuration(currentWorkout.timing.restDuration);
     }
-  }, [currentPhase, currentExerciseIndex, currentWorkout, isWorkoutActive]);
+  }, [currentPhase, currentExerciseIndex, currentWorkout, isWorkoutActive, exerciseOverrides]);
 
   // Redirect if no active workout
   useEffect(() => {
