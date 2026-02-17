@@ -50,6 +50,7 @@ export interface Exercise {
   duration?: number; // in seconds for timed exercises
   reps?: string; // for rep-based exercises
   equipment?: string;
+  requiredEquipment?: string; // matches EQUIPMENT_OPTIONS ids: 'bodyweight'|'dumbbells'|'barbell'|'kettlebell'|'pull_up_bar'|'bench'|'cables'|'resistance_bands' etc.
   imageDescription: string; // Description for the exercise image
 }
 
