@@ -6,11 +6,13 @@ import {
   ScrollView,
   TouchableOpacity,
   SafeAreaView,
+  TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useWorkoutStore } from '../src/store/workoutStore';
 import { useProfileStore } from '../src/store/profileStore';
+import { useThemeStore } from '../src/store/themeStore';
 import ExerciseCard from '../src/components/ExerciseCard';
 import { MUSCLE_GROUP_DISPLAY, TIMING_BY_WORKOUT_TYPE } from '../src/data/exerciseDatabase';
 
