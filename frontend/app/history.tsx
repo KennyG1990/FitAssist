@@ -122,33 +122,33 @@ export default function History() {
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         {/* Stats Summary */}
         <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
-            <Ionicons name="fitness" size={24} color="#4ECDC4" />
-            <Text style={styles.statValue}>{totalWorkouts}</Text>
-            <Text style={styles.statLabel}>Total Workouts</Text>
+          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
+            <Ionicons name="fitness" size={24} color={colors.accent} />
+            <Text style={[styles.statValue, { color: colors.text }]}>{totalWorkouts}</Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>Total Workouts</Text>
           </View>
-          <View style={styles.statCard}>
-            <Ionicons name="time" size={24} color="#FFE66D" />
-            <Text style={styles.statValue}>{totalMinutes}</Text>
-            <Text style={styles.statLabel}>Total Minutes</Text>
+          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
+            <Ionicons name="time" size={24} color={colors.warning} />
+            <Text style={[styles.statValue, { color: colors.text }]}>{totalMinutes}</Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>Total Minutes</Text>
           </View>
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
             <Ionicons name="calendar" size={24} color="#95E1D3" />
-            <Text style={styles.statValue}>{thisWeekWorkouts}</Text>
-            <Text style={styles.statLabel}>This Week</Text>
+            <Text style={[styles.statValue, { color: colors.text }]}>{thisWeekWorkouts}</Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>This Week</Text>
           </View>
         </View>
 
         {/* Workout List */}
         {workoutHistory.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Ionicons name="barbell-outline" size={64} color="#2D2D2D" />
-            <Text style={styles.emptyTitle}>No workouts yet</Text>
-            <Text style={styles.emptyText}>
+            <Ionicons name="barbell-outline" size={64} color={colors.surfaceLight} />
+            <Text style={[styles.emptyTitle, { color: colors.text }]}>No workouts yet</Text>
+            <Text style={[styles.emptyText, { color: colors.textMuted }]}>
               Complete your first workout to see it here!
             </Text>
             <TouchableOpacity
-              style={styles.startButton}
+              style={[styles.startButton, { backgroundColor: colors.accent }]}
               onPress={() => router.replace('/')}
             >
               <Text style={styles.startButtonText}>Start a Workout</Text>
@@ -157,9 +157,9 @@ export default function History() {
         ) : (
           dateGroups.map(([date, workouts]) => (
             <View key={date} style={styles.dateGroup}>
-              <Text style={styles.dateHeader}>{formatDate(workouts[0].date)}</Text>
+              <Text style={[styles.dateHeader, { color: colors.accent }]}>{formatDate(workouts[0].date)}</Text>
               {workouts.map((workout) => (
-                <View key={workout.id} style={styles.workoutCard}>
+                <View key={workout.id} style={[styles.workoutCard, { backgroundColor: colors.surface }]}>
                   <View style={styles.workoutHeader}>
                     <View
                       style={[
@@ -174,18 +174,18 @@ export default function History() {
                       />
                     </View>
                     <View style={styles.workoutInfo}>
-                      <Text style={styles.workoutType}>
+                      <Text style={[styles.workoutType, { color: colors.text }]}>
                         {workout.workoutType.charAt(0).toUpperCase() +
                           workout.workoutType.slice(1)}{' '}
                         Workout
                       </Text>
                       <View style={styles.workoutMeta}>
-                        <Ionicons name="time-outline" size={14} color="#666" />
-                        <Text style={styles.workoutMetaText}>
+                        <Ionicons name="time-outline" size={14} color={colors.textMuted} />
+                        <Text style={[styles.workoutMetaText, { color: colors.textMuted }]}>
                           {workout.duration} min
                         </Text>
-                        <Text style={styles.workoutMetaDot}>•</Text>
-                        <Text style={styles.workoutMetaText}>
+                        <Text style={[styles.workoutMetaDot, { color: colors.textMuted }]}>-</Text>
+                        <Text style={[styles.workoutMetaText, { color: colors.textMuted }]}>
                           {formatTime(workout.date)}
                         </Text>
                       </View>
@@ -194,36 +194,36 @@ export default function History() {
 
                   <View style={styles.musclesList}>
                     {workout.muscleGroups.slice(0, 5).map((mg) => (
-                      <View key={mg} style={styles.muscleChip}>
-                        <Text style={styles.muscleChipText}>
+                      <View key={mg} style={[styles.muscleChip, { backgroundColor: colors.surfaceLight }]}>
+                        <Text style={[styles.muscleChipText, { color: colors.textSecondary }]}>
                           {MUSCLE_GROUP_DISPLAY[mg]?.name || mg}
                         </Text>
                       </View>
                     ))}
                     {workout.muscleGroups.length > 5 && (
-                      <View style={styles.muscleChip}>
-                        <Text style={styles.muscleChipText}>
+                      <View style={[styles.muscleChip, { backgroundColor: colors.surfaceLight }]}>
+                        <Text style={[styles.muscleChipText, { color: colors.textSecondary }]}>
                           +{workout.muscleGroups.length - 5}
                         </Text>
                       </View>
                     )}
                   </View>
 
-                  <View style={styles.cardFooter}>
+                  <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
                     <View style={styles.exerciseCount}>
-                      <Ionicons name="list-outline" size={14} color="#666" />
-                      <Text style={styles.exerciseCountText}>
+                      <Ionicons name="list-outline" size={14} color={colors.textMuted} />
+                      <Text style={[styles.exerciseCountText, { color: colors.textMuted }]}>
                         {workout.exercises.length} exercises
                       </Text>
                     </View>
 
                     {/* Share Button */}
                     <TouchableOpacity
-                      style={styles.shareBtn}
+                      style={[styles.shareBtn, { borderColor: colors.accent }]}
                       onPress={() => setShareWorkout(workout)}
                     >
-                      <Ionicons name="share-social-outline" size={16} color="#4ECDC4" />
-                      <Text style={styles.shareBtnText}>Share</Text>
+                      <Ionicons name="share-social-outline" size={16} color={colors.accent} />
+                      <Text style={[styles.shareBtnText, { color: colors.accent }]}>Share</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
