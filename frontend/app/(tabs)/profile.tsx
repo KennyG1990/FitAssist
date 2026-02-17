@@ -457,7 +457,7 @@ export default function Profile() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>
 {/* Units toggle moved to settings */}
-              <Ionicons name="person-outline" size={18} color="#4ECDC4" /> Personal Info
+              <Ionicons name="person-outline" size={18} color={colors.accent} /> Personal Info
             </Text>
             
             <View style={styles.inputGroup}>
@@ -566,7 +566,7 @@ export default function Profile() {
                     <Ionicons
                       name={option.icon}
                       size={20}
-                      color={gender === option.value ? '#121212' : '#CCCCCC'}
+                      color={gender === option.value ? '#121212' : colors.textSecondary}
                     />
                     <Text
                       style={[
@@ -598,7 +598,7 @@ export default function Profile() {
                       <Ionicons
                         name={option.icon}
                         size={20}
-                        color={dietaryPreference === option.value ? '#121212' : '#CCCCCC'}
+                        color={dietaryPreference === option.value ? '#121212' : colors.textSecondary}
                       />
                       <Text
                         style={[
@@ -619,7 +619,7 @@ export default function Profile() {
           {bmi && (
             <View style={[styles.section]}>
               <Text style={styles.sectionTitle}>
-                <Ionicons name="body-outline" size={18} color="#4ECDC4" /> Body Metrics
+                <Ionicons name="body-outline" size={18} color={colors.accent} /> Body Metrics
               </Text>
               <View style={styles.bmiCard}>
                 <View style={styles.bmiHeader}>
@@ -647,7 +647,7 @@ export default function Profile() {
           {/* Daily Nutritional Targets */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>
-              <Ionicons name="nutrition-outline" size={18} color="#4ECDC4" /> Daily Targets
+              <Ionicons name="nutrition-outline" size={18} color={colors.accent} /> Daily Targets
             </Text>
             
             {/* We need to calculate these here or import a helper */}
@@ -711,7 +711,7 @@ export default function Profile() {
                     {dietaryPreference && dietaryPreference !== 'none' && (
                       <View style={[styles.nutritionCard, { marginTop: 12, borderWidth: 0, padding: 0 }]}>
                         <View style={[styles.nutritionRow, { marginBottom: 8 }]}>
-                          <Ionicons name="leaf" size={20} color="#4ECDC4" />
+                          <Ionicons name="leaf" size={20} color={colors.accent} />
                           <Text style={[styles.nutritionValue, { fontSize: 16, marginLeft: 10, marginBottom: 0 }]}>
                             {dietaryPreference.charAt(0).toUpperCase() + dietaryPreference.slice(1)} Tips
                           </Text>
