@@ -20,6 +20,8 @@ class WorkoutCompleteRequest(BaseModel):
     body_weight_kg: Optional[float] = None
     age: Optional[int] = None
     gender: Optional[str] = None  # "male", "female", "other"
+    # Optional weight volume data from user's in-workout customization
+    total_weight_volume: Optional[float] = None  # sum of (weight * reps) across all exercises
 
 
 # MET values from the Compendium of Physical Activities (Ainsworth et al.)
