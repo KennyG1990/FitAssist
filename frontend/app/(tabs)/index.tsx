@@ -240,6 +240,7 @@ export default function Index() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <TutorialOverlay />
 
         {/* Header */}
         <View style={styles.header}>
@@ -480,8 +481,6 @@ export default function Index() {
 
         <View style={{ height: 20 }} />
       </ScrollView>
-
-      <TutorialOverlay />
     </View>
   );
 }
