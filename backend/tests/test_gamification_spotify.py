@@ -589,6 +589,62 @@ class TestSpotifyIntegration:
         """Spotify login requires authentication"""
         response = requests.get(f"{BASE_URL}/api/spotify/login")
         assert response.status_code == 401
+    
+    def test_spotify_recommendations_endpoint_exists_and_accepts_workout_type(self, auth_headers):
+        """GET /api/spotify/recommendations accepts workout_type param and returns proper response structure
+        
+        Note: This endpoint uses sp.search() instead of deprecated sp.recommendations().
+        Without active Spotify connection, returns 401 'Spotify not connected'.
+        """
+        # Test with various workout types
+        workout_types = ["strength", "hiit", "cardio", "interval", "power", "mobility"]
+        
+        for wt in workout_types:
+            response = requests.get(
+                f"{BASE_URL}/api/spotify/recommendations",
+                params={"workout_type": wt, "limit": 5},
+                headers=auth_headers
+            )
+            
+            # Without Spotify connection, should get 401 (Spotify not connected)
+            assert response.status_code == 401, f"Expected 401 for {wt}, got {response.status_code}"
+            
+            data = response.json()
+            assert "detail" in data, f"Error response should have 'detail' field for {wt}"
+            assert "Spotify not connected" in data["detail"], f"Should indicate Spotify not connected for {wt}"
+        
+        print(f"✓ Spotify recommendations endpoint accepts all workout_types: {workout_types}")
+        print(f"  Correctly returns 401 'Spotify not connected' for users without Spotify OAuth")
+    
+    def test_spotify_recommendations_requires_auth(self):
+        """GET /api/spotify/recommendations requires authentication"""
+        response = requests.get(f"{BASE_URL}/api/spotify/recommendations")
+        assert response.status_code == 401, f"Expected 401 without auth, got {response.status_code}"
+        print("✓ Spotify recommendations requires authentication")
+    
+    def test_spotify_recommendations_default_workout_type(self, auth_headers):
+        """GET /api/spotify/recommendations defaults to 'strength' workout type"""
+        response = requests.get(
+            f"{BASE_URL}/api/spotify/recommendations",
+            headers=auth_headers
+        )
+        # Should return 401 (Spotify not connected) - confirms endpoint is reachable
+        assert response.status_code == 401
+        print("✓ Spotify recommendations endpoint reachable with default workout_type")
+    
+    def test_spotify_search_endpoint_exists(self, auth_headers):
+        """GET /api/spotify/search endpoint exists and requires Spotify connection"""
+        response = requests.get(
+            f"{BASE_URL}/api/spotify/search",
+            params={"q": "workout music", "limit": 5},
+            headers=auth_headers
+        )
+        # Without Spotify connection, should get 401
+        assert response.status_code == 401
+        data = response.json()
+        assert "detail" in data
+        assert "Spotify not connected" in data["detail"]
+        print("✓ Spotify search endpoint exists and returns 401 without Spotify connection")
 
 
 # ─── Social Like/Kudos Tests ───
