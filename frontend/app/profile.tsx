@@ -107,6 +107,7 @@ export default function Profile() {
     removeCustomMessage,
   } = useProfileStore();
   const { startTutorial } = useTutorialStore();
+  const { colors } = useThemeStore();
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   
   const [name, setName] = useState(profile.name);
