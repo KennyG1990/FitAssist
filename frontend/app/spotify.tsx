@@ -151,16 +151,35 @@ export default function SpotifyScreen() {
     }
   };
 
-  const playTrack = async (uri: string) => {
-    const token = await getToken();
-    try {
-      await fetch(`${API}/api/spotify/play`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ track_uri: uri }),
-      });
-      fetchPlayback();
-    } catch (e) { console.error(e); }
+  const playTrack = async (uri: string, trackId: string) => {
+    if (status.is_premium) {
+      // Premium: play via Spotify Connect (in-app controls, background play)
+      const token = await getToken();
+      try {
+        const res = await fetch(`${API}/api/spotify/play`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ track_uri: uri }),
+        });
+        if (res.ok) {
+          setTimeout(fetchPlayback, 500);
+        } else {
+          // Fallback: open in Spotify app if Connect fails (no active device)
+          Linking.openURL(`spotify:track:${trackId}`).catch(() =>
+            Linking.openURL(`https://open.spotify.com/track/${trackId}`)
+          );
+        }
+      } catch (e) {
+        Linking.openURL(`spotify:track:${trackId}`).catch(() =>
+          Linking.openURL(`https://open.spotify.com/track/${trackId}`)
+        );
+      }
+    } else {
+      // Free: deep link to Spotify app (plays in Spotify, background audio)
+      Linking.openURL(`spotify:track:${trackId}`).catch(() =>
+        Linking.openURL(`https://open.spotify.com/track/${trackId}`)
+      );
+    }
   };
 
   const openPlaylist = (uri: string) => {
