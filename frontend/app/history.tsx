@@ -13,6 +13,7 @@ import { router } from 'expo-router';
 import { useWorkoutStore, CompletedWorkout } from '../src/store/workoutStore';
 import { MUSCLE_GROUP_DISPLAY, WorkoutType, MuscleGroup } from '../src/data/exerciseDatabase';
 import ShareWorkoutModal from '../src/components/ShareWorkoutModal';
+import { useThemeStore } from '../src/store/themeStore';
 
 const WORKOUT_TYPE_COLORS: Record<WorkoutType, string> = {
   hiit: '#FF6B6B',
