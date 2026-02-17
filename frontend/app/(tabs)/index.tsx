@@ -297,9 +297,7 @@ export default function Index() {
             </View>
 
             {/* Body Map SVG */}
-            <TutorialTarget id="body_map_area">
               <BodyMap muscleRecovery={recoveryMap} />
-            </TutorialTarget>
 
             {/* 3 Category Buttons */}
             <View style={styles.categoryRow}>
@@ -399,10 +397,8 @@ export default function Index() {
               </Text>
             )}
           </View>
-        </TutorialTarget>
 
         {/* Workout Type */}
-        <TutorialTarget id="workout_type">
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Workout Type</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -428,7 +424,6 @@ export default function Index() {
         </TutorialTarget>
 
         {/* Intensity + Duration */}
-        <TutorialTarget id="intensity_section">
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Intensity & Duration</Text>
             <View style={styles.pillRow}>
