@@ -188,11 +188,11 @@ backend:
 
   - task: "Workout - Complete & Coins (Calorie-based)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/routes/workout_routes.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "testing"
@@ -200,6 +200,9 @@ backend:
       - working: "NA"
         agent: "main"
         comment: "MAJOR REWRITE: Now accepts workout_data body (duration_minutes, workout_type, intensity, num_exercises, muscle_groups_count). Calorie estimation algorithm calculates calories burned based on workout type base rate, intensity multiplier, muscle group bonus, and exercise density bonus. Coins are calculated as ceil(calories/15) with min 5 coins. Response now returns {user: {...}, workout_summary: {calories_burned, coins_earned, streak_bonus, new_streak, workout_type, duration_minutes}}. Streak logic preserved. Auto-post to feed now includes calorie info. Needs retesting with new request body format."
+      - working: true
+        agent: "testing"
+        comment: "COMPREHENSIVE TESTING COMPLETED: Calorie-based system working perfectly. ✅ Default workout (30min strength intermediate): ~223 cal, 15 coins ✅ HIIT 45min advanced: ~886 cal, 60 coins ✅ Mobility 15min beginner: ~41 cal, 5 coins (minimum enforced) ✅ Response structure correct with 'user' and 'workout_summary' keys ✅ Streak logic working (same day doesn't increment) ✅ Auto-post creation with calorie info working ✅ Coins accumulate correctly ✅ All existing endpoints (profile, feed, posts) still working. The calorie estimation algorithm is functioning as designed with proper base rates, intensity multipliers, and bonuses. Minimum 5 coins enforced correctly."
 
 frontend:
   - task: "Community Screen - Feed"
