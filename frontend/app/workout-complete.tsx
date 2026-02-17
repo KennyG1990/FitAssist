@@ -16,6 +16,7 @@ import { useAuth } from '../src/context/AuthContext';
 import { useProfileStore } from '../src/store/profileStore';
 import { MUSCLE_GROUP_DISPLAY } from '../src/data/exerciseDatabase';
 import ShareWorkoutModal from '../src/components/ShareWorkoutModal';
+import { useThemeStore } from '../src/store/themeStore';
 
 const { width } = Dimensions.get('window');
 
