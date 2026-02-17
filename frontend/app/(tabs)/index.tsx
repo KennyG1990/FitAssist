@@ -292,6 +292,9 @@ export default function Index() {
               {BODY_CATEGORIES.map((cat) => {
                 const selected = isCategorySelected(cat.id);
                 const partial = isCategoryPartial(cat.id);
+                const isExpanded = expandedCategory === cat.id;
+                const selCount = getSelectedCountForCategory(cat.id);
+                const totalCount = getFineTuneMuscles(cat.id).length;
                 return (
                   <TouchableOpacity
                     key={cat.id}
@@ -300,18 +303,80 @@ export default function Index() {
                       { borderColor: colors.border },
                       selected && { backgroundColor: `${cat.color}20`, borderColor: cat.color },
                       partial && { borderColor: cat.color, borderStyle: 'dashed' as any },
+                      isExpanded && { borderColor: cat.color },
                     ]}
-                    onPress={() => handleSelectCategory(cat.id)}
+                    onPress={() => handleToggleExpand(cat.id)}
+                    data-testid={`category-btn-${cat.id.toLowerCase().replace(' ', '-')}`}
                   >
-                    <Ionicons name={cat.icon} size={24} color={selected ? cat.color : colors.textMuted} />
-                    <Text style={[styles.categoryLabel, { color: colors.textMuted }, selected && { color: cat.color, fontWeight: 'bold' }]}>
+                    <Ionicons name={cat.icon} size={22} color={selected || partial ? cat.color : colors.textMuted} />
+                    <Text style={[styles.categoryLabel, { color: colors.textMuted }, (selected || partial) && { color: cat.color, fontWeight: 'bold' }]}>
                       {cat.id}
                     </Text>
-                    {selected && <Ionicons name="checkmark-circle" size={16} color={cat.color} />}
+                    {(selected || partial) && (
+                      <Text style={[styles.categoryCount, { color: cat.color }]}>{selCount}/{totalCount}</Text>
+                    )}
+                    <Ionicons
+                      name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                      size={14}
+                      color={selected || partial ? cat.color : colors.textMuted}
+                      style={{ marginTop: 2 }}
+                    />
                   </TouchableOpacity>
                 );
               })}
             </View>
+
+            {/* Expandable Muscle Group Detail Panel */}
+            {expandedCategory && (
+              <View style={[styles.musclePanel, { backgroundColor: colors.surfaceLight }]}>
+                {/* Select All / Clear row */}
+                <View style={styles.panelHeader}>
+                  <Text style={[styles.panelTitle, { color: colors.text }]}>
+                    {expandedCategory}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => handleSelectCategory(expandedCategory)}
+                    style={[styles.selectAllBtn, { borderColor: colors.border }]}
+                    data-testid={`select-all-${expandedCategory.toLowerCase().replace(' ', '-')}`}
+                  >
+                    <Text style={[styles.selectAllText, { color: colors.accent }]}>
+                      {isCategorySelected(expandedCategory) ? 'Clear All' : 'Select All'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                {/* Individual muscle chips */}
+                <View style={styles.chipGrid}>
+                  {getFineTuneMuscles(expandedCategory).map((muscle) => {
+                    const isSelected = selectedMuscleGroups.includes(muscle);
+                    const displayInfo = MUSCLE_GROUP_DISPLAY[muscle];
+                    const catColor = BODY_CATEGORIES.find((c) => c.id === expandedCategory)?.color || '#4ECDC4';
+                    return (
+                      <TouchableOpacity
+                        key={muscle}
+                        style={[
+                          styles.muscleChip,
+                          { borderColor: colors.border, backgroundColor: colors.surface },
+                          isSelected && { backgroundColor: `${catColor}25`, borderColor: catColor },
+                        ]}
+                        onPress={() => toggleMuscleGroup(muscle)}
+                        data-testid={`muscle-chip-${muscle}`}
+                      >
+                        <Text
+                          style={[
+                            styles.chipText,
+                            { color: colors.textMuted },
+                            isSelected && { color: catColor, fontWeight: '600' },
+                          ]}
+                        >
+                          {displayInfo?.name || muscle}
+                        </Text>
+                        {isSelected && <Ionicons name="checkmark" size={14} color={catColor} />}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
 
             {/* Selected count */}
             {selectedMuscleGroups.length > 0 && (
