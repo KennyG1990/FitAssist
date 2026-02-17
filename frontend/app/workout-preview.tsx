@@ -55,7 +55,7 @@ export default function WorkoutPreview() {
 
   if (!currentWorkout) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={styles.emptyContainer}>
           <Ionicons name="barbell-outline" size={64} color="#666" />
           <Text style={styles.emptyText}>No workout generated</Text>
