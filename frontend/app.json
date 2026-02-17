@@ -55,12 +55,6 @@
           "cameraPermission": "Allow FitAssist to use your camera for your profile picture"
         }
       ],
-      [
-        "expo-notifications",
-        {
-          "sounds": []
-        }
-      ],
       "expo-mail-composer"
     ],
     "experiments": {
