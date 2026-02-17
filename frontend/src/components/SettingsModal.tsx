@@ -82,11 +82,11 @@ export default function SettingsModal({
 
                 {/* Units Section */}
                 <View style={styles.section}>
-                  <Text style={styles.sectionTitle}>
-                    <Ionicons name="resize-outline" size={18} color="#4ECDC4" /> Units
+                  <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                    <Ionicons name="resize-outline" size={18} color={colors.accent} /> Units
                   </Text>
-                  <View style={styles.settingRow}>
-                    <Text style={styles.settingLabel}>Measurement System</Text>
+                  <View style={[styles.settingRow, { backgroundColor: colors.surfaceLight }]}>
+                    <Text style={[styles.settingLabel, { color: colors.textSecondary }]}>Measurement System</Text>
                     <View style={styles.toggleContainer}>
                       <TouchableOpacity
                         style={[
