@@ -412,4 +412,6 @@ const styles = StyleSheet.create({
   playlistName: { fontSize: 14, fontWeight: '700' },
   playlistDesc: { fontSize: 11, marginTop: 2 },
   accountHint: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, borderRadius: 8, marginBottom: 12 },
+  premiumBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 12, borderWidth: 1, marginBottom: 12 },
+  premiumBannerTitle: { fontSize: 13, fontWeight: '700' },
 });
