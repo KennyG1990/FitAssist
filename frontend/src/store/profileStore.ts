@@ -48,15 +48,14 @@ interface ProfileState {
 const PROFILE_KEY = 'user_profile';
 const WEIGHT_HISTORY_KEY = 'weight_history';
 
-// MET values for different workout types and intensities
-// MET = Metabolic Equivalent of Task
+// MET values aligned with Compendium of Physical Activities (Ainsworth et al.)
 const MET_VALUES: Record<WorkoutType, Record<Intensity, number>> = {
   hiit: { beginner: 8, intermediate: 10, advanced: 12 },
-  cardio: { beginner: 5, intermediate: 7, advanced: 9 },
-  power: { beginner: 6, intermediate: 8, advanced: 10 },
-  strength: { beginner: 4, intermediate: 6, advanced: 8 },
-  mobility: { beginner: 2.5, intermediate: 3, advanced: 3.5 },
-  interval: { beginner: 6, intermediate: 8, advanced: 10 },
+  cardio: { beginner: 5, intermediate: 7, advanced: 9.5 },
+  power: { beginner: 5.5, intermediate: 8, advanced: 10 },
+  strength: { beginner: 3.5, intermediate: 5, advanced: 6 },
+  mobility: { beginner: 2.3, intermediate: 3, advanced: 3.5 },
+  interval: { beginner: 6, intermediate: 8, advanced: 10.5 },
 };
 
 // Motivational prompts organized by context
