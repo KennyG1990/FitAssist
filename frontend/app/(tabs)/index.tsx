@@ -278,7 +278,6 @@ export default function Index() {
               ))}
             </View>
           </View>
-        </TutorialTarget>
 
         {/* Quick Start */}
         <TouchableOpacity style={styles.quickStartBtn} onPress={handleBlindWorkout} activeOpacity={0.8}>
@@ -288,7 +287,6 @@ export default function Index() {
         </TouchableOpacity>
 
         {/* Body Map + Muscle Selector */}
-        <TutorialTarget id="muscle_selector">
           <View style={[styles.bodySection, { backgroundColor: colors.surface }]}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Target Muscles</Text>
             
