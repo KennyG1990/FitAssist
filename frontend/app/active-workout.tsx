@@ -50,6 +50,7 @@ export default function ActiveWorkout() {
   const { profile, loadProfile, getMotivationalPrompt } = useProfileStore();
   const { colors } = useThemeStore();
   const { getToken } = useAuth();
+  const insets = useSafeAreaInsets();
 
   const [isPaused, setIsPaused] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
@@ -59,6 +60,14 @@ export default function ActiveWorkout() {
   const [showLogSet, setShowLogSet] = useState(false);
   const [logWeight, setLogWeight] = useState('');
   const [logReps, setLogReps] = useState('');
+
+  // User-customizable per-exercise overrides
+  const [customReps, setCustomReps] = useState('');
+  const [customWeight, setCustomWeight] = useState('');
+  const [customWorkDuration, setCustomWorkDuration] = useState(0);
+  const [customRestDuration, setCustomRestDuration] = useState(0);
+  // Track total custom volume for calorie adjustment
+  const [totalCustomSets, setTotalCustomSets] = useState<{ weight: number; reps: number }[]>([]);
 
   // Load profile
   useEffect(() => {
