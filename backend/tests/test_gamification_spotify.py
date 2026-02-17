@@ -141,10 +141,10 @@ class TestBadgeDefinitions:
 
 
 class TestUserBadges:
-    """Tests for user's earned badges"""
+    """Tests for user's earned legacy badges"""
     
     def test_get_my_badges_authenticated(self, auth_headers):
-        """GET /api/gamification/badges/mine returns badges with earned status"""
+        """GET /api/gamification/badges/mine returns 4 legacy badges with earned status"""
         response = requests.get(
             f"{BASE_URL}/api/gamification/badges/mine",
             headers=auth_headers
@@ -155,8 +155,8 @@ class TestUserBadges:
         assert "badges" in data
         badges = data["badges"]
         
-        # Should have all 15 badges
-        assert len(badges) == 15, f"Expected 15 badges, got {len(badges)}"
+        # Should have all 4 legacy badges
+        assert len(badges) == 4, f"Expected 4 legacy badges, got {len(badges)}"
         
         # Each badge should have earned status
         for badge in badges:
@@ -167,7 +167,7 @@ class TestUserBadges:
             assert "earned_at" in badge  # Should be None or ISO date string
         
         earned_count = sum(1 for b in badges if b["earned"])
-        print(f"✓ User badges: {earned_count}/15 earned")
+        print(f"✓ User badges: {earned_count}/4 legacy badges earned")
     
     def test_get_my_badges_requires_auth(self):
         """GET /api/gamification/badges/mine requires authentication"""
