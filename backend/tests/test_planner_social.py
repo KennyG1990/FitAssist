@@ -514,8 +514,9 @@ class TestExistingEndpointsRegression:
         assert response.status_code == 200, f"Badges failed: {response.text}"
         data = response.json()
         assert "badges" in data
-        assert len(data["badges"]) == 15  # 15 badge definitions
-        print(f"Badges definitions returned {len(data['badges'])} badges")
+        # Legacy badge system now has 4 badges after procedural milestone migration
+        assert len(data["badges"]) == 4  # 4 legacy badges (first_workout, pr_set, early_bird, night_owl)
+        print(f"Legacy badges definitions returned {len(data['badges'])} badges")
     
     def test_gamification_equipment_options(self, auth_headers):
         """GET /api/gamification/equipment/options - returns equipment"""
