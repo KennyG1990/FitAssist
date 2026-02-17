@@ -80,6 +80,7 @@ interface WorkoutState {
   setDuration: (duration: number) => void;
   generateWorkout: () => void;
   setGeneratedWorkout: (workout: GeneratedWorkout) => void;
+  updateWorkoutTiming: (timing: Partial<{ workDuration: number; restDuration: number; setRest: number }>) => void;
   generateBlindWorkout: () => void;
   startWorkout: () => void;
   nextExercise: () => void;
