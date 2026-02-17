@@ -12,20 +12,20 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useWorkoutStore } from '../src/store/workoutStore';
+import { useWorkoutStore } from '../../src/store/workoutStore';
 import {
   WorkoutType,
   Intensity,
   MUSCLE_GROUP_DISPLAY,
   BODY_PARTS,
   getMuscleGroupsByBodyPart,
-} from '../src/data/exerciseDatabase';
-import TodaysWorkoutCard from '../src/components/TodaysWorkoutCard';
-import BodyPartQuickSelect from '../src/components/BodyPartQuickSelect';
-import { useTutorialStore } from '../src/store/tutorialStore';
-import { TutorialTarget } from '../src/components/tutorial/TutorialTarget';
-import TutorialOverlay from '../src/components/tutorial/TutorialOverlay';
-import { useThemeStore } from '../src/store/themeStore';
+} from '../../src/data/exerciseDatabase';
+import TodaysWorkoutCard from '../../src/components/TodaysWorkoutCard';
+import BodyPartQuickSelect from '../../src/components/BodyPartQuickSelect';
+import { useTutorialStore } from '../../src/store/tutorialStore';
+import { TutorialTarget } from '../../src/components/tutorial/TutorialTarget';
+import TutorialOverlay from '../../src/components/tutorial/TutorialOverlay';
+import { useThemeStore } from '../../src/store/themeStore';
 
 const { width } = Dimensions.get('window');
 

@@ -18,13 +18,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { useProfileStore } from '../src/store/profileStore';
+import { useProfileStore } from '../../src/store/profileStore';
 
-import { useAuth } from '../src/context/AuthContext';
-import { useTutorialStore } from '../src/store/tutorialStore';
-import FeedbackModal from '../src/components/FeedbackModal';
-import SettingsModal from '../src/components/SettingsModal';
-import { useThemeStore } from '../src/store/themeStore';
+import { useAuth } from '../../src/context/AuthContext';
+import { useTutorialStore } from '../../src/store/tutorialStore';
+import FeedbackModal from '../../src/components/FeedbackModal';
+import SettingsModal from '../../src/components/SettingsModal';
+import { useThemeStore } from '../../src/store/themeStore';
 
 // Notifications stub - expo-notifications removed from Expo Go SDK 53+
 // Will work in production builds, stubbed for dev
