@@ -342,8 +342,8 @@ export default function Index() {
         <TutorialTarget id="intensity_section">
             <View>
                 <View style={styles.section}>
-                <Text style={styles.sectionTitle}>
-                    <Ionicons name="speedometer-outline" size={20} color="#4ECDC4" /> Intensity
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                    <Ionicons name="speedometer-outline" size={20} color={colors.accent} /> Intensity
                 </Text>
                 <View style={styles.intensityContainer}>
                     {INTENSITIES.map(({ level, label, description }) => (
@@ -351,6 +351,7 @@ export default function Index() {
                         key={level}
                         style={[
                         styles.intensityCard,
+                        { backgroundColor: colors.surface, borderColor: colors.border },
                         selectedIntensity === level && styles.intensityCardSelected,
                         ]}
                         onPress={() => setIntensity(level)}
@@ -358,12 +359,13 @@ export default function Index() {
                         <Text
                         style={[
                             styles.intensityLabel,
+                            { color: colors.textSecondary },
                             selectedIntensity === level && styles.intensityLabelSelected,
                         ]}
                         >
                         {label}
                         </Text>
-                        <Text style={styles.intensityDescription}>{description}</Text>
+                        <Text style={[styles.intensityDescription, { color: colors.textMuted }]}>{description}</Text>
                     </TouchableOpacity>
                     ))}
                 </View>
@@ -371,8 +373,8 @@ export default function Index() {
 
                 {/* Section: Duration */}
                 <View style={styles.section}>
-                <Text style={styles.sectionTitle}>
-                    <Ionicons name="timer-outline" size={20} color="#4ECDC4" /> Duration
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                    <Ionicons name="timer-outline" size={20} color={colors.accent} /> Duration
                 </Text>
                 <View style={styles.durationContainer}>
                     {DURATIONS.map((duration) => (
@@ -380,6 +382,7 @@ export default function Index() {
                         key={duration}
                         style={[
                         styles.durationChip,
+                        { backgroundColor: colors.surface, borderColor: colors.border },
                         selectedDuration === duration && styles.durationChipSelected,
                         ]}
                         onPress={() => setDuration(duration)}
@@ -387,6 +390,7 @@ export default function Index() {
                         <Text
                         style={[
                             styles.durationText,
+                            { color: colors.textSecondary },
                             selectedDuration === duration && styles.durationTextSelected,
                         ]}
                         >
@@ -395,6 +399,7 @@ export default function Index() {
                         <Text
                         style={[
                             styles.durationUnit,
+                            { color: colors.textMuted },
                             selectedDuration === duration && styles.durationTextSelected,
                         ]}
                         >
@@ -408,11 +413,11 @@ export default function Index() {
         </TutorialTarget>
 
         {/* Summary */}
-        <View style={styles.summarySection}>
-          <Text style={styles.summaryTitle}>Your Workout</Text>
+        <View style={[styles.summarySection, { backgroundColor: colors.surface }]}>
+          <Text style={[styles.summaryTitle, { color: colors.text }]}>Your Workout</Text>
           <View style={styles.summaryRow}>
-            <Ionicons name="body" size={18} color="#4ECDC4" />
-            <Text style={styles.summaryText}>
+            <Ionicons name="body" size={18} color={colors.accent} />
+            <Text style={[styles.summaryText, { color: colors.textSecondary }]}>
               {selectedMuscleGroups.length > 0
                 ? selectedMuscleGroups
                     .map((mg) => MUSCLE_GROUP_DISPLAY[mg].name)
@@ -422,13 +427,13 @@ export default function Index() {
           </View>
           <View style={styles.summaryRow}>
             <Ionicons name="flash" size={18} color="#FFE66D" />
-            <Text style={styles.summaryText}>
+            <Text style={[styles.summaryText, { color: colors.textSecondary }]}>
               {WORKOUT_TYPES.find((w) => w.type === selectedWorkoutType)?.label} - {selectedIntensity}
             </Text>
           </View>
           <View style={styles.summaryRow}>
             <Ionicons name="time" size={18} color="#95E1D3" />
-            <Text style={styles.summaryText}>{selectedDuration} minutes</Text>
+            <Text style={[styles.summaryText, { color: colors.textSecondary }]}>{selectedDuration} minutes</Text>
           </View>
         </View>
 
