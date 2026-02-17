@@ -232,6 +232,14 @@ export default function ActiveWorkout() {
   };
 
   const handleTimerComplete = () => {
+    // Record weight volume for main-phase exercise when work interval ends
+    if (currentPhase === 'main' && !isResting) {
+      const w = parseFloat(customWeight);
+      const r = parseInt(customReps, 10);
+      if (!isNaN(w) && w > 0 && !isNaN(r) && r > 0) {
+        addWeightVolume(w, r);
+      }
+    }
     setMotivationalMessage(''); // Reset to get new message
     setLastMessageTime(0);
     // Check if this was the last exercise in cooldown
