@@ -910,6 +910,7 @@ export default function Profile() {
               { label: 'Badges', icon: 'ribbon' as const, route: '/badges', color: colors.coin },
               { label: 'Equipment', icon: 'barbell' as const, route: '/equipment', color: colors.accent },
               { label: 'Leaderboard', icon: 'trophy' as const, route: '/leaderboard', color: '#FF9F43' },
+              { label: 'Planner', icon: 'calendar' as const, route: '/planner', color: '#5DADE2' },
               { label: 'Spotify', icon: 'musical-notes' as const, route: '/spotify', color: '#1DB954' },
             ].map((link) => (
               <TouchableOpacity
