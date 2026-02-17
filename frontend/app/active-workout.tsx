@@ -62,12 +62,15 @@ export default function ActiveWorkout() {
   const [showLogSet, setShowLogSet] = useState(false);
   const [logWeight, setLogWeight] = useState('');
   const [logReps, setLogReps] = useState('');
+  const [spotifyConnected, setSpotifyConnected] = useState(false);
 
   // User-customizable per-exercise overrides
   const [customReps, setCustomReps] = useState('');
   const [customWeight, setCustomWeight] = useState('');
   const [customWorkDuration, setCustomWorkDuration] = useState(0);
   const [customRestDuration, setCustomRestDuration] = useState(0);
+
+  const API = process.env.EXPO_PUBLIC_BACKEND_URL;
 
   // Load profile
   useEffect(() => {
