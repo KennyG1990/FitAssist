@@ -69,8 +69,8 @@ interface WorkoutState {
   addWeightVolume: (weightKg: number, reps: number) => void;
 
   // Per-exercise overrides set on the preview screen
-  exerciseOverrides: Record<string, { reps: string; weight: string }>;
-  setExerciseOverride: (exerciseId: string, reps: string, weight: string) => void;
+  exerciseOverrides: Record<string, { reps: string; weight: string; duration?: number }>;
+  setExerciseOverride: (exerciseId: string, reps: string, weight: string, duration?: number) => void;
 
   // Actions
   setSelectedMuscleGroups: (groups: MuscleGroup[]) => void;
