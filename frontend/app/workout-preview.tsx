@@ -240,17 +240,44 @@ export default function WorkoutPreview() {
             <View style={[styles.phaseBadge, { backgroundColor: workoutColor }]}>
               <Ionicons name="barbell" size={18} color="#FFFFFF" />
             </View>
-            <Text style={styles.phaseTitle}>Main Workout</Text>
-            <Text style={styles.phaseCount}>{currentWorkout.main.length} exercises</Text>
+            <Text style={[styles.phaseTitle, { color: colors.text }]}>Main Workout</Text>
+            <Text style={[styles.phaseCount, { color: colors.textMuted }]}>{currentWorkout.main.length} exercises</Text>
           </View>
-          {currentWorkout.main.map((exercise, index) => (
-            <ExerciseCard
-              key={exercise.id}
-              exercise={exercise}
-              index={index}
-              showDetails={true}
-            />
-          ))}
+          {currentWorkout.main.map((exercise, index) => {
+            const override = exerciseOverrides[exercise.id] || { reps: '', weight: '' };
+            return (
+              <View key={exercise.id}>
+                <ExerciseCard exercise={exercise} index={index} showDetails={true} />
+                {/* Reps / Weight override row */}
+                <View style={[styles.overrideRow, { backgroundColor: colors.surfaceLight }]}>
+                  <Ionicons name="options-outline" size={14} color={colors.textMuted} style={{ marginRight: 6 }} />
+                  <Text style={[styles.overrideLabel, { color: colors.textMuted }]}>Set target:</Text>
+                  <View style={styles.overrideField}>
+                    <TextInput
+                      style={[styles.overrideInput, { color: colors.text, borderColor: colors.border }]}
+                      value={override.reps}
+                      onChangeText={(v) => setExerciseOverride(exercise.id, v, override.weight)}
+                      placeholder={exercise.reps || 'reps'}
+                      placeholderTextColor={colors.textMuted}
+                      keyboardType="default"
+                    />
+                    <Text style={[styles.overrideUnit, { color: colors.textMuted }]}>reps</Text>
+                  </View>
+                  <View style={styles.overrideField}>
+                    <TextInput
+                      style={[styles.overrideInput, { color: colors.text, borderColor: colors.border }]}
+                      value={override.weight}
+                      onChangeText={(v) => setExerciseOverride(exercise.id, override.reps, v)}
+                      placeholder="0"
+                      placeholderTextColor={colors.textMuted}
+                      keyboardType="decimal-pad"
+                    />
+                    <Text style={[styles.overrideUnit, { color: colors.textMuted }]}>kg</Text>
+                  </View>
+                </View>
+              </View>
+            );
+          })}
         </View>
 
         {/* Cooldown Section */}
