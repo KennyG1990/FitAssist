@@ -1,16 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   Modal,
-  Switch,
   TouchableWithoutFeedback,
   ScrollView,
+  Switch,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTutorialStore } from '../store/tutorialStore';
+import { useThemeStore } from '../store/themeStore';
 import { router } from 'expo-router';
 
 interface SettingsModalProps {
@@ -27,15 +28,12 @@ export default function SettingsModal({
   setMeasurementSystem,
 }: SettingsModalProps) {
   const { startTutorial } = useTutorialStore();
+  const { mode, toggleTheme } = useThemeStore();
 
   const handleReplayTutorial = () => {
     onClose();
     startTutorial();
     router.push('/' as any);
-  };
-
-  const toggleSystem = () => {
-    setMeasurementSystem(measurementSystem === 'metric' ? 'imperial' : 'metric');
   };
 
   return (
@@ -57,6 +55,31 @@ export default function SettingsModal({
               </View>
 
               <ScrollView style={styles.scrollContent}>
+                {/* Appearance Section */}
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>
+                    <Ionicons name="color-palette-outline" size={18} color="#4ECDC4" /> Appearance
+                  </Text>
+                  <View style={styles.settingRow}>
+                    <View style={styles.settingRowLeft}>
+                      <Ionicons
+                        name={mode === 'dark' ? 'moon' : 'sunny'}
+                        size={20}
+                        color={mode === 'dark' ? '#FFE66D' : '#FF9F43'}
+                      />
+                      <Text style={styles.settingLabel}>
+                        {mode === 'dark' ? 'Dark Mode' : 'Light Mode'}
+                      </Text>
+                    </View>
+                    <Switch
+                      value={mode === 'dark'}
+                      onValueChange={toggleTheme}
+                      trackColor={{ false: '#2D2D2D', true: '#4ECDC4' }}
+                      thumbColor={mode === 'dark' ? '#FFFFFF' : '#666'}
+                    />
+                  </View>
+                </View>
+
                 {/* Units Section */}
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>
@@ -101,6 +124,27 @@ export default function SettingsModal({
                   </View>
                 </View>
 
+                {/* Tools Section */}
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>
+                    <Ionicons name="construct-outline" size={18} color="#4ECDC4" /> Tools
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.actionButton}
+                    onPress={() => {
+                      onClose();
+                      router.push('/notebook' as any);
+                    }}
+                  >
+                    <View style={styles.actionLeft}>
+                      <Ionicons name="book-outline" size={20} color="#4ECDC4" />
+                      <Text style={styles.actionButtonText}>Fitness Notebook</Text>
+                    </View>
+                    <Text style={styles.actionHint}>Track 1RM & PRs</Text>
+                    <Ionicons name="chevron-forward" size={20} color="#666" />
+                  </TouchableOpacity>
+                </View>
+
                 {/* Tutorial Section */}
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>
@@ -110,8 +154,11 @@ export default function SettingsModal({
                     style={styles.actionButton}
                     onPress={handleReplayTutorial}
                   >
-                    <Text style={styles.actionButtonText}>Replay Tutorial</Text>
-                    <Ionicons name="play-circle-outline" size={20} color="#FFFFFF" />
+                    <View style={styles.actionLeft}>
+                      <Ionicons name="play-circle-outline" size={20} color="#FFFFFF" />
+                      <Text style={styles.actionButtonText}>Replay Tutorial</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={20} color="#666" />
                   </TouchableOpacity>
                 </View>
 
@@ -123,23 +170,30 @@ export default function SettingsModal({
                   <TouchableOpacity
                     style={styles.actionButton}
                     onPress={() => {
-                        onClose();
-                        router.push('/legal/terms' as any);
+                      onClose();
+                      router.push('/legal/terms' as any);
                     }}
                   >
-                    <Text style={styles.actionButtonText}>Terms & Privacy</Text>
+                    <View style={styles.actionLeft}>
+                      <Ionicons name="shield-checkmark-outline" size={20} color="#FFFFFF" />
+                      <Text style={styles.actionButtonText}>Terms & Privacy</Text>
+                    </View>
                     <Ionicons name="chevron-forward" size={20} color="#666" />
                   </TouchableOpacity>
                 </View>
 
-                {/* About Section (Placeholder) */}
+                {/* About Section */}
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>
                     <Ionicons name="information-circle-outline" size={18} color="#4ECDC4" /> About
                   </Text>
                   <View style={styles.infoRow}>
                     <Text style={styles.infoLabel}>Version</Text>
-                    <Text style={styles.infoValue}>1.0.0</Text>
+                    <Text style={styles.infoValue}>1.1.0</Text>
+                  </View>
+                  <View style={styles.infoRow}>
+                    <Text style={styles.infoLabel}>Build</Text>
+                    <Text style={styles.infoValue}>2025.06</Text>
                   </View>
                 </View>
               </ScrollView>
@@ -193,9 +247,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFFFFF',
     marginBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
   },
   settingRow: {
     flexDirection: 'row',
@@ -204,6 +255,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#2D2D2D',
     padding: 16,
     borderRadius: 12,
+  },
+  settingRowLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   settingLabel: {
     color: '#CCCCCC',
@@ -238,10 +294,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#2D2D2D',
     padding: 16,
     borderRadius: 12,
+    marginBottom: 8,
+  },
+  actionLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
   },
   actionButtonText: {
     color: '#FFFFFF',
     fontSize: 14,
+  },
+  actionHint: {
+    color: '#666',
+    fontSize: 11,
+    marginRight: 8,
   },
   infoRow: {
     flexDirection: 'row',
