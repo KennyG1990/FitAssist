@@ -21,9 +21,15 @@ export const TutorialTarget: React.FC<Props> = ({ id, children, style, ...props 
 
   useEffect(() => {
     // Measure after a small delay to ensure layout is complete
-    const timer = setTimeout(measure, 500);
+    const timer = setTimeout(() => {
+      ref.current?.measureInWindow((x, y, width, height) => {
+        if (width > 0 && height > 0) {
+          registerTarget(id, { x, y, width, height });
+        }
+      });
+    }, 500);
     return () => clearTimeout(timer);
-  }, []);
+  }, [id, registerTarget]);
 
   return (
     <View 
