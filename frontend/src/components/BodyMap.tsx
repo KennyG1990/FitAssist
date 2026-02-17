@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Svg, { Path, Ellipse, G, Defs, LinearGradient, Stop } from 'react-native-svg';
+import Svg, { Path, G } from 'react-native-svg';
 import { MuscleGroup } from '../data/exerciseDatabase';
 
 interface MuscleRecovery {
@@ -71,12 +71,6 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
   return (
     <View style={styles.container}>
       <Svg width={160} height={240} viewBox="0 0 200 300">
-        <Defs>
-          <LinearGradient id="skinShade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#666" stopOpacity="0.15" />
-            <Stop offset="1" stopColor="#000" stopOpacity="0.1" />
-          </LinearGradient>
-        </Defs>
         <G>
           {/* Head - natural oval with slight chin taper */}
           <Path
