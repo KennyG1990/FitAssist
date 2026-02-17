@@ -72,6 +72,44 @@ export default function ActiveWorkout() {
     }
   }, [currentWorkout, isWorkoutActive]);
 
+  // Fetch progressive overload suggestion for current exercise
+  useEffect(() => {
+    if (!currentWorkout || !isWorkoutActive || isResting) return;
+    const exercises = currentWorkout[currentPhase];
+    const exercise = exercises[currentExerciseIndex];
+    if (!exercise || currentPhase !== 'main') { setOverloadSuggestion(null); return; }
+    const fetchSuggestion = async () => {
+      const token = await getToken();
+      if (!token) return;
+      try {
+        const res = await fetch(
+          `${process.env.EXPO_PUBLIC_BACKEND_URL}/api/gamification/overload/suggest?exercise_name=${encodeURIComponent(exercise.name)}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (res.ok) setOverloadSuggestion(await res.json());
+        else setOverloadSuggestion(null);
+      } catch { setOverloadSuggestion(null); }
+    };
+    fetchSuggestion();
+  }, [currentPhase, currentExerciseIndex, isResting, currentWorkout, isWorkoutActive]);
+
+  const handleLogSet = async () => {
+    if (!logWeight || !logReps || !currentWorkout) return;
+    const exercises = currentWorkout[currentPhase];
+    const exercise = exercises[currentExerciseIndex];
+    const token = await getToken();
+    if (!token || !exercise) return;
+    try {
+      await fetch(`${process.env.EXPO_PUBLIC_BACKEND_URL}/api/gamification/overload/log`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ exercise_name: exercise.name, set_number: 1, weight: parseFloat(logWeight), reps: parseInt(logReps), unit: 'kg' }),
+      });
+      setShowLogSet(false); setLogWeight(''); setLogReps('');
+      Alert.alert('Logged!', `${logWeight}kg x ${logReps} saved`);
+    } catch {}
+  };
+
   // Update motivational message based on workout state
   useEffect(() => {
     if (!currentWorkout || !isWorkoutActive) return;
