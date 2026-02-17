@@ -47,6 +47,14 @@ const BODY_CATEGORIES = [
   { id: 'Lower Body', icon: 'walk-outline' as keyof typeof Ionicons.glyphMap, color: '#FF9F43' },
 ];
 
+// Meta groups that shouldn't appear in fine-tune chips
+const META_GROUPS = new Set(['full_body', 'mobility', 'core', 'balance', 'cardio']);
+
+// Enable LayoutAnimation on Android
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
 // Calculate days since a muscle group was last worked
 function getMuscleRecoveryMap(workoutHistory: any[]): Record<string, any> {
   const now = new Date();
