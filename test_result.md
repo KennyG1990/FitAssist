@@ -246,15 +246,18 @@ frontend:
 
   - task: "Active Workout - Editable Reps/Weight/Timer"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/app/active-workout.tsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Added UI controls: TextInput for reps/weight, ± steppers for work/rest duration. Uses useSafeAreaInsets for status bar fix. Calls addWeightVolume(weight, reps) on skip/timer-complete to accumulate total weight volume."
+      - working: true
+        agent: "testing"
+        comment: "All UI elements verified: reps input, weight input with kg label, work/rest duration steppers. Status bar fix confirmed via useSafeAreaInsets. 114/114 backend tests passed."
 
   - task: "Backend - Weight Volume Calorie Bonus"
     implemented: true
@@ -267,6 +270,9 @@ frontend:
       - working: true
         agent: "main"
         comment: "Added total_weight_volume param to estimate_calories(). Bonus: +5% per 1000 kg·reps, capped at +20%. Verified via curl: no volume=199 cal, 2000 vol=219 cal (+10%), 4000 vol=238 cal (+20%)."
+      - working: true
+        agent: "testing"
+        comment: "8 new tests all passed. Verified: baseline, +10% at 2000 kg·reps, +20% capped at 4000+, edge cases."
   
   - task: "Profile - Crash Fix"
     implemented: true
