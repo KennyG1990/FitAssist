@@ -41,6 +41,7 @@ export default function WorkoutComplete() {
   const { workoutHistory, currentWorkout, selectedMuscleGroups, selectedWorkoutType, selectedIntensity, selectedDuration, resetWorkout } = useWorkoutStore();
   const { user, getToken, fetchUser } = useAuth();
   const { profile } = useProfileStore();
+  const { colors } = useThemeStore();
   const [coinsEarned, setCoinsEarned] = useState(0);
   const [caloriesBurned, setCaloriesBurned] = useState(0);
   const [streakBonus, setStreakBonus] = useState(0);
@@ -174,7 +175,7 @@ export default function WorkoutComplete() {
   })();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Confetti-like decorations */}
       <Animated.View
         style={[
@@ -211,51 +212,51 @@ export default function WorkoutComplete() {
             { transform: [{ scale: scaleAnim }] },
           ]}
         >
-          <View style={styles.trophyCircle}>
-            <Ionicons name="trophy" size={80} color="#FFE66D" />
+          <View style={[styles.trophyCircle, { backgroundColor: colors.surface, borderColor: colors.warning }]}>
+            <Ionicons name="trophy" size={80} color={colors.warning} />
           </View>
         </Animated.View>
 
         {/* Congratulations Text */}
         <Animated.View style={[styles.textContainer, { opacity: fadeAnim }]}>
-          <Text style={styles.congratsText}>Workout Complete!</Text>
-          <Text style={styles.motivationText}>Great job crushing it today!</Text>
+          <Text style={[styles.congratsText, { color: colors.text }]}>Workout Complete!</Text>
+          <Text style={[styles.motivationText, { color: colors.textMuted }]}>Great job crushing it today!</Text>
         </Animated.View>
 
         {/* Calories & Coins Hero Card */}
         {syncComplete && (
-          <Animated.View style={[styles.rewardCard, { opacity: fadeAnim, transform: [{ scale: coinCountAnim }] }]}>
+          <Animated.View style={[styles.rewardCard, { opacity: fadeAnim, transform: [{ scale: coinCountAnim }], backgroundColor: colors.surface, borderColor: colors.border }]} data-testid="reward-card">
             {/* Calories Burned */}
             <View style={styles.rewardRow}>
               <View style={styles.rewardIconCircle}>
-                <Ionicons name="flame" size={28} color="#FF6B6B" />
+                <Ionicons name="flame" size={28} color={colors.danger} />
               </View>
               <View style={styles.rewardInfo}>
-                <Text style={styles.rewardValue}>{caloriesBurned}</Text>
-                <Text style={styles.rewardLabel}>Calories Burned</Text>
+                <Text style={[styles.rewardValue, { color: colors.danger }]}>{caloriesBurned}</Text>
+                <Text style={[styles.rewardLabel, { color: colors.textMuted }]}>Calories Burned</Text>
               </View>
             </View>
 
-            <View style={styles.rewardDivider} />
+            <View style={[styles.rewardDivider, { backgroundColor: colors.border }]} />
 
             {/* Coins Earned */}
             <View style={styles.rewardRow}>
               <View style={[styles.rewardIconCircle, { backgroundColor: '#2D2800' }]}>
-                <Ionicons name="cash" size={28} color="#FFD700" />
+                <Ionicons name="cash" size={28} color={colors.coin} />
               </View>
               <View style={styles.rewardInfo}>
-                <Text style={[styles.rewardValue, { color: '#FFD700' }]}>+{coinsEarned}</Text>
-                <Text style={styles.rewardLabel}>FitCoins Earned</Text>
+                <Text style={[styles.rewardValue, { color: colors.coin }]}>+{coinsEarned}</Text>
+                <Text style={[styles.rewardLabel, { color: colors.textMuted }]}>FitCoins Earned</Text>
               </View>
             </View>
 
             {/* Streak Bonus */}
             {streakBonus > 0 && (
               <>
-                <View style={styles.rewardDivider} />
+                <View style={[styles.rewardDivider, { backgroundColor: colors.border }]} />
                 <View style={styles.streakBonusRow}>
-                  <Ionicons name="star" size={18} color="#FFE66D" />
-                  <Text style={styles.streakBonusText}>
+                  <Ionicons name="star" size={18} color={colors.warning} />
+                  <Text style={[styles.streakBonusText, { color: colors.warning }]}>
                     7-Day Streak Bonus: +{streakBonus} coins!
                   </Text>
                 </View>
@@ -266,43 +267,43 @@ export default function WorkoutComplete() {
 
         {/* Coins loading indicator if not synced yet */}
         {!syncComplete && user && (
-          <Animated.View style={[styles.syncingCard, { opacity: fadeAnim }]}>
-            <Ionicons name="sync" size={20} color="#666" />
-            <Text style={styles.syncingText}>Calculating rewards...</Text>
+          <Animated.View style={[styles.syncingCard, { opacity: fadeAnim, backgroundColor: colors.surface }]}>
+            <Ionicons name="sync" size={20} color={colors.textMuted} />
+            <Text style={[styles.syncingText, { color: colors.textMuted }]}>Calculating rewards...</Text>
           </Animated.View>
         )}
 
         {/* Stats Card */}
-        <Animated.View style={[styles.statsCard, { opacity: fadeAnim }]}>
+        <Animated.View style={[styles.statsCard, { opacity: fadeAnim, backgroundColor: colors.surface }]}>
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
-              <Ionicons name="time-outline" size={28} color="#4ECDC4" />
-              <Text style={styles.statValue}>{selectedDuration}</Text>
-              <Text style={styles.statLabel}>Minutes</Text>
+              <Ionicons name="time-outline" size={28} color={colors.accent} />
+              <Text style={[styles.statValue, { color: colors.text }]}>{selectedDuration}</Text>
+              <Text style={[styles.statLabel, { color: colors.textMuted }]}>Minutes</Text>
             </View>
-            <View style={styles.statDivider} />
+            <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
             <View style={styles.statItem}>
-              <Ionicons name="flame-outline" size={28} color="#FF6B6B" />
-              <Text style={styles.statValue}>{displayStreak}</Text>
-              <Text style={styles.statLabel}>Day Streak</Text>
+              <Ionicons name="flame-outline" size={28} color={colors.danger} />
+              <Text style={[styles.statValue, { color: colors.text }]}>{displayStreak}</Text>
+              <Text style={[styles.statLabel, { color: colors.textMuted }]}>Day Streak</Text>
             </View>
-            <View style={styles.statDivider} />
+            <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
             <View style={styles.statItem}>
-              <Ionicons name="fitness-outline" size={28} color="#FFE66D" />
-              <Text style={styles.statValue}>{totalWorkouts}</Text>
-              <Text style={styles.statLabel}>Total</Text>
+              <Ionicons name="fitness-outline" size={28} color={colors.warning} />
+              <Text style={[styles.statValue, { color: colors.text }]}>{totalWorkouts}</Text>
+              <Text style={[styles.statLabel, { color: colors.textMuted }]}>Total</Text>
             </View>
           </View>
         </Animated.View>
 
         {/* Worked Muscles */}
         {selectedMuscleGroups.length > 0 && (
-          <Animated.View style={[styles.musclesCard, { opacity: fadeAnim }]}>
-            <Text style={styles.musclesTitle}>Muscles Worked</Text>
+          <Animated.View style={[styles.musclesCard, { opacity: fadeAnim, backgroundColor: colors.surface }]}>
+            <Text style={[styles.musclesTitle, { color: colors.accent }]}>Muscles Worked</Text>
             <View style={styles.muscleTagsContainer}>
               {selectedMuscleGroups.map((mg) => (
-                <View key={mg} style={styles.muscleTag}>
-                  <Text style={styles.muscleTagText}>
+                <View key={mg} style={[styles.muscleTag, { backgroundColor: colors.surfaceLight }]}>
+                  <Text style={[styles.muscleTagText, { color: colors.textSecondary }]}>
                     {MUSCLE_GROUP_DISPLAY[mg]?.name || mg}
                   </Text>
                 </View>
@@ -312,18 +313,18 @@ export default function WorkoutComplete() {
         )}
 
         {/* Workout Type Badge */}
-        <Animated.View style={[styles.typeBadge, { opacity: fadeAnim }]}>
+        <Animated.View style={[styles.typeBadge, { opacity: fadeAnim, backgroundColor: colors.accent }]}>
           <Ionicons name="flash" size={20} color="#121212" />
           <Text style={styles.typeText}>{selectedWorkoutType.toUpperCase()}</Text>
         </Animated.View>
 
         {/* Total Coins Balance */}
         {syncComplete && user && (
-          <Animated.View style={[styles.balanceCard, { opacity: fadeAnim }]}>
-            <Text style={styles.balanceLabel}>Total FitCoins Balance</Text>
+          <Animated.View style={[styles.balanceCard, { opacity: fadeAnim, backgroundColor: colors.surface, borderColor: `${colors.coin}33` }]}>
+            <Text style={[styles.balanceLabel, { color: colors.textMuted }]}>Total FitCoins Balance</Text>
             <View style={styles.balanceRow}>
-              <Ionicons name="wallet" size={22} color="#FFD700" />
-              <Text style={styles.balanceValue}>{user.fit_coins + coinsEarned}</Text>
+              <Ionicons name="wallet" size={22} color={colors.coin} />
+              <Text style={[styles.balanceValue, { color: colors.coin }]}>{user.fit_coins + coinsEarned}</Text>
             </View>
           </Animated.View>
         )}
@@ -332,12 +333,12 @@ export default function WorkoutComplete() {
       {/* Share & Home Buttons */}
       <Animated.View style={[styles.buttonContainer, { opacity: fadeAnim }]}>
         {user && (
-          <TouchableOpacity style={styles.shareButton} onPress={() => setShowShareModal(true)}>
-            <Ionicons name="share-social" size={22} color="#FFFFFF" />
-            <Text style={styles.shareButtonText}>Share to Community</Text>
+          <TouchableOpacity style={[styles.shareButton, { backgroundColor: colors.surface, borderColor: colors.accent }]} onPress={() => setShowShareModal(true)} data-testid="share-workout-btn">
+            <Ionicons name="share-social" size={22} color={colors.text} />
+            <Text style={[styles.shareButtonText, { color: colors.text }]}>Share to Community</Text>
           </TouchableOpacity>
         )}
-        <TouchableOpacity style={styles.homeButton} onPress={handleGoHome}>
+        <TouchableOpacity style={[styles.homeButton, { backgroundColor: colors.accent }]} onPress={handleGoHome} data-testid="go-home-btn">
           <Ionicons name="home" size={24} color="#121212" />
           <Text style={styles.homeButtonText}>Back to Home</Text>
         </TouchableOpacity>
