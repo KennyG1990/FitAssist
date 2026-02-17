@@ -366,8 +366,8 @@ function CreatePostModal({ visible, onClose, getToken, colors, onPostCreated }: 
     return (
         <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
             <View style={styles.modalOverlay}>
-                <View style={styles.modalContent}>
-                    <Text style={styles.modalTitle}>New Post</Text>
+                <View style={[styles.modalContent, { backgroundColor: colors.surface }]}>
+                    <Text style={[styles.modalTitle, { color: colors.text }]}>New Post</Text>
                     <TextInput
                         style={[styles.postInput, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
                         placeholder="Share your progress..."
