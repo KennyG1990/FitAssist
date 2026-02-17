@@ -43,6 +43,7 @@ export default function WorkoutComplete() {
   const [streakBonus, setStreakBonus] = useState(0);
   const [newStreak, setNewStreak] = useState(0);
   const [syncComplete, setSyncComplete] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   const scaleAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
