@@ -61,6 +61,7 @@ class TokenData(BaseModel):
 class PostBase(BaseModel):
     content: str
     image_url: Optional[str] = None
+    workout_data: Optional[dict] = None
 
 class PostCreate(PostBase):
     pass
