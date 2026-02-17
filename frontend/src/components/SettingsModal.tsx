@@ -46,28 +46,28 @@ export default function SettingsModal({
       <TouchableWithoutFeedback onPress={onClose}>
         <View style={styles.overlay}>
           <TouchableWithoutFeedback>
-            <View style={styles.modalContent}>
-              <View style={styles.header}>
-                <Text style={styles.title}>Settings</Text>
+            <View style={[styles.modalContent, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <View style={[styles.header, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
                 <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-                  <Ionicons name="close" size={24} color="#FFFFFF" />
+                  <Ionicons name="close" size={24} color={colors.text} />
                 </TouchableOpacity>
               </View>
 
               <ScrollView style={styles.scrollContent}>
                 {/* Appearance Section */}
                 <View style={styles.section}>
-                  <Text style={styles.sectionTitle}>
-                    <Ionicons name="color-palette-outline" size={18} color="#4ECDC4" /> Appearance
+                  <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                    <Ionicons name="color-palette-outline" size={18} color={colors.accent} /> Appearance
                   </Text>
-                  <View style={styles.settingRow}>
+                  <View style={[styles.settingRow, { backgroundColor: colors.surfaceLight }]}>
                     <View style={styles.settingRowLeft}>
                       <Ionicons
                         name={mode === 'dark' ? 'moon' : 'sunny'}
                         size={20}
                         color={mode === 'dark' ? '#FFE66D' : '#FF9F43'}
                       />
-                      <Text style={styles.settingLabel}>
+                      <Text style={[styles.settingLabel, { color: colors.textSecondary }]}>
                         {mode === 'dark' ? 'Dark Mode' : 'Light Mode'}
                       </Text>
                     </View>
