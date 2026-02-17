@@ -626,40 +626,12 @@ export default function Profile() {
             </View>
           </View>
 
-          {/* Body Measurements */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>
-              <Ionicons name="body-outline" size={18} color="#4ECDC4" /> Body Measurements
-            </Text>
-
-            <View style={styles.measurementsRow}>
-              <View style={[styles.inputGroup, { flex: 1, marginRight: 8 }]}>
-                <Text style={styles.inputLabel}>Height (cm)</Text>
-                <TextInput
-                  style={styles.textInput}
-                  value={height}
-                  onChangeText={setHeight}
-                  placeholder="170"
-                  placeholderTextColor="#666"
-                  keyboardType="decimal-pad"
-                />
-              </View>
-
-              <View style={[styles.inputGroup, { flex: 1, marginLeft: 8 }]}>
-                <Text style={styles.inputLabel}>Weight (kg)</Text>
-                <TextInput
-                  style={styles.textInput}
-                  value={weight}
-                  onChangeText={setWeight}
-                  placeholder="70"
-                  placeholderTextColor="#666"
-                  keyboardType="decimal-pad"
-                />
-              </View>
-            </View>
-
-            {/* BMI Display */}
-            {bmi && (
+          {/* BMI Display */}
+          {bmi && (
+            <View style={[styles.section]}>
+              <Text style={styles.sectionTitle}>
+                <Ionicons name="body-outline" size={18} color="#4ECDC4" /> Body Metrics
+              </Text>
               <View style={styles.bmiCard}>
                 <View style={styles.bmiHeader}>
                   <Ionicons name="analytics" size={24} color={getBMIColor()} />
@@ -679,8 +651,8 @@ export default function Profile() {
                     : 'Regular exercise and balanced nutrition can help reach optimal BMI.'}
                 </Text>
               </View>
-            )}
-          </View>
+            </View>
+          )}
 
           
           {/* Daily Nutritional Targets */}
