@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Easing } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Audio } from 'expo-av';
 
 interface TimerProps {
   duration: number;
@@ -24,33 +23,6 @@ export default function Timer({
 }: TimerProps) {
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
-  
-  const [tickSound, setTickSound] = useState<Audio.Sound | null>(null);
-  const [finishedSound, setFinishedSound] = useState<Audio.Sound | null>(null);
-
-  useEffect(() => {
-    async function loadSounds() {
-      try {
-        const { sound: tick } = await Audio.Sound.createAsync(
-          require('../../assets/sounds/tick.mp3')
-        );
-        const { sound: finished } = await Audio.Sound.createAsync(
-          require('../../assets/sounds/finished_subtle.mp3')
-        );
-        setTickSound(tick);
-        setFinishedSound(finished);
-      } catch (error) {
-        console.log('Error loading sounds', error);
-      }
-    }
-    loadSounds();
-
-    return () => {
-      // Unload sounds
-      if (tickSound) tickSound.unloadAsync();
-      if (finishedSound) finishedSound.unloadAsync();
-    };
-  }, []);
 
   useEffect(() => {
     if (isPaused) return;
@@ -58,44 +30,24 @@ export default function Timer({
     const interval = setInterval(() => {
       if (timeRemaining > 0) {
         onTimeUpdate(timeRemaining - 1);
-        
-        // Play tick sound every second
-        if (tickSound) {
-           tickSound.replayAsync();
-        }
-        
       } else {
-        // Play finished sound at 0
-        if (finishedSound) {
-            finishedSound.replayAsync();
-        }
         onComplete();
       }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [timeRemaining, isPaused, tickSound, finishedSound]);
+  }, [timeRemaining, isPaused]);
 
   useEffect(() => {
-    // Pulse animation when time is low
     if (timeRemaining <= 5 && timeRemaining > 0 && !isPaused) {
       Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1.1,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 200,
-          useNativeDriver: true,
-        }),
+        Animated.timing(pulseAnim, { toValue: 1.1, duration: 200, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 1, duration: 200, useNativeDriver: true }),
       ]).start();
     }
   }, [timeRemaining]);
 
   useEffect(() => {
-    // Update progress
     const progress = duration > 0 ? (duration - timeRemaining) / duration : 0;
     Animated.timing(progressAnim, {
       toValue: progress,
