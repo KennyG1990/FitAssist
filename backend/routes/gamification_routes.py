@@ -8,21 +8,300 @@ import uuid
 
 router = APIRouter(prefix="/gamification", tags=["gamification"])
 
-# ─── Badge Definitions ───
+# ─── Procedural Milestone System ───
+
+TIER_NAMES = ["Bronze", "Silver", "Gold", "Diamond", "Legendary", "Mythic"]
+TIER_ICONS_SUFFIX = ["", "", "", "", "", ""]
+
+MILESTONE_CATEGORIES = {
+    "workouts": {
+        "label": "Workout Warrior",
+        "icon": "barbell",
+        "thresholds": [1, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000],
+        "unit": "workouts",
+        "descriptions": [
+            "Complete {n} workout", "Complete {n} workouts", "Complete {n} workouts",
+            "Complete {n} workouts", "Complete {n} workouts", "Complete {n} workouts",
+        ],
+    },
+    "streak": {
+        "label": "Streak Master",
+        "icon": "flame",
+        "thresholds": [3, 7, 14, 30, 60, 100, 200, 365, 500, 1000],
+        "unit": "days",
+        "descriptions": [
+            "{n}-day streak", "{n}-day streak", "{n}-day streak",
+            "{n}-day streak", "{n}-day streak", "{n}-day streak",
+        ],
+    },
+    "coins": {
+        "label": "Coin Tycoon",
+        "icon": "cash",
+        "thresholds": [100, 500, 1000, 5000, 10000, 50000, 100000, 500000],
+        "unit": "coins",
+        "descriptions": [
+            "Earn {n} FitCoins", "Earn {n:,} FitCoins", "Earn {n:,} FitCoins",
+        ],
+    },
+    "calories": {
+        "label": "Calorie Inferno",
+        "icon": "bonfire",
+        "thresholds": [1000, 5000, 10000, 50000, 100000, 500000, 1000000],
+        "unit": "cal",
+        "descriptions": [
+            "Burn {n:,} calories", "Burn {n:,} calories", "Burn {n:,} calories",
+        ],
+    },
+    "social": {
+        "label": "Community Star",
+        "icon": "people",
+        "thresholds": [1, 5, 10, 25, 50, 100, 250, 500],
+        "unit": "posts",
+        "descriptions": [
+            "Share {n} post", "Share {n} posts", "Share {n} posts",
+        ],
+    },
+}
+
+WORKOUT_TYPES_FOR_MILESTONES = ["hiit", "cardio", "strength", "power", "mobility"]
+MUSCLE_GROUPS_FOR_MILESTONES = ["chest", "back", "shoulders", "legs", "core", "biceps", "triceps", "glutes"]
+TYPE_MUSCLE_THRESHOLDS = [5, 10, 25, 50, 100, 250, 500]
+
+MONTHLY_THRESHOLDS = [5, 10, 15, 20, 25, 30]
+
+
+def get_tier(threshold_index: int) -> str:
+    if threshold_index < len(TIER_NAMES):
+        return TIER_NAMES[threshold_index]
+    return f"Mythic {threshold_index - len(TIER_NAMES) + 2}"
+
+
+def generate_milestone_id(category: str, threshold: int) -> str:
+    return f"{category}_{threshold}"
+
+
+def compute_milestones_for_category(category: str, current_value: int, cfg: dict):
+    """Compute earned and next milestone for a category."""
+    earned = []
+    next_milestone = None
+    for i, t in enumerate(cfg["thresholds"]):
+        tier = get_tier(i)
+        mid = generate_milestone_id(category, t)
+        badge = {
+            "id": mid,
+            "category": category,
+            "label": cfg["label"],
+            "tier": tier,
+            "tier_index": i,
+            "threshold": t,
+            "icon": cfg["icon"],
+            "description": f"{cfg['label']} {tier}: {t:,} {cfg['unit']}",
+        }
+        if current_value >= t:
+            earned.append({**badge, "earned": True})
+        else:
+            if next_milestone is None:
+                next_milestone = {
+                    **badge,
+                    "earned": False,
+                    "current": current_value,
+                    "progress": round(current_value / t, 4) if t > 0 else 1,
+                }
+            break
+
+    # If all thresholds beaten, generate the next one procedurally
+    if next_milestone is None and earned:
+        last_t = cfg["thresholds"][-1]
+        next_t = last_t * 2
+        i = len(cfg["thresholds"])
+        tier = get_tier(i)
+        mid = generate_milestone_id(category, next_t)
+        next_milestone = {
+            "id": mid,
+            "category": category,
+            "label": cfg["label"],
+            "tier": tier,
+            "tier_index": i,
+            "threshold": next_t,
+            "icon": cfg["icon"],
+            "description": f"{cfg['label']} {tier}: {next_t:,} {cfg['unit']}",
+            "earned": False,
+            "current": current_value,
+            "progress": round(current_value / next_t, 4),
+        }
+
+    return earned, next_milestone
+
+
+@router.get("/milestones/progress")
+async def get_milestones_progress(current_user: UserInDB = Depends(get_current_user)):
+    """Get all milestone categories with earned badges and next targets."""
+    user = await db.users.find_one({"username": current_user.username})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    workout_count = await db.workout_history.count_documents({"username": current_user.username})
+    total_coins = user.get("fit_coins", 0)
+    streak = user.get("streak", 0)
+
+    total_calories = 0
+    cal_cursor = db.workout_history.find({"username": current_user.username}, {"calories_burned": 1, "_id": 0})
+    async for doc in cal_cursor:
+        total_calories += doc.get("calories_burned", 0)
+
+    post_count = await db.posts.count_documents({"username": current_user.username})
+
+    stats = {
+        "workouts": workout_count,
+        "streak": streak,
+        "coins": total_coins,
+        "calories": int(total_calories),
+        "social": post_count,
+    }
+
+    all_earned = []
+    next_targets = []
+
+    # Core categories
+    for cat_key, cfg in MILESTONE_CATEGORIES.items():
+        earned, nxt = compute_milestones_for_category(cat_key, stats.get(cat_key, 0), cfg)
+        all_earned.extend(earned)
+        if nxt:
+            next_targets.append(nxt)
+
+    # Per-workout-type milestones
+    for wt in WORKOUT_TYPES_FOR_MILESTONES:
+        wt_count = await db.workout_history.count_documents({"username": current_user.username, "workout_type": wt})
+        cfg = {
+            "label": f"{wt.capitalize()} Pro",
+            "icon": "fitness",
+            "thresholds": TYPE_MUSCLE_THRESHOLDS,
+            "unit": f"{wt} workouts",
+        }
+        earned, nxt = compute_milestones_for_category(f"type_{wt}", wt_count, cfg)
+        all_earned.extend(earned)
+        if nxt:
+            next_targets.append(nxt)
+
+    # Per-muscle milestones
+    for mg in MUSCLE_GROUPS_FOR_MILESTONES:
+        mg_count = await db.workout_history.count_documents({
+            "username": current_user.username,
+            "muscle_groups": mg,
+        })
+        cfg = {
+            "label": f"{mg.capitalize()} Master",
+            "icon": "body",
+            "thresholds": TYPE_MUSCLE_THRESHOLDS,
+            "unit": f"{mg} workouts",
+        }
+        earned, nxt = compute_milestones_for_category(f"muscle_{mg}", mg_count, cfg)
+        all_earned.extend(earned)
+        if nxt:
+            next_targets.append(nxt)
+
+    # Monthly badges
+    now = datetime.now(timezone.utc)
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0).isoformat()
+    monthly_count = await db.workout_history.count_documents({
+        "username": current_user.username,
+        "completed_at": {"$gte": month_start},
+    })
+    month_name = now.strftime("%B %Y")
+    monthly_earned = []
+    monthly_next = None
+    for i, t in enumerate(MONTHLY_THRESHOLDS):
+        tier = get_tier(i)
+        mid = f"monthly_{now.year}_{now.month}_{t}"
+        badge = {
+            "id": mid,
+            "category": "monthly",
+            "label": f"{month_name} Warrior",
+            "tier": tier,
+            "tier_index": i,
+            "threshold": t,
+            "icon": "calendar",
+            "description": f"{t} workouts in {month_name}",
+        }
+        if monthly_count >= t:
+            monthly_earned.append({**badge, "earned": True})
+        elif monthly_next is None:
+            monthly_next = {**badge, "earned": False, "current": monthly_count, "progress": round(monthly_count / t, 4)}
+
+    all_earned.extend(monthly_earned)
+    if monthly_next:
+        next_targets.append(monthly_next)
+
+    # Sort next_targets by progress (closest to completing first)
+    next_targets.sort(key=lambda x: x["progress"], reverse=True)
+
+    total_earned = len(all_earned)
+
+    return {
+        "stats": stats,
+        "total_earned": total_earned,
+        "earned": all_earned,
+        "next_targets": next_targets[:8],
+        "monthly": {"month": month_name, "count": monthly_count, "earned": monthly_earned, "next": monthly_next},
+    }
+
+
+# ─── Streak Goals ───
+
+class StreakGoalUpdate(BaseModel):
+    target: int
+
+
+STREAK_GOAL_SUGGESTIONS = [1, 3, 7, 10, 15, 30, 60, 100, 200, 365, 500, 1000]
+
+
+@router.get("/streak-goal")
+async def get_streak_goal(current_user: UserInDB = Depends(get_current_user)):
+    doc = await db.streak_goals.find_one({"username": current_user.username}, {"_id": 0})
+    user = await db.users.find_one({"username": current_user.username})
+    current_streak = user.get("streak", 0) if user else 0
+
+    if doc:
+        target = doc["target"]
+        achieved = current_streak >= target
+        return {
+            "target": target,
+            "current_streak": current_streak,
+            "progress": round(min(current_streak / target, 1.0), 4) if target > 0 else 1,
+            "achieved": achieved,
+            "suggestions": STREAK_GOAL_SUGGESTIONS,
+            "next_suggestion": next((s for s in STREAK_GOAL_SUGGESTIONS if s > target), target * 2) if achieved else None,
+        }
+
+    # Auto-suggest based on current streak
+    auto_target = next((s for s in STREAK_GOAL_SUGGESTIONS if s > current_streak), current_streak + 100)
+    return {
+        "target": None,
+        "current_streak": current_streak,
+        "progress": 0,
+        "achieved": False,
+        "suggestions": STREAK_GOAL_SUGGESTIONS,
+        "next_suggestion": auto_target,
+    }
+
+
+@router.put("/streak-goal")
+async def set_streak_goal(goal: StreakGoalUpdate, current_user: UserInDB = Depends(get_current_user)):
+    if goal.target < 1:
+        raise HTTPException(status_code=400, detail="Target must be at least 1")
+    await db.streak_goals.update_one(
+        {"username": current_user.username},
+        {"$set": {"username": current_user.username, "target": goal.target, "updated_at": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    return {"target": goal.target, "status": "set"}
+
+
+# ─── Legacy badge compatibility ───
+
 BADGE_DEFINITIONS = [
     {"id": "first_workout", "name": "First Step", "description": "Complete your first workout", "icon": "footsteps", "category": "milestone"},
-    {"id": "streak_7", "name": "Week Warrior", "description": "7-day workout streak", "icon": "flame", "category": "streak"},
-    {"id": "streak_30", "name": "Monthly Machine", "description": "30-day workout streak", "icon": "trophy", "category": "streak"},
-    {"id": "streak_100", "name": "Unstoppable", "description": "100-day workout streak", "icon": "star", "category": "streak"},
-    {"id": "workouts_10", "name": "Getting Started", "description": "Complete 10 workouts", "icon": "barbell", "category": "milestone"},
-    {"id": "workouts_50", "name": "Dedicated", "description": "Complete 50 workouts", "icon": "medal", "category": "milestone"},
-    {"id": "workouts_100", "name": "Centurion", "description": "Complete 100 workouts", "icon": "ribbon", "category": "milestone"},
-    {"id": "calories_1000", "name": "Calorie Crusher", "description": "Burn 1,000 total calories", "icon": "flame", "category": "calorie"},
-    {"id": "calories_10000", "name": "Inferno", "description": "Burn 10,000 total calories", "icon": "bonfire", "category": "calorie"},
-    {"id": "coins_100", "name": "Coin Collector", "description": "Earn 100 FitCoins", "icon": "cash", "category": "coins"},
-    {"id": "coins_500", "name": "Rich Lifter", "description": "Earn 500 FitCoins", "icon": "diamond", "category": "coins"},
     {"id": "pr_set", "name": "New PR!", "description": "Set a personal record", "icon": "trending-up", "category": "strength"},
-    {"id": "all_body", "name": "Full Body", "description": "Train upper, core, and lower in one week", "icon": "body", "category": "variety"},
     {"id": "early_bird", "name": "Early Bird", "description": "Work out before 7 AM", "icon": "sunny", "category": "special"},
     {"id": "night_owl", "name": "Night Owl", "description": "Work out after 9 PM", "icon": "moon", "category": "special"},
 ]
@@ -30,13 +309,11 @@ BADGE_DEFINITIONS = [
 
 @router.get("/badges/definitions")
 async def get_badge_definitions():
-    """Return all possible badges."""
     return {"badges": BADGE_DEFINITIONS}
 
 
 @router.get("/badges/mine")
 async def get_my_badges(current_user: UserInDB = Depends(get_current_user)):
-    """Return badges earned by the current user."""
     badges_cursor = db.user_badges.find({"username": current_user.username}, {"_id": 0})
     badges = await badges_cursor.to_list(length=100)
     earned_ids = [b["badge_id"] for b in badges]
@@ -52,7 +329,6 @@ async def get_my_badges(current_user: UserInDB = Depends(get_current_user)):
 
 
 async def award_badge(username: str, badge_id: str):
-    """Award a badge if not already earned. Returns True if newly awarded."""
     existing = await db.user_badges.find_one({"username": username, "badge_id": badge_id})
     if existing:
         return False
@@ -65,53 +341,15 @@ async def award_badge(username: str, badge_id: str):
 
 
 async def check_and_award_badges(username: str):
-    """Check all badge conditions for a user and award any earned."""
     user = await db.users.find_one({"username": username})
     if not user:
         return []
 
     newly_earned = []
-
-    # Count total workouts
     workout_count = await db.workout_history.count_documents({"username": username})
-    total_calories = 0
-    total_coins = user.get("fit_coins", 0)
-    streak = user.get("streak", 0)
 
-    # Sum calories from workout history
-    cal_cursor = db.workout_history.find({"username": username}, {"calories_burned": 1, "_id": 0})
-    async for doc in cal_cursor:
-        total_calories += doc.get("calories_burned", 0)
-
-    # Milestone badges
     if workout_count >= 1 and await award_badge(username, "first_workout"):
         newly_earned.append("first_workout")
-    if workout_count >= 10 and await award_badge(username, "workouts_10"):
-        newly_earned.append("workouts_10")
-    if workout_count >= 50 and await award_badge(username, "workouts_50"):
-        newly_earned.append("workouts_50")
-    if workout_count >= 100 and await award_badge(username, "workouts_100"):
-        newly_earned.append("workouts_100")
-
-    # Streak badges
-    if streak >= 7 and await award_badge(username, "streak_7"):
-        newly_earned.append("streak_7")
-    if streak >= 30 and await award_badge(username, "streak_30"):
-        newly_earned.append("streak_30")
-    if streak >= 100 and await award_badge(username, "streak_100"):
-        newly_earned.append("streak_100")
-
-    # Calorie badges
-    if total_calories >= 1000 and await award_badge(username, "calories_1000"):
-        newly_earned.append("calories_1000")
-    if total_calories >= 10000 and await award_badge(username, "calories_10000"):
-        newly_earned.append("calories_10000")
-
-    # Coin badges
-    if total_coins >= 100 and await award_badge(username, "coins_100"):
-        newly_earned.append("coins_100")
-    if total_coins >= 500 and await award_badge(username, "coins_500"):
-        newly_earned.append("coins_500")
 
     return newly_earned
 
