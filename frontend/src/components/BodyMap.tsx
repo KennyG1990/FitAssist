@@ -143,52 +143,53 @@ export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: B
           alt="Body map"
         />
 
-        {/* Pixel-perfect muscle highlight overlays */}
+        {/* Pixel-perfect muscle highlight overlays — two layers per muscle (fill + crisp outline) */}
         {Object.entries(maskStates).map(([maskFile, { isSelected, isWorked }]) => {
-          const bgColor = isSelected
-            ? 'rgba(30, 140, 255, 0.30)'
-            : 'rgba(210, 35, 35, 0.50)';
+          // Selected = blue; worked = red-orange
+          const fillColor  = isSelected ? 'rgba(30,140,255,0.22)'   : 'rgba(210,35,35,0.38)';
+          const lineColor  = isSelected ? 'rgba(90,190,255,1)'      : 'rgba(255,100,40,1)';
 
-          const glowFilter = isSelected
-            ? [
-                'drop-shadow(0 0 2px rgba(30,140,255,1))',
-                'drop-shadow(0 0 6px rgba(30,140,255,0.85))',
-                'drop-shadow(0 0 14px rgba(30,140,255,0.55))',
-                'drop-shadow(0 0 22px rgba(30,140,255,0.30))',
-              ].join(' ')
-            : [
-                'drop-shadow(0 0 3px rgba(210,35,35,0.9))',
-                'drop-shadow(0 0 8px rgba(210,35,35,0.65))',
-                'drop-shadow(0 0 16px rgba(210,35,35,0.35))',
-              ].join(' ');
+          const fillUrl    = `${MASKS_BASE}${maskFile}_fill.png`;
+          const outlineUrl = `${MASKS_BASE}${maskFile}_outline.png`;
 
-          const maskUrl = `${MASKS_BASE}${maskFile}.png`;
+          const maskBase: React.CSSProperties = {
+            position: 'absolute',
+            top: 0, left: 0,
+            width: MAP_SIZE,
+            height: MAP_SIZE,
+            WebkitMaskSize: 'contain',
+            maskSize: 'contain',
+            WebkitMaskRepeat: 'no-repeat',
+            maskRepeat: 'no-repeat',
+            WebkitMaskPosition: 'center center',
+            maskPosition: 'center center',
+            pointerEvents: 'none',
+            zIndex: 2,
+            transition: 'opacity 0.2s ease',
+          };
 
-          return (
+          return [
+            /* light fill layer */
             <div
-              key={maskFile}
+              key={`${maskFile}-fill`}
               style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: MAP_SIZE,
-                height: MAP_SIZE,
-                backgroundColor: bgColor,
-                WebkitMaskImage: `url(${maskUrl})`,
-                maskImage: `url(${maskUrl})`,
-                WebkitMaskSize: 'contain',
-                maskSize: 'contain',
-                WebkitMaskRepeat: 'no-repeat',
-                maskRepeat: 'no-repeat',
-                WebkitMaskPosition: 'center center',
-                maskPosition: 'center center',
-                filter: glowFilter,
-                pointerEvents: 'none',
-                zIndex: 2,
-                transition: 'opacity 0.25s ease, filter 0.25s ease',
+                ...maskBase,
+                backgroundColor: fillColor,
+                WebkitMaskImage: `url(${fillUrl})`,
+                maskImage: `url(${fillUrl})`,
               } as React.CSSProperties}
-            />
-          );
+            />,
+            /* solid outline layer — crisp, tight, NO spreading blur */
+            <div
+              key={`${maskFile}-outline`}
+              style={{
+                ...maskBase,
+                backgroundColor: lineColor,
+                WebkitMaskImage: `url(${outlineUrl})`,
+                maskImage: `url(${outlineUrl})`,
+              } as React.CSSProperties}
+            />,
+          ];
         })}
       </div>
     );
