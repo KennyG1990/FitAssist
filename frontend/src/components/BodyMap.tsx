@@ -120,13 +120,19 @@ function buildMaskStates(
 
 export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: BodyMapProps) {
   const [view, setView] = useState<'front' | 'back'>('front');
-  const { profile: _profile } = useProfileStore();
+  const { profile } = useProfileStore();
   const isFront = view === 'front';
+
+  // Determine which character to show — male if gender is 'male', female otherwise
+  const isMale = profile.gender === 'male';
 
   // Full web map: native HTML div containing image + overlay divs
   // Must use HTML elements (not RN View) so CSS mask-image divs render correctly
   const renderWebMap = () => {
-    const uri = isFront ? FEMALE_FRONT_URI : FEMALE_BACK_URI;
+    const uri = isMale
+      ? (isFront ? MALE_FRONT_URI : MALE_BACK_URI)
+      : (isFront ? FEMALE_FRONT_URI : FEMALE_BACK_URI);
+    const masksBase = isMale ? MALE_MASKS_BASE : FEMALE_MASKS_BASE;
     const maskStates = buildMaskStates(view, selectedMuscleGroups, muscleRecovery);
 
     return (
