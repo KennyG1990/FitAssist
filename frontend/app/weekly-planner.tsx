@@ -59,6 +59,7 @@ export default function WeeklyPlanner() {
     loadPlan,
     deletePlan,
     exportToCalendar,
+    syncFromCalendar,
     getDayMacros,
     getTodayDayIndex,
     isCurrentWeek,
