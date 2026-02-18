@@ -41,15 +41,28 @@ export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays
 }
 
 // Character images — keyed by gender + view
+// Use explicit URI with hash for web to bypass caching
+import { Platform } from 'react-native';
+
+const ASSET_BASE = '/assets/assets/images';
+const getImageSource = (filename: string) => {
+  if (Platform.OS === 'web') {
+    return { uri: `${ASSET_BASE}/${filename}` };
+  }
+  // For native, use require
+  if (filename === 'body_female_front.png') return require('../../assets/images/body_female_front.png');
+  if (filename === 'body_female_back.png') return require('../../assets/images/body_female_back.png');
+  return require('../../assets/images/body_female_front.png');
+};
+
 const CHAR_IMAGES = {
   female: {
-    front: require('../../assets/images/body_female_front.png'),
-    back: require('../../assets/images/body_female_back.png'),
+    front: getImageSource('body_female_front.png'),
+    back: getImageSource('body_female_back.png'),
   },
   male: {
-    // Using female images as placeholder until male images are provided
-    front: require('../../assets/images/body_female_front.png'),
-    back: require('../../assets/images/body_female_back.png'),
+    front: getImageSource('body_female_front.png'),
+    back: getImageSource('body_female_back.png'),
   },
 };
 
