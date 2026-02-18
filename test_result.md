@@ -309,10 +309,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Active Workout - Editable Reps/Weight/Timer"
-    - "Workout Complete - Coin Awarding"
-    - "Backend - Weight Volume Calorie Bonus"
-  stuck_tasks: []
+    - "Body Map - Toggle Front/Back View"
+  stuck_tasks:
+    - "Body Map - Toggle Front/Back View"
   test_all: false
   test_priority: "high_first"
 
