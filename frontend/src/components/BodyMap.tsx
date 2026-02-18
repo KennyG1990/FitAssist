@@ -68,6 +68,8 @@ export default function BodyMap({ muscleRecovery: _muscleRecovery }: BodyMapProp
           style={styles.bodyImage}
           contentFit="contain"
           transition={300}
+          onError={(e) => console.error('[BodyMap] Image error:', e)}
+          onLoad={() => console.log('[BodyMap] Image loaded OK')}
         />
       </View>
 
