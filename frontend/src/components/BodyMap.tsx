@@ -272,16 +272,62 @@ export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: B
     );
   };
 
-  // Native map (no overlay support yet)
-  const renderNativeMap = () => (
-    <Image
-      source={isMale
-        ? (isFront ? MALE_FRONT_REQUIRE : MALE_BACK_REQUIRE)
-        : (isFront ? FEMALE_FRONT_REQUIRE : FEMALE_BACK_REQUIRE)}
-      style={{ width: MAP_SIZE, height: MAP_SIZE }}
-      resizeMode="contain"
-    />
-  );
+  // Native map — uses tintColor on pre-required mask PNGs for pixel-perfect highlights
+  // tintColor colorises the WHITE pixels in each mask to the desired highlight color
+  const renderNativeMap = () => {
+    const baseSource = isMale
+      ? (isFront ? MALE_FRONT_REQUIRE : MALE_BACK_REQUIRE)
+      : (isFront ? FEMALE_FRONT_REQUIRE : FEMALE_BACK_REQUIRE);
+
+    const maskRequires = isMale ? MALE_MASK_REQUIRES : FEMALE_MASK_REQUIRES;
+    const maskStates = buildMaskStates(view, selectedMuscleGroups, muscleRecovery);
+
+    return (
+      <View style={{ width: MAP_SIZE, height: MAP_SIZE }}>
+        {/* Base character */}
+        <Image
+          source={baseSource}
+          style={{ position: 'absolute', width: MAP_SIZE, height: MAP_SIZE }}
+          resizeMode="contain"
+        />
+        {/* Muscle highlight overlays via tintColor on mask PNGs */}
+        {Object.entries(maskStates).map(([maskFile, { isSelected, isWorked }]) => {
+          const masks = maskRequires[maskFile];
+          if (!masks) return null;
+
+          const fillColor   = isSelected ? 'rgba(30,130,255,0.45)'  : 'rgba(210,35,35,0.42)';
+          const outlineColor = isSelected ? 'rgb(80,200,255)'        : 'rgb(255,120,50)';
+
+          return [
+            /* semi-transparent fill layer */
+            <Image
+              key={`${maskFile}-fill`}
+              source={masks.fill}
+              style={{
+                position: 'absolute',
+                width: MAP_SIZE,
+                height: MAP_SIZE,
+                tintColor: fillColor,
+              }}
+              resizeMode="contain"
+            />,
+            /* crisp outline ring layer */
+            <Image
+              key={`${maskFile}-outline`}
+              source={masks.outline}
+              style={{
+                position: 'absolute',
+                width: MAP_SIZE,
+                height: MAP_SIZE,
+                tintColor: outlineColor,
+              }}
+              resizeMode="contain"
+            />,
+          ];
+        })}
+      </View>
+    );
+  };
 
   return (
     <View style={styles.container}>
