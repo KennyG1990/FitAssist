@@ -11,7 +11,7 @@ import os
 from datetime import datetime
 
 # Configuration
-BASE_URL = "https://fitpulse-workout.preview.emergentagent.com/api"
+BASE_URL = "https://fitfusion-44.preview.emergentagent.com/api"
 HEADERS = {"Content-Type": "application/json"}
 
 def log_test(test_name, status, details=""):
