@@ -297,8 +297,8 @@ export default function Index() {
               <Text style={[styles.adviceText, { color: colors.textMuted }]}>{recoveryAdvice}</Text>
             </View>
 
-            {/* Body Map SVG */}
-              <BodyMap muscleRecovery={recoveryMap} />
+            {/* Body Map */}
+              <BodyMap muscleRecovery={recoveryMap} selectedMuscleGroups={selectedMuscleGroups} />
 
             {/* 3 Category Buttons */}
             <View style={styles.categoryRow}>
