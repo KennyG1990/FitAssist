@@ -345,11 +345,22 @@ metadata:
   test_sequence: 1
   run_ui: false
 
+  - task: "BodyMap - Male character support + gender-based switching"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components/BodyMap.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Added male front/back character images (body_male_front.png, body_male_back.png). Generated 56 pixel-perfect PNG muscle masks into muscles/male/ directory using row-tracing polygon approach. Updated BodyMap.tsx to read profile.gender from profileStore - shows male character + male masks when gender==='male', female otherwise. Both web (CSS mask-image) and native (Image component) paths updated."
+
 test_plan:
   current_focus:
-    - "Body Map - Toggle Front/Back View"
-  stuck_tasks:
-    - "Body Map - Toggle Front/Back View"
+    - "BodyMap - Male character support + gender-based switching"
+  stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
