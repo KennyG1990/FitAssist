@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
 import Svg, { Path, G, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { MuscleGroup } from '../data/exerciseDatabase';
 import { Ionicons } from '@expo/vector-icons';
@@ -258,10 +258,17 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
         </Svg>
         
         {/* Toggle Button */}
-        <TouchableOpacity style={styles.toggleButton} onPress={() => setView(v => v === 'front' ? 'back' : 'front')}>
+        <Pressable 
+          style={({ pressed }) => [
+            styles.toggleButton,
+            pressed && { opacity: 0.7 }
+          ]} 
+          onPress={() => setView(v => v === 'front' ? 'back' : 'front')}
+          testID="toggle-view-btn"
+        >
           <Ionicons name="repeat" size={20} color="#FFFFFF" />
           <Text style={styles.toggleText}>{view === 'front' ? 'View Back' : 'View Front'}</Text>
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {/* Legend */}
