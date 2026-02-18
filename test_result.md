@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Exercise assistant android app - asks body parts, intensity, duration, generates 4-5 exercises covering input selection, context aware of last 3 days exercises to avoid overlap, includes warm up and cool down, covers HIIT, cardio, power, strength, mobility. NOW ADDED: Social features, FitCoins, Feed."
+user_problem_statement: "Exercise assistant android app - muscle highlighting on body map character. Muscles should glow blue outline when selected via UI, and show transparent red highlight when worked in last 2 days."
 
 backend:
   - task: "Authentication Signup API"
