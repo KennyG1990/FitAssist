@@ -192,6 +192,12 @@ export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: B
   // Determine which character to show — male if gender is 'male', female otherwise
   const isMale = profile.gender === 'male';
 
+  // Memoize maskStates so it only recalculates when props actually change
+  const maskStates = useMemo(
+    () => buildMaskStates(view, selectedMuscleGroups, muscleRecovery),
+    [view, selectedMuscleGroups, muscleRecovery],
+  );
+
   // Full web map: native HTML div containing image + overlay divs
   // Must use HTML elements (not RN View) so CSS mask-image divs render correctly
   const renderWebMap = () => {
