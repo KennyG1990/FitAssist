@@ -256,20 +256,17 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
             </G>
           )}
         </Svg>
-        
-        {/* Toggle Button */}
-        <Pressable 
-          style={({ pressed }) => [
-            styles.toggleButton,
-            pressed && { opacity: 0.7 }
-          ]} 
-          onPress={() => setView(v => v === 'front' ? 'back' : 'front')}
-          testID="toggle-view-btn"
-        >
-          <Ionicons name="repeat" size={20} color="#FFFFFF" />
-          <Text style={styles.toggleText}>{view === 'front' ? 'View Back' : 'View Front'}</Text>
-        </Pressable>
       </View>
+      
+      {/* Toggle Button - Moved outside SvgContainer */}
+      <TouchableOpacity 
+        style={styles.toggleButton} 
+        onPress={() => setView(v => v === 'front' ? 'back' : 'front')}
+        testID="toggle-view-btn"
+      >
+        <Ionicons name="repeat" size={20} color="#FFFFFF" />
+        <Text style={styles.toggleText}>{view === 'front' ? 'View Back' : 'View Front'}</Text>
+      </TouchableOpacity>
 
       {/* Legend */}
       <View style={styles.legend}>
