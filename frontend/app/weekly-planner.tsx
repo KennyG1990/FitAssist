@@ -1705,6 +1705,14 @@ const styles = StyleSheet.create({
     top: 4,
     right: 4,
   },
+  calendarBadge: {
+    position: 'absolute',
+    top: 4,
+    right: 22,
+    backgroundColor: 'rgba(255,230,109,0.15)',
+    borderRadius: 4,
+    padding: 2,
+  },
   weeklySummary: {
     backgroundColor: '#1E1E1E',
     borderRadius: 16,
