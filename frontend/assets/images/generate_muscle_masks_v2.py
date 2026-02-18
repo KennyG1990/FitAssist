@@ -4,7 +4,7 @@ The character already has bright white separating lines between muscles — we u
 Result: crisp, anatomically exact mask PNGs with 1px anti-alias (no spreading blur).
 """
 
-from PIL import Image, ImageFilter, ImageMorphology
+from PIL import Image, ImageFilter
 import numpy as np
 from scipy import ndimage
 import os
