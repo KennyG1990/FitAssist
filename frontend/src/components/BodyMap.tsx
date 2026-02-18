@@ -18,13 +18,13 @@ interface BodyMapProps {
 
 // X-Ray Style Palette
 const PALETTE = {
-  skinFill: '#1A1A1A',        // Dark silhouette background
-  skinStroke: '#333333',      // Subtle outline
-  muscleFresh: '#2D2D2D',     // Dark Grey (Dormant)
-  muscleFreshStroke: '#444444',
-  muscleActive: '#4ECDC4',    // Teal (Ready/Active)
-  muscleFatigued: '#FF4444',  // Red (Heavy)
-  muscleRecovering: '#FFD700',// Gold (Moderate)
+  skinFill: 'rgba(26, 26, 26, 0.4)',  // Semi-transparent for X-Ray depth
+  skinStroke: '#444444',              // Crisp outline
+  muscleFresh: '#333333',             // Lighter grey for visibility
+  muscleFreshStroke: '#555555',
+  muscleActive: '#4ECDC4',            // Teal
+  muscleFatigued: '#FF4444',          // Red
+  muscleRecovering: '#FFD700',        // Gold
 };
 
 function getMuscleStyle(daysSince: number) {
