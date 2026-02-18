@@ -345,21 +345,21 @@ metadata:
   test_sequence: 1
   run_ui: false
 
-  - task: "BodyMap - Male character support + gender-based switching"
+  - task: "Weekly Planner - Persistence Fix + Calendar Task ID Sync"
     implemented: true
     working: "NA"
-    file: "frontend/src/components/BodyMap.tsx"
+    file: "frontend/app/weekly-planner.tsx, frontend/src/store/weeklyPlanStore.ts"
     stuck_count: 0
     priority: "high"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Added male front/back character images (body_male_front.png, body_male_back.png). Generated 56 pixel-perfect PNG muscle masks into muscles/male/ directory using row-tracing polygon approach. Updated BodyMap.tsx to read profile.gender from profileStore - shows male character + male masks when gender==='male', female otherwise. Both web (CSS mask-image) and native (Image component) paths updated."
+        comment: "Fixed root persistence bug: added loadCurrentPlan() to weekly-planner useEffect. Added Task ID calendar sync: each exported event gets a unique [FITASSIST:planId:dayIndex:token] tag in notes. exportToCalendar stores calendarEventId + fitAssistTaskId per day and updates existing events (no duplicates). Added syncFromCalendar() that ONLY reads events with FITASSIST tag. Added Sync button (sync-outline icon) next to export button. Added small calendar icon badge on day cards that have been exported."
 
 test_plan:
   current_focus:
-    - "BodyMap - Male character support + gender-based switching"
+    - "Weekly Planner - Persistence Fix + Calendar Task ID Sync"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
