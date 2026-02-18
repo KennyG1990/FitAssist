@@ -286,6 +286,21 @@ frontend:
         agent: "main"
         comment: "Fixed crash in scheduleWorkoutReminders by adding safety checks."
 
+  - task: "Body Map - Toggle Front/Back View"
+    implemented: true
+    working: false
+    file: "/app/frontend/src/components/BodyMap.tsx"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented toggle button with TouchableOpacity and conditional SVG rendering for front/back views."
+      - working: false
+        agent: "testing"
+        comment: "CRITICAL FAILURE: Toggle button completely non-functional in web version. React Native Web compatibility issue prevents TouchableOpacity and conditional SVG groups from rendering. SVG renders correctly (4796 chars HTML) but NO front-view/back-view testID elements, NO toggle button text ('View Back'/'View Front'), NO repeat icon found in DOM. Container HTML (6249 chars) missing all toggle elements. Users cannot switch between front/back body views. Requires web-compatible implementation or react-native-svg web-specific rendering solution."
+
 metadata:
   created_by: "main_agent"
   version: "1.1"
