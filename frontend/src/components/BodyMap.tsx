@@ -13,6 +13,7 @@ interface MuscleRecovery {
 
 interface BodyMapProps {
   muscleRecovery: Record<string, MuscleRecovery>;
+  selectedMuscleGroups?: MuscleGroup[];
 }
 
 export function getRecoveryStatus(daysSinceWorked: number): 'fresh' | 'recovered' | 'moderate' | 'heavy' {
@@ -28,8 +29,8 @@ export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays
   if (coreDays >= 0 && coreDays <= 1) suggestions.push('Core needs rest');
   if (lowerDays >= 0 && lowerDays <= 1) suggestions.push('Legs need rest');
   if (suggestions.length === 0) {
-    if (upperDays < 0 && coreDays < 0 && lowerDays < 0) return 'All muscle groups ready \u2014 pick anything!';
-    return 'All recovered \u2014 go all out!';
+    if (upperDays < 0 && coreDays < 0 && lowerDays < 0) return 'All muscle groups ready — pick anything!';
+    return 'All recovered — go all out!';
   }
   const ready: string[] = [];
   if (upperDays < 0 || upperDays >= 2) ready.push('upper body');
@@ -39,21 +40,85 @@ export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays
   return 'Consider a rest day or light mobility';
 }
 
-// Image URIs
+// Base image URIs (web)
 const FEMALE_FRONT_URI = '/assets/assets/images/body_female_front.png';
 const FEMALE_BACK_URI = '/assets/assets/images/body_female_back.png';
 
+// Native requires
 const FEMALE_FRONT_REQUIRE = require('../../assets/images/body_female_front.png');
 const FEMALE_BACK_REQUIRE = require('../../assets/images/body_female_back.png');
 
+// Base URL for muscle mask PNGs (web only)
+const MASKS_BASE = '/assets/assets/images/muscles/';
+
 const MAP_SIZE = 280;
 
-export default function BodyMap({ muscleRecovery: _muscleRecovery }: BodyMapProps) {
+/**
+ * Maps each MuscleGroup to the mask PNG files for front and back views.
+ * front/back values are the filename stems (without .png).
+ */
+const MUSCLE_MASKS: Partial<Record<MuscleGroup, { front?: string; back?: string }>> = {
+  chest:                { front: 'front_chest' },
+  front_delts:          { front: 'front_shoulders' },
+  side_delts:           { front: 'front_shoulders' },
+  rear_delts:           { back:  'back_rear_delts' },
+  shoulders:            { front: 'front_shoulders', back: 'back_shoulders' },
+  biceps:               { front: 'front_biceps' },
+  triceps:              { front: 'front_triceps', back: 'back_triceps' },
+  forearms:             { front: 'front_forearms', back: 'back_forearms' },
+  abs:                  { front: 'front_abs' },
+  obliques:             { front: 'front_obliques' },
+  lower_back:           { front: 'front_lower_back', back: 'back_lower_back' },
+  transverse_abdominis: { front: 'front_transverse_abdominis' },
+  upper_back:           { back:  'back_upper_back' },
+  lats:                 { back:  'back_lats' },
+  quads:                { front: 'front_quads', back: 'back_quads' },
+  hamstrings:           { front: 'front_hamstrings', back: 'back_hamstrings' },
+  glutes:               { front: 'front_glutes',     back: 'back_glutes' },
+  calves:               { front: 'front_calves',     back: 'back_calves' },
+  hip_flexors:          { front: 'front_hip_flexors', back: 'back_hip_flexors' },
+  adductors:            { front: 'front_adductors' },
+};
+
+/**
+ * Build a deduplicated map of mask file → combined highlight state for the current view.
+ */
+function buildMaskStates(
+  view: 'front' | 'back',
+  selectedMuscleGroups: MuscleGroup[],
+  muscleRecovery: Record<string, MuscleRecovery>,
+): Record<string, { isSelected: boolean; isWorked: boolean }> {
+  const states: Record<string, { isSelected: boolean; isWorked: boolean }> = {};
+
+  (Object.entries(MUSCLE_MASKS) as [MuscleGroup, { front?: string; back?: string }][]).forEach(
+    ([muscle, masks]) => {
+      const maskFile = masks[view];
+      if (!maskFile) return;
+
+      const isSelected = selectedMuscleGroups.includes(muscle);
+      const recovery = muscleRecovery[muscle];
+      const isWorked =
+        recovery !== undefined &&
+        recovery.daysSinceWorked >= 0 &&
+        recovery.daysSinceWorked <= 2;
+
+      if (!isSelected && !isWorked) return;
+
+      if (!states[maskFile]) states[maskFile] = { isSelected: false, isWorked: false };
+      if (isSelected) states[maskFile].isSelected = true;
+      if (isWorked) states[maskFile].isWorked = true;
+    },
+  );
+
+  return states;
+}
+
+export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: BodyMapProps) {
   const [view, setView] = useState<'front' | 'back'>('front');
-  const { profile } = useProfileStore();
+  const { profile: _profile } = useProfileStore();
   const isFront = view === 'front';
 
-  // On web, use <img> directly to avoid React Native Web Image quirks
+  // Base character image
   const renderBodyImage = () => {
     if (Platform.OS === 'web') {
       const uri = isFront ? FEMALE_FRONT_URI : FEMALE_BACK_URI;
@@ -66,6 +131,8 @@ export default function BodyMap({ muscleRecovery: _muscleRecovery }: BodyMapProp
             height: MAP_SIZE,
             objectFit: 'contain',
             display: 'block',
+            position: 'relative',
+            zIndex: 1,
           } as any}
           alt="Body map"
         />
@@ -80,10 +147,68 @@ export default function BodyMap({ muscleRecovery: _muscleRecovery }: BodyMapProp
     );
   };
 
+  // Pixel-perfect muscle highlight overlays (web only via CSS mask-image)
+  const renderMuscleOverlays = () => {
+    if (Platform.OS !== 'web') return null;
+
+    const maskStates = buildMaskStates(view, selectedMuscleGroups, muscleRecovery);
+    const entries = Object.entries(maskStates);
+    if (entries.length === 0) return null;
+
+    return entries.map(([maskFile, { isSelected, isWorked }]) => {
+      // Selected (blue outline glow) takes priority over worked (red fill)
+      const bgColor = isSelected
+        ? 'rgba(30, 140, 255, 0.30)'
+        : 'rgba(210, 35, 35, 0.50)';
+
+      const glowFilter = isSelected
+        ? [
+            'drop-shadow(0 0 2px rgba(30,140,255,1))',
+            'drop-shadow(0 0 6px rgba(30,140,255,0.85))',
+            'drop-shadow(0 0 14px rgba(30,140,255,0.55))',
+            'drop-shadow(0 0 22px rgba(30,140,255,0.30))',
+          ].join(' ')
+        : [
+            'drop-shadow(0 0 3px rgba(210,35,35,0.9))',
+            'drop-shadow(0 0 8px rgba(210,35,35,0.65))',
+            'drop-shadow(0 0 16px rgba(210,35,35,0.35))',
+          ].join(' ');
+
+      const maskUrl = `${MASKS_BASE}${maskFile}.png`;
+
+      return (
+        <div
+          key={maskFile}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            backgroundColor: bgColor,
+            WebkitMaskImage: `url(${maskUrl})`,
+            maskImage: `url(${maskUrl})`,
+            WebkitMaskSize: 'contain',
+            maskSize: 'contain',
+            WebkitMaskRepeat: 'no-repeat',
+            maskRepeat: 'no-repeat',
+            WebkitMaskPosition: 'center center',
+            maskPosition: 'center center',
+            filter: glowFilter,
+            pointerEvents: 'none',
+            zIndex: 2,
+            transition: 'opacity 0.25s ease, filter 0.25s ease',
+          } as React.CSSProperties}
+        />
+      );
+    });
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.mapWrapper}>
         {renderBodyImage()}
+        {renderMuscleOverlays()}
       </View>
 
       <TouchableOpacity
@@ -110,6 +235,7 @@ const styles = StyleSheet.create({
     height: MAP_SIZE,
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'relative',
   },
   toggleButton: {
     flexDirection: 'row',
