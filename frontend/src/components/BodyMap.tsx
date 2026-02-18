@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
-import Svg, { Path, G, Defs, RadialGradient, Stop } from 'react-native-svg';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import Svg, { Path, G, Defs, RadialGradient, Stop, Image as SvgImage } from 'react-native-svg';
 import { MuscleGroup } from '../data/exerciseDatabase';
 import { Ionicons } from '@expo/vector-icons';
 import { useProfileStore } from '../store/profileStore';
@@ -27,9 +27,14 @@ const PALETTE = {
   muscleRecovering: '#FFD700',        // Gold
 };
 
+const CHAR_IMAGES = {
+  male: 'https://customer-assets.emergentagent.com/job_fitfusion-44/artifacts/yugxm43t_9b135b2a-1ec0-4800-8e4a-752ba2899df1.png',
+  female: 'https://customer-assets.emergentagent.com/job_fitfusion-44/artifacts/c266c7oi_ChatGPT%20Image%20Feb%2017%2C%202026%2C%2008_38_17%20PM.png'
+};
+
 function getMuscleStyle(daysSince: number) {
   // -1: Fresh/Never Worked
-  if (daysSince < 0) return { fill: PALETTE.muscleFresh, stroke: PALETTE.muscleFreshStroke, opacity: 0.8, width: 1 };
+  if (daysSince < 0) return { fill: PALETTE.muscleFresh, stroke: PALETTE.muscleFreshStroke, opacity: 0.5, width: 1 };
   
   // 0: Heavy (Just worked)
   if (daysSince === 0) return { fill: PALETTE.muscleFatigued, stroke: PALETTE.muscleFatigued, opacity: 0.6, width: 2 };
@@ -162,6 +167,7 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
   const { profile } = useProfileStore();
   const gender = (profile?.gender === 'female') ? 'female' : 'male';
   const paths = PATHS[gender];
+  const charImage = CHAR_IMAGES[gender];
 
   // Helper to get muscle styling
   const Muscle = ({ d, groups }: { d: string, groups: string[] }) => {
@@ -202,16 +208,16 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
             </RadialGradient>
           </Defs>
 
-          {/* Skin Silhouette (Base Layer) */}
-          <Path 
-            d={view === 'front' ? paths.front.silhouette : paths.back.silhouette}
-            fill={PALETTE.skinFill}
-            stroke={PALETTE.skinStroke}
-            strokeWidth="1"
+          {/* Character Image Base */}
+          <SvgImage
+            href={charImage}
+            x="0"
+            y="0"
+            width="200"
+            height="400"
+            preserveAspectRatio="xMidYMid meet"
+            opacity={view === 'back' ? 0.3 : 1} // Dim for back view
           />
-          
-          {/* Head (Shared) */}
-          <Path d={paths.front.head} fill={PALETTE.skinFill} stroke={PALETTE.skinStroke} strokeWidth="1" />
 
           {/* Muscle Groups (X-Ray Overlay) */}
           {view === 'front' ? (
@@ -238,6 +244,14 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
             </G>
           ) : (
             <G id="back-view">
+              {/* Dark overlay for back view if using front image */}
+              <Path 
+                d={paths.back.silhouette} 
+                fill="#000" 
+                fillOpacity="0.5" 
+                stroke="none"
+              />
+
               <Muscle d={paths.back.traps} groups={['upper_back']} />
               <Muscle d={paths.back.lats} groups={['lats']} />
               
@@ -261,16 +275,16 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
       </View>
 
       {/* View Toggle Button - Simplified for Reliability */}
-      <TouchableOpacity 
-        style={styles.toggleButton} 
-        onPress={() => setView(v => v === 'front' ? 'back' : 'front')}
-        activeOpacity={0.7}
-      >
-        <Ionicons name="repeat" size={18} color="#FFFFFF" style={{ marginRight: 6 }} />
-        <Text style={styles.toggleText}>
-          {view === 'front' ? 'VIEW BACK' : 'VIEW FRONT'}
-        </Text>
-      </TouchableOpacity>
+      <View style={{ marginTop: 10, alignItems: 'center' }}>
+        <TouchableOpacity 
+          style={styles.toggleButton} 
+          onPress={() => setView(v => v === 'front' ? 'back' : 'front')}
+          testID="toggle-view-btn"
+          activeOpacity={0.7}
+        >
+          <Text style={styles.toggleText}>{view === 'front' ? 'VIEW BACK' : 'VIEW FRONT'}</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Legend */}
       <View style={styles.legend}>
@@ -310,7 +324,6 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     borderWidth: 1,
     borderColor: '#555',
-    marginTop: 4,
   },
   toggleText: {
     color: '#FFF',
