@@ -80,6 +80,7 @@ interface WeeklyPlanState {
   deletePlan: (planId: string) => Promise<void>;
   markDayCompleted: (dayIndex: number) => void;
   exportToCalendar: () => Promise<boolean>;
+  syncFromCalendar: () => Promise<{ synced: number; total: number }>;
   
   // Macro calculations
   getDayMacros: (dayIndex: number, userWeight: number, userGoal: string) => MacroRecommendation;
