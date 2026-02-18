@@ -277,10 +277,10 @@ export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: B
     );
   };
 
-  // Native map — uses tintColor on pre-required mask PNGs for pixel-perfect highlights
-  // Masks are 256x384 (2:3 ratio matching character art).
-  // Character + masks both use resizeMode="contain" in the same square container
-  // → they align perfectly since they share the same aspect ratio.
+  // Native map — uses tintColor on pre-required mask PNGs for pixel-perfect highlights.
+  // Masks are 256x384 (2:3, same ratio as character art).
+  // Both character + masks use resizeMode="contain" in MAP_SIZE square container
+  // → both render at ~186x280 centered → pixel-perfect alignment. v2
   const renderNativeMap = () => {
     const baseSource = isMale
       ? (isFront ? MALE_FRONT_REQUIRE : MALE_BACK_REQUIRE)
