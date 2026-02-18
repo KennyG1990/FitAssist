@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import { MuscleGroup } from '../data/exerciseDatabase';
 import { Ionicons } from '@expo/vector-icons';
@@ -29,8 +29,8 @@ export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays
   if (coreDays >= 0 && coreDays <= 1) suggestions.push('Core needs rest');
   if (lowerDays >= 0 && lowerDays <= 1) suggestions.push('Legs need rest');
   if (suggestions.length === 0) {
-    if (upperDays < 0 && coreDays < 0 && lowerDays < 0) return 'All muscle groups ready — pick anything!';
-    return 'All recovered — go all out!';
+    if (upperDays < 0 && coreDays < 0 && lowerDays < 0) return 'All muscle groups ready \u2014 pick anything!';
+    return 'All recovered \u2014 go all out!';
   }
   const ready: string[] = [];
   if (upperDays < 0 || upperDays >= 2) ready.push('upper body');
@@ -40,30 +40,18 @@ export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays
   return 'Consider a rest day or light mobility';
 }
 
-// Character images — keyed by gender + view
-// Use explicit URI with hash for web to bypass caching
-import { Platform } from 'react-native';
+// Character images for web use direct URIs, native uses require()
+const FEMALE_FRONT = Platform.OS === 'web'
+  ? { uri: '/assets/assets/images/body_female_front.png' }
+  : require('../../assets/images/body_female_front.png');
 
-const ASSET_BASE = '/assets/assets/images';
-const getImageSource = (filename: string) => {
-  if (Platform.OS === 'web') {
-    return { uri: `${ASSET_BASE}/${filename}` };
-  }
-  // For native, use require
-  if (filename === 'body_female_front.png') return require('../../assets/images/body_female_front.png');
-  if (filename === 'body_female_back.png') return require('../../assets/images/body_female_back.png');
-  return require('../../assets/images/body_female_front.png');
-};
+const FEMALE_BACK = Platform.OS === 'web'
+  ? { uri: '/assets/assets/images/body_female_back.png' }
+  : require('../../assets/images/body_female_back.png');
 
 const CHAR_IMAGES = {
-  female: {
-    front: getImageSource('body_female_front.png'),
-    back: getImageSource('body_female_back.png'),
-  },
-  male: {
-    front: getImageSource('body_female_front.png'),
-    back: getImageSource('body_female_back.png'),
-  },
+  female: { front: FEMALE_FRONT, back: FEMALE_BACK },
+  male:   { front: FEMALE_FRONT, back: FEMALE_BACK },
 };
 
 export default function BodyMap({ muscleRecovery: _muscleRecovery }: BodyMapProps) {
@@ -74,7 +62,6 @@ export default function BodyMap({ muscleRecovery: _muscleRecovery }: BodyMapProp
 
   return (
     <View style={styles.container}>
-      {/* Character image — switches between front/back */}
       <View style={styles.mapWrapper}>
         <Image
           source={charImage}
@@ -82,11 +69,10 @@ export default function BodyMap({ muscleRecovery: _muscleRecovery }: BodyMapProp
           contentFit="contain"
           transition={300}
           onError={(e) => console.error('[BodyMap] Image error:', e)}
-          onLoad={() => console.log('[BodyMap] Image loaded OK')}
+          onLoad={() => console.log('[BodyMap] Image loaded OK:', view)}
         />
       </View>
 
-      {/* Front / Back toggle */}
       <TouchableOpacity
         style={styles.toggleButton}
         onPress={() => setView(v => (v === 'front' ? 'back' : 'front'))}
@@ -109,6 +95,7 @@ const styles = StyleSheet.create({
   mapWrapper: {
     width: 320,
     height: 320,
+    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
   },
