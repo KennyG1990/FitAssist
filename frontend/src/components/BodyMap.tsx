@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import Svg, { Path, G, Defs, RadialGradient, Stop, Image as SvgImage } from 'react-native-svg';
+import { View, Text, StyleSheet, TouchableOpacity, Image, Platform } from 'react-native';
+import Svg, { Path, G, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { MuscleGroup } from '../data/exerciseDatabase';
 import { Ionicons } from '@expo/vector-icons';
 import { useProfileStore } from '../store/profileStore';
@@ -18,13 +18,13 @@ interface BodyMapProps {
 
 // X-Ray Style Palette
 const PALETTE = {
-  skinFill: 'rgba(26, 26, 26, 0.4)',  // Semi-transparent for X-Ray depth
-  skinStroke: '#444444',              // Crisp outline
-  muscleFresh: '#333333',             // Lighter grey for visibility
+  // Skin fill removed as we use the image
+  skinStroke: '#444444',              
+  muscleFresh: '#333333',             
   muscleFreshStroke: '#555555',
-  muscleActive: '#4ECDC4',            // Teal
-  muscleFatigued: '#FF4444',          // Red
-  muscleRecovering: '#FFD700',        // Gold
+  muscleActive: '#4ECDC4',            
+  muscleFatigued: '#FF4444',          
+  muscleRecovering: '#FFD700',        
 };
 
 const CHAR_IMAGES = {
@@ -67,10 +67,6 @@ export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays
 const PATHS = {
   male: {
     front: {
-      silhouette: "M100,20 C112,20 118,28 118,40 C118,50 112,58 100,58 C88,58 82,50 82,40 C82,28 88,20 100,20 M115,55 L130,65 Q150,70 160,90 L165,140 Q160,160 155,180 L165,220 L155,225 L145,190 L135,170 L130,190 L135,260 Q145,290 135,330 L130,380 L110,380 L115,330 L105,260 L105,200 L95,200 L95,260 L85,330 L90,380 L70,380 L65,330 Q55,290 65,260 L70,190 L65,170 L55,190 L45,225 L35,220 L40,180 Q40,160 35,140 L40,90 Q50,70 70,65 L85,55 Z",
-      
-      head: "M100,20 C112,20 118,28 118,40 C118,50 112,58 100,58 C88,58 82,50 82,40 C82,28 88,20 100,20 Z",
-      
       traps: "M85,58 Q100,58 115,58 L130,68 L115,75 L85,75 L70,68 Z",
       chest: "M100,75 L130,75 Q145,85 135,115 Q125,125 100,120 Q75,125 65,115 Q55,85 70,75 L100,75",
       
@@ -93,8 +89,6 @@ const PATHS = {
       calvesR: "M135,270 Q145,300 140,330 L120,330 L115,270 Z",
     },
     back: {
-      silhouette: "M100,20 C112,20 118,28 118,40 C118,50 112,58 100,58 C88,58 82,50 82,40 C82,28 88,20 100,20 M115,55 L135,65 L160,90 L160,140 L155,180 L165,220 L155,225 L145,190 L135,170 L130,190 L135,260 L130,380 L110,380 L115,330 L105,260 L105,200 L95,200 L95,260 L85,330 L90,380 L70,380 L65,330 L70,260 L65,190 L70,170 L60,190 L50,225 L40,220 L45,180 L40,140 L40,90 L65,65 L85,55 Z",
-      
       traps: "M100,58 L125,65 L100,100 L75,65 Z",
       lats: "M75,90 L65,130 L85,160 L100,180 L115,160 L135,130 L125,90 L100,120 Z",
       
@@ -116,10 +110,6 @@ const PATHS = {
   },
   female: {
     front: {
-      silhouette: "M100,22 C110,22 116,29 116,40 C116,50 110,58 100,58 C90,58 84,50 84,40 C84,29 90,22 100,22 M112,58 L125,68 L145,85 L145,130 L140,160 L150,200 L140,205 L135,160 L125,150 L135,180 L135,250 L125,320 L120,380 L105,380 L110,320 L105,250 L105,190 L95,190 L95,250 L95,320 L95,380 L80,380 L75,320 L65,250 L65,180 L75,150 L65,160 L60,205 L50,200 L60,160 L55,130 L55,85 L75,68 L88,58 Z",
-      
-      head: "M100,22 C110,22 116,29 116,40 C116,50 110,58 100,58 C90,58 84,50 84,40 C84,29 90,22 100,22 Z",
-      
       traps: "M88,58 Q100,58 112,58 L125,68 L112,72 L88,72 L75,68 Z",
       chest: "M100,75 L120,75 Q130,85 125,105 Q115,115 100,110 Q85,115 75,105 Q70,85 80,75 L100,75",
       
@@ -139,8 +129,6 @@ const PATHS = {
       calvesR: "M135,250 Q140,280 135,310 L120,310 L115,250 Z",
     },
     back: {
-      silhouette: "M100,22 C110,22 116,29 116,40 C116,50 110,58 100,58 C88,58 82,50 82,40 C82,29 88,22 100,22 M112,58 L125,68 L145,85 L145,130 L140,160 L150,200 L140,205 L135,160 L135,130 L125,90 L100,120 L75,90 L65,130 L65,160 L60,205 L50,200 L60,160 L55,130 L55,85 L75,68 L88,58 Z",
-      
       traps: "M100,58 L120,65 L100,90 L80,65 Z",
       lats: "M75,90 L65,130 L85,150 L100,160 L115,150 L135,130 L125,90 L100,120 Z",
       
@@ -198,9 +186,23 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
 
   return (
     <View style={styles.container}>
-      {/* Body Map SVG */}
-      <View style={styles.svgContainer}>
-        <Svg width={200} height={400} viewBox="0 0 200 400">
+      {/* Body Map Container */}
+      <View style={styles.mapWrapper}>
+        
+        {/* Layer 1: Character Image */}
+        <Image 
+          source={{ uri: charImage }}
+          style={styles.bodyImage}
+          resizeMode="contain"
+        />
+
+        {/* Layer 2: Dark Overlay for Back View */}
+        {view === 'back' && (
+          <View style={styles.backOverlay} />
+        )}
+
+        {/* Layer 3: SVG Muscle Overlays */}
+        <Svg width={200} height={400} viewBox="0 0 200 400" style={styles.svgOverlay}>
           <Defs>
             <RadialGradient id="glow" cx="50%" cy="50%" rx="50%" ry="50%">
               <Stop offset="0" stopColor="white" stopOpacity="0.2" />
@@ -208,18 +210,6 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
             </RadialGradient>
           </Defs>
 
-          {/* Character Image Base */}
-          <SvgImage
-            href={charImage}
-            x="0"
-            y="0"
-            width="200"
-            height="400"
-            preserveAspectRatio="xMidYMid meet"
-            opacity={view === 'back' ? 0.3 : 1} // Dim for back view
-          />
-
-          {/* Muscle Groups (X-Ray Overlay) */}
           {view === 'front' ? (
             <G id="front-view">
               <Muscle d={paths.front.traps} groups={['upper_back', 'shoulders']} />
@@ -244,14 +234,6 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
             </G>
           ) : (
             <G id="back-view">
-              {/* Dark overlay for back view if using front image */}
-              <Path 
-                d={paths.back.silhouette} 
-                fill="#000" 
-                fillOpacity="0.5" 
-                stroke="none"
-              />
-
               <Muscle d={paths.back.traps} groups={['upper_back']} />
               <Muscle d={paths.back.lats} groups={['lats']} />
               
@@ -274,14 +256,14 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
         </Svg>
       </View>
 
-      {/* View Toggle Button - Simplified for Reliability */}
+      {/* View Toggle Button */}
       <View style={{ marginTop: 10, alignItems: 'center' }}>
         <TouchableOpacity 
           style={styles.toggleButton} 
           onPress={() => setView(v => v === 'front' ? 'back' : 'front')}
-          testID="toggle-view-btn"
           activeOpacity={0.7}
         >
+          <Ionicons name="repeat" size={18} color="#FFFFFF" style={{ marginRight: 6 }} />
           <Text style={styles.toggleText}>{view === 'front' ? 'VIEW BACK' : 'VIEW FRONT'}</Text>
         </TouchableOpacity>
       </View>
@@ -309,11 +291,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
   },
-  svgContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
+  mapWrapper: {
+    width: 200,
     height: 400,
+    position: 'relative',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 8,
+  },
+  bodyImage: {
+    width: '100%',
+    height: '100%',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+  },
+  backOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    zIndex: 1,
+  },
+  svgOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    zIndex: 2,
   },
   toggleButton: {
     flexDirection: 'row',
