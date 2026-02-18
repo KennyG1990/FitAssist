@@ -209,7 +209,9 @@ export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: B
   // Native map (no overlay support yet)
   const renderNativeMap = () => (
     <Image
-      source={isFront ? FEMALE_FRONT_REQUIRE : FEMALE_BACK_REQUIRE}
+      source={isMale
+        ? (isFront ? MALE_FRONT_REQUIRE : MALE_BACK_REQUIRE)
+        : (isFront ? FEMALE_FRONT_REQUIRE : FEMALE_BACK_REQUIRE)}
       style={{ width: MAP_SIZE, height: MAP_SIZE }}
       resizeMode="contain"
     />
