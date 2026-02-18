@@ -205,7 +205,6 @@ export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: B
       ? (isFront ? MALE_FRONT_URI : MALE_BACK_URI)
       : (isFront ? FEMALE_FRONT_URI : FEMALE_BACK_URI);
     const masksBase = isMale ? MALE_MASKS_BASE : FEMALE_MASKS_BASE;
-    const maskStates = buildMaskStates(view, selectedMuscleGroups, muscleRecovery);
 
     return (
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
