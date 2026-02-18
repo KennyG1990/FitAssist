@@ -291,17 +291,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
+    marginBottom: 40, // Add space for button
   },
   toggleButton: {
     position: 'absolute',
-    bottom: 20,
-    right: -40,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    padding: 8,
+    bottom: -30, // Move below SVG
+    right: 0,    // Align to right edge of container
+    backgroundColor: '#333',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
     borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: '#555',
+    zIndex: 10,
   },
   toggleText: {
     color: '#FFF',
