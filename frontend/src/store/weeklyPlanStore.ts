@@ -22,6 +22,8 @@ export interface DayPlan {
   duration: number; // minutes
   exercises: Exercise[];
   isCompleted: boolean;
+  calendarEventId?: string; // Tracks the exported calendar event ID
+  fitAssistTaskId?: string; // Unique ID embedded in calendar event notes for sync
 }
 
 export interface MacroRecommendation {
