@@ -1,222 +1,75 @@
-<analysis>**original_problem_statement**: The user wants to build a full-featured social fitness application. The initial focus was on accounts, unit conversion, and tutorials. The project has since evolved to include a natural T-pose body map for workout selection, an expandable muscle group selector, and a robust gamification system. The user's most recent requests are to gate premium features (like in-app music control) behind an in-app subscription, generate workouts based on user's available equipment, significantly expand the database of available exercises, refactor the tutorial system, move the Spotify feature to a main tab, and allow users to edit reps/weight/timers during an active workout. The user is now providing iterative feedback on the UI/UX of the workout preview and active workout screens.
+<analysis>**original_problem_statement**: The user wants to build a full-featured social fitness application. The initial goal for this session was to verify fixes for a timer audio bug and a non-interactive workout configuration menu.
+
+However, the user immediately pivoted to a high-priority request: a complete refactor of the  component on the home screen. The user is no longer satisfied with the previous SVG-based, segmented body map.
+
+**Current User Request (Overrides all previous tasks):**
+-   Replace the abstract  with realistic, cartoony character images provided by the user.
+-   The component must display a different character image based on the user's selected gender (male/female) in their profile, defaulting to male.
+-   Instead of the old segmented view, the agent needs to accurately make the muscle groups on the image I provided light up when selected or based on recovery status. The last attempt to overlay old SVG paths on the new image was rejected by the user as really fucked up.
+-   The body map must have a functional toggle to switch between front and back views.
 
 **PRODUCT REQUIREMENTS:**
--   **UI/UX:** A simple, intuitive interface with a complete dark/light theme that respects device safe areas. A static, non-intrusive tutorial system. A fully interactive and editable workout setup screen.
+-   **UI/UX:**
+    -   An interactive  on the home screen that uses specific user-provided character images.
+    -   The map should display male or female anatomy based on user profile settings.
+    -   Muscle groups on the character image must light up interactively to show selection and recovery status, aligning perfectly with the underlying image.
+    -   A working toggle to switch between front and back views of the body map.
 -   **Gamification & Progression:**
-    -    awarded for workout completion.
-    -   Procedurally generated badges and milestones for infinite progression.
-    -   Workout streaks, user-settable streak goals, and a 30-day activity heatmap.
-    -   Segmented leaderboards.
-    -   Progressive Overload Intelligence suggesting weight/rep increases.
+    -   , badges, streaks, leaderboards, and Progressive Overload Intelligence.
 -   **Social & Sharing:**
-    -   A community feed for sharing completed workouts, including visually rich summary cards.
-    -   Like or Kudos functionality on posts.
+    -   A community feed for sharing workout summaries.
 -   **Personalization:**
-    -   A Fitness Notebook to track personal records and custom exercises.
-    -   An Equipment Profile to tailor workouts to available gear.
-    -   A Workout Planner/Calendar to schedule future workouts.
-    -   Editable reps, weight, and timer durations during active workouts, with accurate calorie recalculation.
-    -   A global work/rest timer setting on the workout preview screen.
+    -   Fitness Notebook, Equipment Profile, Workout Planner, and in-workout editing of exercises.
 -   **Integrations:**
-    -   Spotify integration with smart playback controls (including pause/resume from the workout screen), moved to a dedicated bottom tab.
--   **Monetization:** Implement an in-app premium subscription to unlock advanced features (currently mocked).
--   **Core Logic:**
-    -   Accurate calorie and nutritional calculations based on user biometrics, dynamically updated based on user workout modifications (including a bonus for total weight volume).
-    -   Workout generation logic that respects the user's selected equipment.
+    -   Spotify for in-app music control.
+-   **Monetization:**
+    -   An in-app premium subscription (currently mocked).
 
 **User's preferred language**: English
 
 **what currently exists?**
-The application is a full-stack social fitness app using React Native (Expo) and FastAPI.
-- **Frontend:** The app features a home screen with workout generation, a dedicated Spotify tab, and a community feed. The  screen now has an interactive section to edit global workout timings (work/rest/set rest) and per-exercise overrides (reps/weight/duration). The  screen allows for in-workout adjustments to exercises and includes Spotify pause/resume functionality. A screaming audio bug in the timer component has been removed.
-- **Backend:** The backend supports user authentication, workout logic, gamification, and a planner. The calorie calculation now includes a bonus based on  lifted during a workout.
+The application is a full-stack social fitness app. The  component has been refactored to use static background images for the male and female characters, which are stored in . The logic to switch between images based on the gender in  is implemented. The component currently attempts to show interactivity by overlaying  paths on top of the background image. The rest of the app's features (workout generation, community feed, Spotify) are still present but were not touched in this session.
 
 **Last working item**:
-- Last item agent was working: The agent was fixing two critical user-reported issues:
-    1.  A terrifying screaming sound that played during the timer countdown.
-    2.  The interactive Timing Structure menu on the  screen was not functional on the user's device (not interactive, possibly not rendering correctly).
+- Last item agent was working: The agent was attempting to fix the  component after the user rejected its previous implementation. The user stated the overlay of muscles on the new character image was fucked up and that the muscle groups on the image itself should light up accurately. The agent's final action was to rewrite  to use new, custom-defined SVG overlay paths that are intended to align with the muscles on the background image.
 - Status: USER VERIFICATION PENDING
 - Agent Testing Done: N
-- Which testing method agent to use? manual testing by user
+- Which testing method agent to use? screenshot tool
 - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - Issue 1: Verify fixes for timer audio and interactive timing menu (P0)
-  - Issue 2: ESLint Hook Dependency Warnings (P2)
-  - Issue 3: Intermittent Web server returned an unknown error (P2)
+  - Issue 1:  is visually and functionally broken (P0)
+  - Issue 2: Verify fixes for timer audio and interactive timing menu (P1)
+  - Issue 3: ESLint Hook Dependency Warnings (P2)
+  - Issue 4: Intermittent Web server returned an unknown error (P2)
 
   Issues Detail:
   - Issue 1: 
-     - Description: The user reported a screaming sound from the timer and that the interactive timing controls on the workout preview screen were not working.
-     - Attempted fixes: The agent located and removed the audio playback code from . To fix the UI issue, the agent redesigned the timing controls in  from a cramped 4-column grid to a more robust full-width row-based layout. To ensure the client device received the latest changes, the agent also cleared the Metro bundler cache and restarted the bundler.
+     - Attempted fixes: The agent has made multiple failed attempts: 1) Generating new generic SVG paths. 2) Adding gender-specific logic. 3) Switching from SVG to . 4) Overlaying old SVG paths on the new image. 5) The last attempt involved creating new, custom SVG paths to overlay on the image. A recurring sub-issue was the front/back toggle button, which repeatedly failed to work on the web due to  component compatibility issues.
      - Next debug checklist:
-        1.  Confirm with the user that the screaming sound is gone.
-        2.  Confirm with the user that the redesigned Timing Structure section on the workout preview screen is now visible and fully interactive (i.e., the  and  buttons change the values).
-     - Why fix this issue and what will be achieved with the fix?: This addresses direct user feedback that is blocking further progress and breaking the core user experience.
-     - Status:  USER VERIFICATION PENDING
-     - Is recurring issue? Y (The UI issue was reported multiple times)
+        1.  Take a screenshot to verify the visual alignment of the new SVG overlays on the character image in .
+        2.  If misaligned (highly likely), the SVG  paths for the  in  must be meticulously redrawn to perfectly match the muscles in .
+        3.  Implement a robust solution for the View Back / View Front toggle that works on both mobile and web. Investigate using a different component than  if it continues to fail on web, or using platform-specific code.
+        4.  Ensure the lit up effect matches the user's example image (e.g., using a glow or stroke effect).
+     - Why fix this issue and what will be achieved with the fix?: This is the user's top priority and is blocking all other progress. Fixing it will complete the home screen's central UI component to the user's satisfaction.
+     - Status:  IN PROGRESS
+     - Is recurring issue? Y
      - Should Test frontend/backend/both after fix?: frontend
      - Blocked on other issue: No.
   - Issue 2: 
+     - Description: The original tasks for this session—verifying the removal of a screaming timer sound and fixing the non-interactive Timing Structure menu—were never confirmed by the user.
+     - Attempted fixes: The previous agent removed the audio code from  and refactored the menu in .
+     - Next debug checklist: After the  is fixed and approved by the user, ask them to check the timer sound and the timing menu on the workout preview screen.
+     - Why fix this issue and what will be achieved with the fix?: This closes out critical bug reports from the previous session.
+     - Status:  NOT STARTED
+     - Is recurring issue? N
+     - Should Test frontend/backend/both after fix?: frontend
+     - Blocked on other issue: Issue 1:  is visually and functionally broken
+  - Issue 3: 
      - Description: env: load .env
 env: export EXPO_TUNNEL_SUBDOMAIN EXPO_PACKAGER_HOSTNAME EXPO_PUBLIC_BACKEND_URL EXPO_USE_FAST_RESOLVER METRO_CACHE_ROOT
 yarn run v1.22.22
 $ /app/frontend/node_modules/.bin/eslint /app/frontend/src /app/frontend/app --fix=false --cache=true --cache-location=/app/frontend/.expo/cache/eslint/
-
-/app/frontend/app/(tabs)/community.tsx
-    2:73  warning  'Image' is defined but never used                                                                                @typescript-eslint/no-unused-vars
-    6:10  warning  'useSafeAreaInsets' is defined but never used                                                                    @typescript-eslint/no-unused-vars
-  117:39  warning  React Hook useEffect has a missing dependency: 'fetchFeed'. Either include it or remove the dependency array     react-hooks/exhaustive-deps
-  238:6   warning  React Hook useEffect has a missing dependency: 'fetchFriends'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-  323:16  warning  'err' is defined but never used                                                                                  @typescript-eslint/no-unused-vars
-  400:18  warning  'e' is defined but never used                                                                                    @typescript-eslint/no-unused-vars
-
-/app/frontend/app/(tabs)/index.tsx
-   31:9   warning  'width' is assigned a value but never used                                                                                                              @typescript-eslint/no-unused-vars
-  140:6   warning  React Hook useEffect has missing dependencies: 'checkTutorial', 'loadEquipment', and 'loadHistory'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-  153:14  warning  'e' is defined but never used                                                                                                                           @typescript-eslint/no-unused-vars
-
-/app/frontend/app/(tabs)/notebook.tsx
-   23:40   warning  React Hook useEffect has a missing dependency: 'loadNotebook'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-   31:6    warning  React Hook useEffect has a missing dependency: 'selectedLift'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-  182:90   error    `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                  react/no-unescaped-entities
-  182:102  error    `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                  react/no-unescaped-entities
-
-/app/frontend/app/(tabs)/profile.tsx
-   97:9   warning  'insets' is assigned a value but never used                                                                     @typescript-eslint/no-unused-vars
-  109:11  warning  'startTutorial' is assigned a value but never used                                                              @typescript-eslint/no-unused-vars
-  159:9   warning  'toggleSystem' is assigned a value but never used                                                               @typescript-eslint/no-unused-vars
-  187:6   warning  React Hook useEffect has a missing dependency: 'loadProfile'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-  276:9   warning  'handleClearProfile' is assigned a value but never used                                                         @typescript-eslint/no-unused-vars
-
-/app/frontend/app/(tabs)/spotify.tsx
-   81:39  warning  React Hook useEffect has a missing dependency: 'checkStatus'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-  125:14  warning  'e' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
-  149:14  warning  'e' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
-  175:16  warning  'e' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
-
-/app/frontend/app/_layout.tsx
-  28:6  warning  React Hook useEffect has a missing dependency: 'loadTheme'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/active-workout.tsx
-    1:38  warning  'useCallback' is defined but never used                                                                                                                                   @typescript-eslint/no-unused-vars
-   22:9   warning  'width' is assigned a value but never used                                                                                                                                @typescript-eslint/no-unused-vars
-   52:11  warning  'profile' is assigned a value but never used                                                                                                                              @typescript-eslint/no-unused-vars
-   93:6   warning  React Hook useEffect has missing dependencies: 'API', 'getToken', and 'loadProfile'. Either include them or remove the dependency array                                   react-hooks/exhaustive-deps
-  110:6   warning  React Hook useEffect has missing dependencies: 'API' and 'getToken'. Either include them or remove the dependency array                                                   react-hooks/exhaustive-deps
-  156:6   warning  React Hook useEffect has a missing dependency: 'getToken'. Either include it or remove the dependency array                                                               react-hooks/exhaustive-deps
-  183:11  warning  'exercises' is assigned a value but never used                                                                                                                            @typescript-eslint/no-unused-vars
-  214:6   warning  React Hook useEffect has missing dependencies: 'getMotivationalPrompt', 'lastMessageTime', and 'motivationalMessage'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-  222:9   warning  'totalExercisesInPhase' is assigned a value but never used                                                                                                                @typescript-eslint/no-unused-vars
-
-/app/frontend/app/auth/login.tsx
-  8:7  warning  'API_URL' is assigned a value but never used  @typescript-eslint/no-unused-vars
-
-/app/frontend/app/auth/signup.tsx
-  8:7  warning  'API_URL' is assigned a value but never used  @typescript-eslint/no-unused-vars
-
-/app/frontend/app/badges.tsx
-  57:10  warning  'stats' is assigned a value but never used                                                                                 @typescript-eslint/no-unused-vars
-  83:6   warning  React Hook useCallback has missing dependencies: 'API' and 'getToken'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/calendar.tsx
-  33:6  warning  React Hook useEffect has missing dependencies: 'currentMonth' and 'todayString'. Either include them or remove the dependency array    react-hooks/exhaustive-deps
-  87:6  warning  React Hook useEffect has missing dependencies: 'isCurrentWeek' and 'selectedDate'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/day-exercises.tsx
-  28:41  warning  'updateDayPlan' is assigned a value but never used                                                                                                                                          @typescript-eslint/no-unused-vars
-  35:9   warning  The 'exercises' conditional could make the dependencies of useMemo Hook (at line 48) change on every render. To fix this, wrap the initialization of 'exercises' in its own useMemo() Hook  react-hooks/exhaustive-deps
-
-/app/frontend/app/equipment.tsx
-  24:36  warning  React Hook useEffect has a missing dependency: 'loadData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/history.tsx
-  14:45  warning  'MuscleGroup' is defined but never used                                                                         @typescript-eslint/no-unused-vars
-  41:6   warning  React Hook useEffect has a missing dependency: 'loadHistory'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/leaderboard.tsx
-  28:44  warning  React Hook useEffect has a missing dependency: 'fetchLeaderboard'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/legal/terms.tsx
-  2:64  warning  'Linking' is defined but never used          @typescript-eslint/no-unused-vars
-  8:9   warning  'insets' is assigned a value but never used  @typescript-eslint/no-unused-vars
-
-/app/frontend/app/meal-plan.tsx
-  17:7   warning  'CHART_WIDTH' is assigned a value but never used                                                                  @typescript-eslint/no-unused-vars
-  19:7   warning  'DAY_NAMES' is assigned a value but never used                                                                    @typescript-eslint/no-unused-vars
-  63:41  warning  'getDayMacros' is assigned a value but never used                                                                 @typescript-eslint/no-unused-vars
-  68:6   warning  React Hook useEffect has a missing dependency: 'loadProfile'. Either include it or remove the dependency array    react-hooks/exhaustive-deps
-  76:6   warning  React Hook useMemo has a missing dependency: 'getWeeklyMacros'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/planner.tsx
-   2:115  warning  'Alert' is defined but never used                                                                                          @typescript-eslint/no-unused-vars
-  58:6    warning  React Hook useCallback has missing dependencies: 'API' and 'getToken'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/progress.tsx
-  33:11  warning  'profile' is assigned a value but never used                                                                                              @typescript-eslint/no-unused-vars
-  39:6   warning  React Hook useEffect has missing dependencies: 'loadHistory' and 'loadWeightHistory'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-  91:6   warning  React Hook useMemo has a missing dependency: 'getCaloriesBurned'. Either include it or remove the dependency array                        react-hooks/exhaustive-deps
-
-/app/frontend/app/subscription.tsx
-   9:9   warning  'width' is assigned a value but never used  @typescript-eslint/no-unused-vars
-  40:11  warning  'user' is assigned a value but never used   @typescript-eslint/no-unused-vars
-
-/app/frontend/app/weekly-planner.tsx
-   16:30  warning  'DayPlan' is defined but never used                                                                                               @typescript-eslint/no-unused-vars
-   62:5   warning  'getDayMacros' is assigned a value but never used                                                                                 @typescript-eslint/no-unused-vars
-   85:6   warning  React Hook useEffect has missing dependencies: 'loadPlans' and 'loadProfile'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-  179:51  warning  A `require()` style import is forbidden                                                                                           @typescript-eslint/no-require-imports
-  379:40  warning  A `require()` style import is forbidden                                                                                           @typescript-eslint/no-require-imports
-  422:9   warning  'toggleFocusArea' is assigned a value but never used                                                                              @typescript-eslint/no-unused-vars
-
-/app/frontend/app/workout-complete.tsx
-   21:9  warning  'width' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
-  145:6  warning  React Hook useEffect has missing dependencies: 'coinCountAnim', 'confettiAnim', 'currentWorkout', 'fadeAnim', 'fetchUser', 'getToken', 'profile.age', 'profile.gender', 'profile.weight', 'scaleAnim', 'selectedDuration', 'selectedIntensity', 'selectedMuscleGroups.length', 'selectedWorkoutType', 'totalWeightVolume', and 'user'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/app/workout-preview.tsx
-  37:5  warning  'resetWorkout' is assigned a value but never used                                                               @typescript-eslint/no-unused-vars
-  56:6  warning  React Hook useEffect has a missing dependency: 'loadProfile'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/src/components/BodyPartQuickSelect.tsx
-  1:17  warning  'useState' is defined but never used     @typescript-eslint/no-unused-vars
-  5:37  warning  'MuscleGroup' is defined but never used  @typescript-eslint/no-unused-vars
-
-/app/frontend/src/components/ExerciseCard.tsx
-  19:9  warning  'width' is assigned a value but never used  @typescript-eslint/no-unused-vars
-  72:9  warning  'icon' is assigned a value but never used   @typescript-eslint/no-unused-vars
-
-/app/frontend/src/components/ShareWorkoutModal.tsx
-  110:6  warning  React Hook React.useEffect has a missing dependency: 'suggestedTags'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/src/components/StickFigure.tsx
-  2:10  warning  'View' is defined but never used      @typescript-eslint/no-unused-vars
-  4:10  warning  'Exercise' is defined but never used  @typescript-eslint/no-unused-vars
-
-/app/frontend/src/components/Timer.tsx
-   1:36  warning  'useState' is defined but never used                                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
-  39:6   warning  React Hook useEffect has missing dependencies: 'onComplete' and 'onTimeUpdate'. Either include them or remove the dependency array. If 'onTimeUpdate' changes too often, find the parent component that defines it and wrap that definition in useCallback  react-hooks/exhaustive-deps
-  48:6   warning  React Hook useEffect has missing dependencies: 'isPaused' and 'pulseAnim'. Either include them or remove the dependency array                                                                                                                               react-hooks/exhaustive-deps
-  58:6   warning  React Hook useEffect has a missing dependency: 'progressAnim'. Either include it or remove the dependency array                                                                                                                                             react-hooks/exhaustive-deps
-  68:9   warning  'strokeDashoffset' is assigned a value but never used                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
-
-/app/frontend/src/components/TodaysWorkoutCard.tsx
-  54:33  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
-
-/app/frontend/src/context/AuthContext.tsx
-    6:7  warning  'API_URL' is assigned a value but never used                                                                  @typescript-eslint/no-unused-vars
-  114:6  warning  React Hook useEffect has a missing dependency: 'fetchUser'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-
-/app/frontend/src/store/weeklyPlanStore.ts
-  286:26  warning  'focusAreas' is assigned a value but never used       @typescript-eslint/no-unused-vars
-  286:88  warning  'goal' is assigned a value but never used             @typescript-eslint/no-unused-vars
-  561:13  warning  'remindersStatus' is assigned a value but never used  @typescript-eslint/no-unused-vars
-
-/app/frontend/src/store/workoutStore.ts
-  11:3  warning  'getExercisesByMuscleGroup' is defined but never used  @typescript-eslint/no-unused-vars
-  12:3  warning  'getExercisesByCategory' is defined but never used     @typescript-eslint/no-unused-vars
-
-✖ 88 problems (2 errors, 86 warnings)
-
 info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command. produces React hook has missing dependency warnings.
      - Attempted fixes: None.
      - Next debug checklist: Run env: load .env
@@ -338,6 +191,9 @@ $ /app/frontend/node_modules/.bin/eslint /app/frontend/src /app/frontend/app --f
   37:5  warning  'resetWorkout' is assigned a value but never used                                                               @typescript-eslint/no-unused-vars
   56:6  warning  React Hook useEffect has a missing dependency: 'loadProfile'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
 
+/app/frontend/src/components/BodyMap.tsx
+  2:59  warning  'Platform' is defined but never used  @typescript-eslint/no-unused-vars
+
 /app/frontend/src/components/BodyPartQuickSelect.tsx
   1:17  warning  'useState' is defined but never used     @typescript-eslint/no-unused-vars
   5:37  warning  'MuscleGroup' is defined but never used  @typescript-eslint/no-unused-vars
@@ -376,7 +232,7 @@ $ /app/frontend/node_modules/.bin/eslint /app/frontend/src /app/frontend/app --f
   11:3  warning  'getExercisesByMuscleGroup' is defined but never used  @typescript-eslint/no-unused-vars
   12:3  warning  'getExercisesByCategory' is defined but never used     @typescript-eslint/no-unused-vars
 
-✖ 88 problems (2 errors, 86 warnings)
+✖ 89 problems (2 errors, 87 warnings)
 
 info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command. and add the suggested variables to the dependency arrays of the identified hooks.
      - Why fix this issue and what will be achieved with the fix?: Improves code quality and prevents potential bugs related to stale state.
@@ -384,7 +240,7 @@ info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this comm
      - Is recurring issue? Y
      - Should Test frontend/backend/both after fix?: none
      - Blocked on other issue: No.
-  - Issue 3: 
+  - Issue 4: 
      - Description: An intermittent Web server returned an unknown error was mentioned in previous handoffs but has not been investigated.
      - Attempted fixes: None.
      - Next debug checklist: Review FastAPI endpoint error handling to ensure all routes return structured JSON error responses.
@@ -395,40 +251,35 @@ info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this comm
      - Blocked on other issue: No.
 
 **In progress Task List**:
--   Task 1:  Verify Recent UI/UX Fixes (P0)
-    -   Where to resume: Ask the user to test the app again, specifically checking the timer sound and the interactivity of the workout timing menu.
-    -   What will be achieved with this?: Confirms that the last set of critical bug fixes were successful.
-    -   Status: IN PROGRESS
-    -   Should Test frontend/backend/both after fix?: frontend
-    -   Blocked on something: User feedback.
+- Task 1:  Fix the  Component (P0)
+   - Where to resume: . The current implementation uses an  with SVG path overlays.
+   - What will be achieved with this?: A visually appealing and functional interactive body map on the home screen that meets the user's explicit aesthetic and functional requirements.
+   - Status:  IN PROGRESS
+   - Should Test frontend/backend/both after fix?: frontend
+   - Blocked on something: Needs pixel-perfect alignment of SVG overlays with the background image and a reliable web-compatible toggle solution.
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks:**
+    -   **Verify Original Fixes (P1):** Once the BodyMap is approved, confirm the timer audio and timing menu fixes with the user.
     -   **Real Subscription/Monetization (P1):** Replace the mocked subscription logic with a real payment provider.
 -   **Future Tasks:**
     -   **ESLint Hook Dependency Cleanup (P2):** Address all remaining linting warnings.
     -   **Investigate Backend Error (P2):** Investigate and fix the intermittent Web server returned an unknown error.
 
 **Completed work in this session**
-- **Feature: Interactive Workout Pre-Configuration:**
-    - Implemented an interactive Timing Structure section on  to allow users to set global work, rest, and set rest durations.
-    - Added inputs on  for users to override reps, weight, or duration for individual exercises before starting a workout.
-    - These override values now correctly pre-populate the fields in the  screen.
-- **Feature: In-Workout Spotify Control:** The workout pause button in  now also pauses and resumes Spotify playback if it is active.
-- **Feature: Calorie Calculation Enhancement:** The backend calorie calculation in  now accepts a  and adds a calorie bonus, providing more accurate feedback for strength training.
-- **Bugfix: Removed Unwanted Timer Audio:** Removed terrifying screaming audio from the  component.
-- **Bugfix: UI/UX Fixes for Workout Screens:**
-    - Fixed an issue where the weight input field was incorrectly displayed for bodyweight exercises.
-    - Fixed a bug where changing the work timer during a workout didn't update the currently running countdown.
-    - Fixed an issue where the Log Set modal inputs were not focusable by auto-pausing the workout timer.
-    - Redesigned the Timing Structure UI to a row-based layout to fix rendering and interactivity issues on mobile.
+- **Refactor:  Switched to Static Images:**
+  - The  component was rewritten to use user-provided static images (, ) instead of procedurally drawn SVGs.
+- **Feature: Gender-Specific Body Map:**
+  - Logic was added to  to read the  from  and display the corresponding male or female character image.
+- **Asset Management:**
+  - Downloaded and saved character images to .
 
 **Earlier issues found/mentioned but not fixed**
    - Issue 1: ESLint configuration still has React hook has missing dependency warnings.
    - Issue 2: The root cause of the intermittent Web server returned an unknown error was never investigated.
 
 **Known issue recurrence from previous fork**
-  - Issue recurrence in previous fork: Web server returned an unknown error.
+  - Issue recurrence in previous fork: The Web server returned an unknown error has been carried over. The 's front/back toggle button became a major recurring issue within *this* session, failing repeatedly during testing.
   - Recurrence count: 3+
   - Status: NOT STARTED
 
@@ -437,69 +288,61 @@ info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this comm
 
 **Key Technical Concepts**
 -   **Frontend:** React Native, Expo, , Zustand, .
--   **Backend:** Python, FastAPI, MongoDB.
--   **Authentication:** JWT for app auth, OAuth 2.0 for Spotify integration.
--   **State Management:** Zustand for global state.
+-   **Core Technique:** The current approach involves overlaying interactive, transparent   components on top of a static  component to simulate interactive areas on an image.
+-   **State Management:** Zustand () is used to get the user's gender to conditionally render the correct body map image.
 
 **key DB schema**
-  - **users**: Contains  flag (mocked).
-  - **posts**: Stores , including .
+- No changes made to DB schema in this session.
 
 **changes in tech stack**
-  - No changes.
+- No changes.
 
 **All files of reference**
--   : **Critical File.** Contains the redesigned interactive timing structure that needs user verification.
--   : **Critical File.** The audio was removed from here; needs user verification.
--   : Contains the logic for in-workout edits and Spotify controls.
--   : Contains all the new state logic for workout timings and exercise overrides.
--   : Contains the updated calorie calculation endpoint.
+-   : **Critical File.** This is where the entire implementation exists. The  constant contains the SVG paths that need to be perfectly aligned with the background image.
+-   : The user-provided image for the male character.
+-   : The user-provided image for the female character.
+-   : Used to get the user's gender for conditional rendering.
 
 **Areas that need refactoring**:
-- The ESLint warnings across multiple files should be addressed to improve code hygiene.
+- The SVG overlay approach in  is fragile and requires manual, pixel-perfect path definitions. If this proves too difficult, a different approach (like using a second image for the lit up state and toggling visibility) might be necessary.
+- The front/back view toggle needs a robust, cross-platform solution.
 
 **key api endpoints**
-- : Now accepts an optional  in the request body to adjust calorie calculations.
+- No changes made to API endpoints in this session.
 
 **Critical Info for New Agent**
--   **PRIORITY #1: USER VERIFICATION.** You MUST start by confirming with the user if the last two fixes are working: (1) Is the screaming sound gone from the timer? (2) Is the Timing Structure menu on the workout preview screen now visible and interactive?
--   **Bundler Restarted:** The previous agent restarted the Metro bundler to force a clean build. This was done to resolve the UI not updating on the user's device. When you ask the user to test, remind them to ensure their app has fully reloaded to get the new version.
--   **Iterative Feedback Loop:** The user is providing very specific, iterative feedback on the UI. Be prepared to make small, targeted changes based on their next message after they test the latest fixes. Do not move on to other tasks until the user is satisfied with the current screen's functionality.
+-   **User Is Frustrated:** The user has provided feedback multiple times, expressing frustration that the agent is not achieving their specific visual goal. The phrases broken shitty segmented line art human and really fucked up indicate a high level of dissatisfaction.
+-   **MUST NOT USE OLD SVGs:** Do not attempt to reuse or slightly modify the old  SVG code. The task is to make the user-provided *images* interactive. Your main task is to create an accurate overlay system for the existing images.
+-   **Pixel-Perfect Alignment is Key:** The user's main complaint is the mismatch between the interactive areas and the underlying image. The next attempt must focus on accurately mapping the clickable/highlightable zones to the muscles on the character illustrations.
+-   **Toggle is a Known Blocker:** The front/back view toggle has been a persistent technical failure on the web. Do not assume the current implementation works. It needs to be tested and potentially re-engineered.
+-   **Forget the Old Plan:** Do not ask the user about the timer sound or workout menu. Your entire focus must be on delivering a  that the user approves of. Only after that should you return to the backlog.
 
 **documents and test reports created in this job**
-  - /app/test_reports/iteration_6.json
-  - /app/memory/PRD.md
+  - None.
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**: A screaming sound plays during the timer, and I still can't edit the work/rest timers in the timing structure menu. (PENDING - Fixes implemented, verification needed)
-2.  **User**: The timing structure menu isn't interactive. I also need to adjust duration for time-based exercises and set a global work/rest timer. (PARTIALLY RESOLVED - UI implemented, verification needed)
-3.  **User**: The menu to change weight/reps/etc should be in the workout preview, and exercises should be a dropdown. (RESOLVED - Implemented)
-4.  **User**: Weight field shows for bodyweight exercises, work time  doesn't update the countdown, and Log Set inputs are broken. (RESOLVED - Fixes implemented)
-5.  **User**: The pre-workout rep/weight setting isn't working properly. (RESOLVED - Fixes implemented)
-6.  **User**: Setting reps/weight should be on the workout summary page *before* the workout, and the pause button should also pause Spotify. (RESOLVED - Implemented)
-7.  **User**: Okay. (General ack)
-8.  **User**: The UI is obscured, and I want to change reps/weight/timer during the workout. (RESOLVED - Implemented)
-9.  **User**: Move Spotify to its own tab. (RESOLVED - Implemented)
-10. **User**: The tutorial system is lackluster. (RESOLVED - Implemented)
+1.  **User:** The version in the app is really fucked up, you added an overlay onto the image. I need you to accurately make the muscle groups on the image I provided light up. (PENDING)
+2.  **User:** use this file instead (provides an image). (RESOLVED - Agent downloaded and attempted to use it).
+3.  **User:** use these characters as the body map for male and female (provides two character images). (RESOLVED - Agent switched to using these images).
+4.  **User:** you said this but I still see the same old body in the app, I sent you images of characters that I wanted you to use. (RESOLVED - Agent's previous change didn't render, was forced to re-implement).
+5.  **User:** the body map still looks like a broken shitty segmented line art human, I want it to look more realistic, and show a different body based on the male/female profile. (RESOLVED - Agent switched from SVGs to images and added gender logic).
+6.  **User:** I don't need you to do any of that, I need you to refactor the body representation... to be more realistic but somewhat cartoony like the screenshot provided. (This was the initial message that pivoted the entire session's work).
 
 **Project Health Check:**
--   **Broken**: No. The application is stable, but the latest UI fixes on  are pending user verification.
--   **Mocked**: Subscription/Monetization is mocked via an  flag and a debug API endpoint.
+-   **Broken**: Yes. The central UI component on the application's main screen, , is not functioning according to the user's explicit and repeated requirements.
+-   **Mocked**: Subscription/Monetization is still mocked.
 
 **3rd Party Integrations**
--   **Spotify:** Authentication, search-based recommendations, and smart playback controls (in-app vs. deep-link, pause/resume from workout). Requires a User-provided API Key.
+-   **Spotify:** Authentication and playback controls. No changes in this session.
 
 **Testing status**
-  - Testing agent used after significant changes: YES
+  - Testing agent used after significant changes: YES (but repeatedly failed on the toggle).
   - Troubleshoot agent used after agent stuck in loop: NO
   - Test files created: []
-  - Known regressions: None.
+  - Known regressions: The  front/back toggle functionality is broken on web, which is a regression from a previously working (though visually different) component.
 
 **Credentials to test flow:**
--   **Spotify Client ID:** 
--   **Spotify Client Secret:** 
--   App users can be created via the in-app Signup screen.
+-   N/A for the current task.
 
 **What agent forgot to execute**
--   The agent has consistently deferred fixing ESLint missing dependency warnings.
--   The agent has not investigated the root cause of the intermittent Web server returned an unknown error.</analysis>
+-   The agent never went back to the original task of getting user verification for the timer sound and workout menu fixes. It was completely side-tracked by the user's new, high-priority request.</analysis>
