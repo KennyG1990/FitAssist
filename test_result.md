@@ -300,6 +300,9 @@ frontend:
       - working: false
         agent: "testing"
         comment: "CRITICAL FAILURE: Toggle button completely non-functional in web version. React Native Web compatibility issue prevents TouchableOpacity and conditional SVG groups from rendering. SVG renders correctly (4796 chars HTML) but NO front-view/back-view testID elements, NO toggle button text ('View Back'/'View Front'), NO repeat icon found in DOM. Container HTML (6249 chars) missing all toggle elements. Users cannot switch between front/back body views. Requires web-compatible implementation or react-native-svg web-specific rendering solution."
+      - working: false
+        agent: "testing"
+        comment: "CONFIRMED CRITICAL ISSUE: Comprehensive testing confirms Body Map toggle button with testID='toggle-view-btn' is completely missing from DOM. Analysis shows: ✅ SVG renders correctly (4854 chars, 28 path elements) ✅ Body Map positioned correctly in Target Muscles section ❌ ZERO occurrences of: toggle-view-btn, View Back, View Front, repeat icon, Pressable, TouchableOpacity, front-view, back-view, data-testid, button elements ❌ React Native Web is NOT rendering the Pressable component or conditional SVG groups (front-view/back-view) ❌ Only legend elements render after SVG (Fresh, Ready, Moderate, Rest) ROOT CAUSE: React Native Web compatibility failure with react-native-svg conditional rendering and Pressable components. The {view === 'front' ? <G id='front-view'>... : <G id='back-view'>...} logic and Pressable button are not transpiling to web-compatible HTML. IMPACT: Users cannot toggle between front/back body views - complete UX failure for body part selection."
 
 metadata:
   created_by: "main_agent"
