@@ -146,8 +146,8 @@ export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: B
         {/* Pixel-perfect muscle highlight overlays — two layers per muscle (fill + crisp outline) */}
         {Object.entries(maskStates).map(([maskFile, { isSelected, isWorked }]) => {
           // Selected = blue; worked = red-orange
-          const fillColor  = isSelected ? 'rgba(30,140,255,0.15)'   : 'rgba(210,35,35,0.30)';
-          const lineColor  = isSelected ? 'rgba(60,180,255,1)'      : 'rgba(255,100,40,1)';
+          const fillColor  = isSelected ? 'rgba(30,130,255,0.42)'   : 'rgba(210,35,35,0.40)';
+          const lineColor  = isSelected ? 'rgba(80,200,255,1)'      : 'rgba(255,120,50,1)';
 
           const fillUrl    = `${MASKS_BASE}${maskFile}_fill.png`;
           const outlineUrl = `${MASKS_BASE}${maskFile}_outline.png`;
