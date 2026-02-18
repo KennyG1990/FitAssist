@@ -43,13 +43,18 @@ export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays
 // Base image URIs (web)
 const FEMALE_FRONT_URI = '/assets/assets/images/body_female_front.png';
 const FEMALE_BACK_URI = '/assets/assets/images/body_female_back.png';
+const MALE_FRONT_URI = '/assets/assets/images/body_male_front.png';
+const MALE_BACK_URI = '/assets/assets/images/body_male_back.png';
 
 // Native requires
 const FEMALE_FRONT_REQUIRE = require('../../assets/images/body_female_front.png');
 const FEMALE_BACK_REQUIRE = require('../../assets/images/body_female_back.png');
+const MALE_FRONT_REQUIRE = require('../../assets/images/body_male_front.png');
+const MALE_BACK_REQUIRE = require('../../assets/images/body_male_back.png');
 
 // Base URL for muscle mask PNGs (web only)
-const MASKS_BASE = '/assets/assets/images/muscles/';
+const FEMALE_MASKS_BASE = '/assets/assets/images/muscles/';
+const MALE_MASKS_BASE = '/assets/assets/images/muscles/male/';
 
 const MAP_SIZE = 280;
 
