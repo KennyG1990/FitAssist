@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Image } from 'expo-image';
 import { MuscleGroup } from '../data/exerciseDatabase';
 import { Ionicons } from '@expo/vector-icons';
 import { useProfileStore } from '../store/profileStore';
@@ -40,20 +41,16 @@ export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays
 }
 
 // Character images — keyed by gender + view
-// Use uri for web compatibility with large RGBA images
-import { Platform } from 'react-native';
-
-const femaleFront = Platform.OS === 'web'
-  ? { uri: '/assets/assets/images/body_female_front.png' }
-  : require('../../assets/images/body_female_front.png');
-
-const femaleBack = Platform.OS === 'web'
-  ? { uri: '/assets/assets/images/body_female_back.png' }
-  : require('../../assets/images/body_female_back.png');
-
 const CHAR_IMAGES = {
-  female: { front: femaleFront, back: femaleBack },
-  male: { front: femaleFront, back: femaleBack },
+  female: {
+    front: require('../../assets/images/body_female_front.png'),
+    back: require('../../assets/images/body_female_back.png'),
+  },
+  male: {
+    // Using female images as placeholder until male images are provided
+    front: require('../../assets/images/body_female_front.png'),
+    back: require('../../assets/images/body_female_back.png'),
+  },
 };
 
 export default function BodyMap({ muscleRecovery: _muscleRecovery }: BodyMapProps) {
@@ -69,7 +66,8 @@ export default function BodyMap({ muscleRecovery: _muscleRecovery }: BodyMapProp
         <Image
           source={charImage}
           style={styles.bodyImage}
-          resizeMode="contain"
+          contentFit="contain"
+          transition={300}
         />
       </View>
 
@@ -94,14 +92,14 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   mapWrapper: {
-    width: 300,
-    height: 300,
+    width: 320,
+    height: 320,
     justifyContent: 'center',
     alignItems: 'center',
   },
   bodyImage: {
-    width: '100%',
-    height: '100%',
+    width: 320,
+    height: 320,
   },
   toggleButton: {
     flexDirection: 'row',
