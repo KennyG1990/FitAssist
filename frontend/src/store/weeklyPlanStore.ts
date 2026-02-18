@@ -583,11 +583,8 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
     try {
       // Request permissions
       const { status } = await Calendar.requestCalendarPermissionsAsync();
-      const remindersStatus = await Calendar.requestRemindersPermissionsAsync();
-      
-      if (status !== 'granted') {
-        return false;
-      }
+      if (status !== 'granted') return false;
+      await Calendar.requestRemindersPermissionsAsync();
 
       // Get or create calendar
       let calendars = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
@@ -597,29 +594,16 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
         const defaultCalendar = calendars.find((c) => c.allowsModifications);
         calendarId = defaultCalendar?.id || calendars[0]?.id;
       } else {
-        // Android
-        // 1. Try to find existing app calendar
-        const fitAssistCalendar = calendars.find((c) => c.title === 'FitAssist Workouts' && c.accessLevel === Calendar.CalendarAccessLevel.OWNER);
-        
+        const fitAssistCalendar = calendars.find(
+          (c) => c.title === 'FitAssist Workouts' && c.accessLevel === Calendar.CalendarAccessLevel.OWNER
+        );
         if (fitAssistCalendar) {
           calendarId = fitAssistCalendar.id;
         } else {
-          // 2. Create new calendar
-          // Find a valid source (account) to attach the calendar to
-          let defaultSource = calendars.find(c => c.source.name === 'Gmail' || c.source.type === 'com.google')?.source;
-          
-          if (!defaultSource) {
-             // Fallback to any available source if no Google one found
-             defaultSource = calendars.find(c => c.accessLevel === Calendar.CalendarAccessLevel.OWNER)?.source || calendars[0]?.source;
-          }
-
-          if (!defaultSource) {
-            console.error('No calendar source found');
-            // Last ditch effort: try to use the device's default calendar ID directly if we can't create one
-            // But we can't get "default" ID easily.
-            return false;
-          }
-
+          let defaultSource = calendars.find((c) => c.source.name === 'Gmail' || c.source.type === 'com.google')?.source
+            || calendars.find((c) => c.accessLevel === Calendar.CalendarAccessLevel.OWNER)?.source
+            || calendars[0]?.source;
+          if (!defaultSource) return false;
           try {
             calendarId = await Calendar.createCalendarAsync({
               title: 'FitAssist Workouts',
@@ -631,21 +615,19 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
               ownerAccount: 'personal',
               accessLevel: Calendar.CalendarAccessLevel.OWNER,
             });
-          } catch (createError) {
-            console.warn('Failed to create custom calendar, trying to use default existing one', createError);
-            // Fallback: Use the first writable calendar found
-            const writable = calendars.find(c => c.accessLevel === Calendar.CalendarAccessLevel.OWNER || c.accessLevel === Calendar.CalendarAccessLevel.EDITOR);
-            if (writable) {
-                calendarId = writable.id;
-            } else {
-                return false;
-            }
+          } catch {
+            const writable = calendars.find(
+              (c) => c.accessLevel === Calendar.CalendarAccessLevel.OWNER || c.accessLevel === Calendar.CalendarAccessLevel.EDITOR
+            );
+            if (!writable) return false;
+            calendarId = writable.id;
           }
         }
       }
 
-      // Create events for each workout day
       const weekStart = new Date(currentPlan.weekStartDate);
+      const updatedDays = [...currentPlan.days];
+      let exportedCount = 0;
 
       for (let dayIndex = 0; dayIndex < currentPlan.days.length; dayIndex++) {
         const day = currentPlan.days[dayIndex];
@@ -653,8 +635,7 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
 
         const eventDate = new Date(weekStart);
         eventDate.setDate(eventDate.getDate() + dayIndex);
-        eventDate.setHours(9, 0, 0, 0); // Default to 9 AM
-
+        eventDate.setHours(9, 0, 0, 0);
         const endDate = new Date(eventDate);
         endDate.setMinutes(endDate.getMinutes() + day.duration);
 
@@ -664,23 +645,147 @@ export const useWeeklyPlanStore = create<WeeklyPlanState>((set, get) => ({
           .join(', ');
 
         const workoutTypes = day.workoutTypes && day.workoutTypes.length > 1
-          ? day.workoutTypes.map(t => t.toUpperCase()).join(' + ')
+          ? day.workoutTypes.map((t) => t.toUpperCase()).join(' + ')
           : day.workoutType.toUpperCase();
 
-        await Calendar.createEventAsync(calendarId, {
-          title: `💪 ${workoutTypes} Workout`,
-          notes: `Muscles: ${muscleNames}\nDuration: ${day.duration} min\nIntensity: ${day.intensity}\n\nExercises:\n${day.exercises.map((e) => `• ${e.name}`).join('\n')}`,
-          startDate: eventDate,
-          endDate: endDate,
-          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          alarms: [{ relativeOffset: -30 }], // 30 min reminder
-        });
+        // Generate a unique task token for this day (reuse existing one if already exported)
+        const taskToken = day.fitAssistTaskId || `${currentPlan.id.slice(-6)}_d${dayIndex}_${Date.now()}`;
+        const tag = makeFitAssistTag(currentPlan.id, dayIndex, taskToken);
+
+        const notes = [
+          `Muscles: ${muscleNames}`,
+          `Duration: ${day.duration} min`,
+          `Intensity: ${day.intensity}`,
+          '',
+          'Exercises:',
+          ...day.exercises.map((e) => `• ${e.name}`),
+          '',
+          tag, // ← embedded FitAssist Task ID for calendar sync
+        ].join('\n');
+
+        try {
+          // If we already have an event ID, update it instead of creating a new one
+          if (day.calendarEventId) {
+            try {
+              await Calendar.updateEventAsync(day.calendarEventId, {
+                title: `💪 ${workoutTypes} Workout`,
+                notes,
+                startDate: eventDate,
+                endDate,
+                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+              });
+            } catch {
+              // Event was deleted externally — create fresh
+              const newId = await Calendar.createEventAsync(calendarId, {
+                title: `💪 ${workoutTypes} Workout`,
+                notes,
+                startDate: eventDate,
+                endDate,
+                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                alarms: [{ relativeOffset: -30 }],
+              });
+              updatedDays[dayIndex] = { ...updatedDays[dayIndex], calendarEventId: newId, fitAssistTaskId: taskToken };
+            }
+          } else {
+            const eventId = await Calendar.createEventAsync(calendarId, {
+              title: `💪 ${workoutTypes} Workout`,
+              notes,
+              startDate: eventDate,
+              endDate,
+              timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+              alarms: [{ relativeOffset: -30 }],
+            });
+            updatedDays[dayIndex] = { ...updatedDays[dayIndex], calendarEventId: eventId, fitAssistTaskId: taskToken };
+          }
+          exportedCount++;
+        } catch (err) {
+          console.error(`Failed to export day ${dayIndex}:`, err);
+        }
       }
 
-      return true;
+      // Persist the updated days (with calendarEventId + fitAssistTaskId) back to store and storage
+      const updatedPlan = { ...currentPlan, days: updatedDays };
+      set({ currentPlan: updatedPlan });
+      await AsyncStorage.setItem(CURRENT_PLAN_KEY, JSON.stringify(updatedPlan));
+      
+      // Also update in savedPlans if this plan was saved
+      const { savedPlans } = get();
+      const savedIdx = savedPlans.findIndex((p) => p.id === updatedPlan.id);
+      if (savedIdx >= 0) {
+        const newSaved = [...savedPlans];
+        newSaved[savedIdx] = updatedPlan;
+        await AsyncStorage.setItem(PLANS_KEY, JSON.stringify(newSaved));
+        set({ savedPlans: newSaved });
+      }
+
+      return exportedCount > 0;
     } catch (error) {
       console.error('Failed to export to calendar:', error);
       return false;
+    }
+  },
+
+  syncFromCalendar: async () => {
+    const { currentPlan } = get();
+    if (!currentPlan) return { synced: 0, total: 0 };
+
+    try {
+      const { status } = await Calendar.requestCalendarPermissionsAsync();
+      if (status !== 'granted') return { synced: 0, total: 0 };
+
+      // Determine date range: cover the full week of the current plan
+      const weekStart = new Date(currentPlan.weekStartDate);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekEnd.getDate() + 7);
+
+      // Fetch all calendars and events in the week range
+      const allCalendars = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
+      const calendarIds = allCalendars.map((c) => c.id);
+      const events = await Calendar.getEventsAsync(calendarIds, weekStart, weekEnd);
+
+      // Filter to ONLY FitAssist events by looking for our tag
+      const fitAssistEvents = events.filter(
+        (e) => e.notes && e.notes.includes(FITASSIST_TAG_PREFIX)
+      );
+
+      const workoutDays = currentPlan.days.filter((d) => !d.isRestDay);
+      const total = workoutDays.length;
+      let synced = 0;
+
+      const updatedDays = [...currentPlan.days];
+
+      for (const event of fitAssistEvents) {
+        const parsed = parseFitAssistTag(event.notes || '');
+        if (!parsed || parsed.planId !== currentPlan.id) continue;
+
+        const { dayIndex, token } = parsed;
+        if (dayIndex < 0 || dayIndex >= updatedDays.length) continue;
+
+        const day = updatedDays[dayIndex];
+        if (day.isRestDay) continue;
+
+        // Sync completion status: if the event's endDate is in the past, mark day as completed
+        const now = new Date();
+        const eventEnd = new Date(event.endDate as unknown as string);
+        const isComplete = eventEnd < now;
+
+        updatedDays[dayIndex] = {
+          ...day,
+          calendarEventId: event.id,
+          fitAssistTaskId: token,
+          isCompleted: day.isCompleted || isComplete,
+        };
+        synced++;
+      }
+
+      const updatedPlan = { ...currentPlan, days: updatedDays };
+      set({ currentPlan: updatedPlan });
+      await AsyncStorage.setItem(CURRENT_PLAN_KEY, JSON.stringify(updatedPlan));
+
+      return { synced, total };
+    } catch (error) {
+      console.error('syncFromCalendar error:', error);
+      return { synced: 0, total: 0 };
     }
   },
 
