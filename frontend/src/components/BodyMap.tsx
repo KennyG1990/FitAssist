@@ -28,8 +28,8 @@ const PALETTE = {
 };
 
 const CHAR_IMAGES = {
-  male: 'https://customer-assets.emergentagent.com/job_fitfusion-44/artifacts/yugxm43t_9b135b2a-1ec0-4800-8e4a-752ba2899df1.png',
-  female: 'https://customer-assets.emergentagent.com/job_fitfusion-44/artifacts/c266c7oi_ChatGPT%20Image%20Feb%2017%2C%202026%2C%2008_38_17%20PM.png'
+  male: require('../../assets/images/body_male.png'),
+  female: require('../../assets/images/body_female.png')
 };
 
 function getMuscleStyle(daysSince: number) {
@@ -191,7 +191,7 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
         
         {/* Layer 1: Character Image */}
         <Image 
-          source={{ uri: charImage }}
+          source={charImage}
           style={styles.bodyImage}
           resizeMode="contain"
         />
