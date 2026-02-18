@@ -278,7 +278,9 @@ export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: B
   };
 
   // Native map — uses tintColor on pre-required mask PNGs for pixel-perfect highlights
-  // tintColor colorises the WHITE pixels in each mask to the desired highlight color
+  // Masks are 256x384 (2:3 ratio matching character art).
+  // Character + masks both use resizeMode="contain" in the same square container
+  // → they align perfectly since they share the same aspect ratio.
   const renderNativeMap = () => {
     const baseSource = isMale
       ? (isFront ? MALE_FRONT_REQUIRE : MALE_BACK_REQUIRE)
@@ -310,14 +312,12 @@ export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: B
 
           return (
             <View key={maskFile} style={{ position: 'absolute', width: MAP_SIZE, height: MAP_SIZE }}>
-              {/* fill layer */}
               <Image
                 source={masks.fill}
                 style={{ position: 'absolute', width: MAP_SIZE, height: MAP_SIZE, tintColor: fillColor }}
                 resizeMode="contain"
                 fadeDuration={0}
               />
-              {/* crisp outline ring */}
               <Image
                 source={masks.outline}
                 style={{ position: 'absolute', width: MAP_SIZE, height: MAP_SIZE, tintColor: outlineColor }}
