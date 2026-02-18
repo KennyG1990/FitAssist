@@ -82,6 +82,7 @@ export default function WeeklyPlanner() {
   useEffect(() => {
     loadProfile();
     loadPlans();
+    loadCurrentPlan();
   }, []);
 
   const handleMuscleGroupToggle = (dayIndex: number, muscle: MuscleGroup) => {
