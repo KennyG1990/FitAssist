@@ -15,6 +15,13 @@ interface BodyMapProps {
   muscleRecovery: Record<string, MuscleRecovery>;
 }
 
+export function getRecoveryStatus(daysSinceWorked: number): 'fresh' | 'recovered' | 'moderate' | 'heavy' {
+  if (daysSinceWorked < 0) return 'fresh';
+  if (daysSinceWorked === 0) return 'heavy';
+  if (daysSinceWorked <= 2) return 'moderate';
+  return 'recovered';
+}
+
 export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays: number): string {
   const suggestions: string[] = [];
   if (upperDays >= 0 && upperDays <= 1) suggestions.push('Upper body needs rest');
