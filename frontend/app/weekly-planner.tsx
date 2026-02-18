@@ -878,6 +878,11 @@ export default function WeeklyPlanner() {
                         <Ionicons name="checkmark-circle" size={16} color="#4ECDC4" />
                       </View>
                     )}
+                    {day.calendarEventId && !day.isRestDay && (
+                      <View style={styles.calendarBadge}>
+                        <Ionicons name="calendar" size={11} color="#FFE66D" />
+                      </View>
+                    )}
                   </TouchableOpacity>
                 );
               })}
