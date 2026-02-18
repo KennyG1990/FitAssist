@@ -786,6 +786,9 @@ export default function WeeklyPlanner() {
                 <TouchableOpacity style={styles.actionButton} onPress={handleExportCalendar}>
                   <Ionicons name="calendar-outline" size={20} color="#FFE66D" />
                 </TouchableOpacity>
+                <TouchableOpacity style={styles.actionButton} onPress={handleSyncCalendar}>
+                  <Ionicons name="sync-outline" size={20} color="#A8E6CF" />
+                </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.actionButton}
                   onPress={() => router.push('/meal-plan' as any)}
