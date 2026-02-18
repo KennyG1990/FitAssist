@@ -285,50 +285,47 @@ export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: B
       : (isFront ? FEMALE_FRONT_REQUIRE : FEMALE_BACK_REQUIRE);
 
     const maskRequires = isMale ? MALE_MASK_REQUIRES : FEMALE_MASK_REQUIRES;
-    const maskStates = buildMaskStates(view, selectedMuscleGroups, muscleRecovery);
+    const activeEntries = Object.entries(maskStates);
 
     return (
-      <View style={{ width: MAP_SIZE, height: MAP_SIZE }}>
+      <View
+        style={{ width: MAP_SIZE, height: MAP_SIZE }}
+        renderToHardwareTextureAndroid
+        shouldRasterizeIOS
+      >
         {/* Base character */}
         <Image
           source={baseSource}
           style={{ position: 'absolute', width: MAP_SIZE, height: MAP_SIZE }}
           resizeMode="contain"
+          fadeDuration={0}
         />
-        {/* Muscle highlight overlays via tintColor on mask PNGs */}
-        {Object.entries(maskStates).map(([maskFile, { isSelected, isWorked }]) => {
+        {/* Muscle highlight overlays — only rendered for active muscles */}
+        {activeEntries.map(([maskFile, { isSelected, isWorked }]) => {
           const masks = maskRequires[maskFile];
           if (!masks) return null;
 
-          const fillColor   = isSelected ? 'rgba(30,130,255,0.45)'  : 'rgba(210,35,35,0.42)';
+          const fillColor    = isSelected ? 'rgba(30,130,255,0.45)'  : 'rgba(210,35,35,0.42)';
           const outlineColor = isSelected ? 'rgb(80,200,255)'        : 'rgb(255,120,50)';
 
-          return [
-            /* semi-transparent fill layer */
-            <Image
-              key={`${maskFile}-fill`}
-              source={masks.fill}
-              style={{
-                position: 'absolute',
-                width: MAP_SIZE,
-                height: MAP_SIZE,
-                tintColor: fillColor,
-              }}
-              resizeMode="contain"
-            />,
-            /* crisp outline ring layer */
-            <Image
-              key={`${maskFile}-outline`}
-              source={masks.outline}
-              style={{
-                position: 'absolute',
-                width: MAP_SIZE,
-                height: MAP_SIZE,
-                tintColor: outlineColor,
-              }}
-              resizeMode="contain"
-            />,
-          ];
+          return (
+            <View key={maskFile} style={{ position: 'absolute', width: MAP_SIZE, height: MAP_SIZE }}>
+              {/* fill layer */}
+              <Image
+                source={masks.fill}
+                style={{ position: 'absolute', width: MAP_SIZE, height: MAP_SIZE, tintColor: fillColor }}
+                resizeMode="contain"
+                fadeDuration={0}
+              />
+              {/* crisp outline ring */}
+              <Image
+                source={masks.outline}
+                style={{ position: 'absolute', width: MAP_SIZE, height: MAP_SIZE, tintColor: outlineColor }}
+                resizeMode="contain"
+                fadeDuration={0}
+              />
+            </View>
+          );
         })}
       </View>
     );
