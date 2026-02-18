@@ -315,19 +315,17 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
         </Svg>
       </View>
 
-      {/* Toggle Button */}
-      <Pressable 
-        style={({ pressed }) => [
-          styles.toggleButton,
-          pressed && { opacity: 0.7 }
-        ]} 
-        onPress={() => setView(v => v === 'front' ? 'back' : 'front')}
-        testID="toggle-view-btn"
-        accessibilityRole="button"
-      >
-        <Ionicons name="repeat" size={20} color="#FFFFFF" />
-        <Text style={styles.toggleText}>{view === 'front' ? 'VIEW BACK' : 'VIEW FRONT'}</Text>
-      </Pressable>
+      {/* Toggle Button - Simplified for Web Compatibility */}
+      <View style={{ marginTop: 10, alignItems: 'center' }}>
+        <TouchableOpacity 
+          style={styles.toggleButton} 
+          onPress={() => setView(v => v === 'front' ? 'back' : 'front')}
+          testID="toggle-view-btn"
+          activeOpacity={0.7}
+        >
+          <Text style={styles.toggleText}>{view === 'front' ? 'VIEW BACK' : 'VIEW FRONT'}</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Legend */}
       <View style={styles.legend}>
