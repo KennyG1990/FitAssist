@@ -350,10 +350,37 @@ export default function WeeklyPlanner() {
   const handleExportCalendar = async () => {
     const success = await exportToCalendar();
     if (success) {
-      Alert.alert('Success', 'Workouts exported to your calendar!');
+      Alert.alert(
+        '📅 Exported!',
+        'Your workouts have been added to your calendar. Each event has a unique FitAssist ID so the app can sync only your workout events.',
+      );
     } else {
       Alert.alert('Error', 'Failed to export to calendar. Please check permissions.');
     }
+  };
+
+  const handleSyncCalendar = async () => {
+    Alert.alert(
+      '🔄 Sync from Calendar',
+      'The app will scan your calendar for FitAssist workout events (identified by their unique task ID) and sync any completion status back. It will NOT read any other calendar events.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Sync',
+          onPress: async () => {
+            const result = await syncFromCalendar();
+            if (result.total === 0) {
+              Alert.alert('No Workouts Found', 'No FitAssist workout events found in your calendar for this week. Try exporting first.');
+            } else {
+              Alert.alert(
+                '✅ Sync Complete',
+                `Synced ${result.synced} of ${result.total} workout events from your calendar.`,
+              );
+            }
+          },
+        },
+      ],
+    );
   };
 
   const handleDayPress = (dayIndex: number) => {
