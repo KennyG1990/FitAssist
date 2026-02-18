@@ -96,6 +96,28 @@ interface WeeklyPlanState {
 const PLANS_KEY = 'weekly_plans';
 const CURRENT_PLAN_KEY = 'current_plan';
 
+// Unique tag embedded in every calendar event created by FitAssist
+// Format: [FITASSIST:planId:dayIndex:uniqueToken]
+// This lets us identify and sync ONLY our events without reading the whole calendar
+const FITASSIST_TAG_PREFIX = '[FITASSIST:';
+const FITASSIST_TAG_SUFFIX = ']';
+
+function makeFitAssistTag(planId: string, dayIndex: number, token: string): string {
+  return `${FITASSIST_TAG_PREFIX}${planId}:${dayIndex}:${token}${FITASSIST_TAG_SUFFIX}`;
+}
+
+function parseFitAssistTag(notes: string): { planId: string; dayIndex: number; token: string } | null {
+  if (!notes) return null;
+  const start = notes.indexOf(FITASSIST_TAG_PREFIX);
+  if (start === -1) return null;
+  const end = notes.indexOf(FITASSIST_TAG_SUFFIX, start);
+  if (end === -1) return null;
+  const inner = notes.slice(start + FITASSIST_TAG_PREFIX.length, end);
+  const parts = inner.split(':');
+  if (parts.length !== 3) return null;
+  return { planId: parts[0], dayIndex: parseInt(parts[1]), token: parts[2] };
+}
+
 // MET values for calorie calculation
 const MET_VALUES: Record<WorkoutType, Record<Intensity, number>> = {
   hiit: { beginner: 8, intermediate: 10, advanced: 12 },
