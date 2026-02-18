@@ -63,6 +63,7 @@ export default function WeeklyPlanner() {
     getTodayDayIndex,
     isCurrentWeek,
     getDateForDay,
+    loadCurrentPlan,
   } = useWeeklyPlanStore();
 
   const { profile, loadProfile } = useProfileStore();
