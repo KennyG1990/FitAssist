@@ -40,16 +40,20 @@ export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays
 }
 
 // Character images — keyed by gender + view
+// Use uri for web compatibility with large RGBA images
+import { Platform } from 'react-native';
+
+const femaleFront = Platform.OS === 'web'
+  ? { uri: '/assets/assets/images/body_female_front.png' }
+  : require('../../assets/images/body_female_front.png');
+
+const femaleBack = Platform.OS === 'web'
+  ? { uri: '/assets/assets/images/body_female_back.png' }
+  : require('../../assets/images/body_female_back.png');
+
 const CHAR_IMAGES = {
-  female: {
-    front: require('../../assets/images/body_female_front.png'),
-    back: require('../../assets/images/body_female_back.png'),
-  },
-  male: {
-    // Using female images as placeholder until male images are provided
-    front: require('../../assets/images/body_female_front.png'),
-    back: require('../../assets/images/body_female_back.png'),
-  },
+  female: { front: femaleFront, back: femaleBack },
+  male: { front: femaleFront, back: femaleBack },
 };
 
 export default function BodyMap({ muscleRecovery: _muscleRecovery }: BodyMapProps) {
