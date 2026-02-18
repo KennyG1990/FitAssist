@@ -107,7 +107,7 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
           </Defs>
 
           {view === 'front' ? (
-            <G id="front-view">
+            <G id="front-view" testID="front-view">
                {/* --- FRONT BODY --- */}
               
               {/* Traps (Upper) */}
@@ -204,7 +204,7 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
 
             </G>
           ) : (
-            <G id="back-view">
+            <G id="back-view" testID="back-view">
               {/* --- BACK BODY --- */}
               
               {/* Neck */}
@@ -291,22 +291,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
-    marginBottom: 40, // Add space for button
+    // marginBottom: 40, // Removed extra margin as button is now relative
   },
   toggleButton: {
-    position: 'absolute',
-    bottom: -30, // Move below SVG
-    right: 0,    // Align to right edge of container
+    marginTop: 10, // Space between SVG and button
     backgroundColor: '#333',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
     borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     borderWidth: 1,
     borderColor: '#555',
-    zIndex: 10,
   },
   toggleText: {
     color: '#FFF',
