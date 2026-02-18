@@ -104,7 +104,6 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     paddingVertical: 10,
-    backgroundColor: 'rgba(255, 0, 0, 0.5)', // DEBUG
   },
   mapWrapper: {
     width: MAP_SIZE,
