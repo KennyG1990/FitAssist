@@ -160,8 +160,8 @@ export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: B
           const fillColor  = isSelected ? 'rgba(30,130,255,0.42)'   : 'rgba(210,35,35,0.40)';
           const lineColor  = isSelected ? 'rgba(80,200,255,1)'      : 'rgba(255,120,50,1)';
 
-          const fillUrl    = `${MASKS_BASE}${maskFile}_fill.png`;
-          const outlineUrl = `${MASKS_BASE}${maskFile}_outline.png`;
+          const fillUrl    = `${masksBase}${maskFile}_fill.png`;
+          const outlineUrl = `${masksBase}${maskFile}_outline.png`;
 
           const maskBase: React.CSSProperties = {
             position: 'absolute',
