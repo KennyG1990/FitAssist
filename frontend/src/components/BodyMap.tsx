@@ -110,7 +110,6 @@ const styles = StyleSheet.create({
     height: MAP_SIZE,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,0,0,0.3)', // DEBUG: remove after confirming position
   },
   toggleButton: {
     flexDirection: 'row',
