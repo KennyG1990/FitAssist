@@ -118,97 +118,95 @@ export default function BodyMap({ muscleRecovery, selectedMuscleGroups = [] }: B
   const { profile: _profile } = useProfileStore();
   const isFront = view === 'front';
 
-  // Base character image
-  const renderBodyImage = () => {
-    if (Platform.OS === 'web') {
-      const uri = isFront ? FEMALE_FRONT_URI : FEMALE_BACK_URI;
-      return (
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // Full web map: native HTML div containing image + overlay divs
+  // Must use HTML elements (not RN View) so CSS mask-image divs render correctly
+  const renderWebMap = () => {
+    const uri = isFront ? FEMALE_FRONT_URI : FEMALE_BACK_URI;
+    const maskStates = buildMaskStates(view, selectedMuscleGroups, muscleRecovery);
+
+    return (
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      <div style={{ position: 'relative', width: MAP_SIZE, height: MAP_SIZE } as any}>
+        {/* Base character image */}
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         <img
           src={uri}
-          style={{
-            width: MAP_SIZE,
-            height: MAP_SIZE,
-            objectFit: 'contain',
-            display: 'block',
-            position: 'relative',
-            zIndex: 1,
-          } as any}
-          alt="Body map"
-        />
-      );
-    }
-    return (
-      <Image
-        source={isFront ? FEMALE_FRONT_REQUIRE : FEMALE_BACK_REQUIRE}
-        style={{ width: MAP_SIZE, height: MAP_SIZE }}
-        resizeMode="contain"
-      />
-    );
-  };
-
-  // Pixel-perfect muscle highlight overlays (web only via CSS mask-image)
-  const renderMuscleOverlays = () => {
-    if (Platform.OS !== 'web') return null;
-
-    const maskStates = buildMaskStates(view, selectedMuscleGroups, muscleRecovery);
-    const entries = Object.entries(maskStates);
-    if (entries.length === 0) return null;
-
-    return entries.map(([maskFile, { isSelected, isWorked }]) => {
-      // Selected (blue outline glow) takes priority over worked (red fill)
-      const bgColor = isSelected
-        ? 'rgba(30, 140, 255, 0.30)'
-        : 'rgba(210, 35, 35, 0.50)';
-
-      const glowFilter = isSelected
-        ? [
-            'drop-shadow(0 0 2px rgba(30,140,255,1))',
-            'drop-shadow(0 0 6px rgba(30,140,255,0.85))',
-            'drop-shadow(0 0 14px rgba(30,140,255,0.55))',
-            'drop-shadow(0 0 22px rgba(30,140,255,0.30))',
-          ].join(' ')
-        : [
-            'drop-shadow(0 0 3px rgba(210,35,35,0.9))',
-            'drop-shadow(0 0 8px rgba(210,35,35,0.65))',
-            'drop-shadow(0 0 16px rgba(210,35,35,0.35))',
-          ].join(' ');
-
-      const maskUrl = `${MASKS_BASE}${maskFile}.png`;
-
-      return (
-        <div
-          key={maskFile}
           style={{
             position: 'absolute',
             top: 0,
             left: 0,
-            width: '100%',
-            height: '100%',
-            backgroundColor: bgColor,
-            WebkitMaskImage: `url(${maskUrl})`,
-            maskImage: `url(${maskUrl})`,
-            WebkitMaskSize: 'contain',
-            maskSize: 'contain',
-            WebkitMaskRepeat: 'no-repeat',
-            maskRepeat: 'no-repeat',
-            WebkitMaskPosition: 'center center',
-            maskPosition: 'center center',
-            filter: glowFilter,
-            pointerEvents: 'none',
-            zIndex: 2,
-            transition: 'opacity 0.25s ease, filter 0.25s ease',
+            width: MAP_SIZE,
+            height: MAP_SIZE,
+            objectFit: 'contain',
+            zIndex: 1,
           } as React.CSSProperties}
+          alt="Body map"
         />
-      );
-    });
+
+        {/* Pixel-perfect muscle highlight overlays */}
+        {Object.entries(maskStates).map(([maskFile, { isSelected, isWorked }]) => {
+          const bgColor = isSelected
+            ? 'rgba(30, 140, 255, 0.30)'
+            : 'rgba(210, 35, 35, 0.50)';
+
+          const glowFilter = isSelected
+            ? [
+                'drop-shadow(0 0 2px rgba(30,140,255,1))',
+                'drop-shadow(0 0 6px rgba(30,140,255,0.85))',
+                'drop-shadow(0 0 14px rgba(30,140,255,0.55))',
+                'drop-shadow(0 0 22px rgba(30,140,255,0.30))',
+              ].join(' ')
+            : [
+                'drop-shadow(0 0 3px rgba(210,35,35,0.9))',
+                'drop-shadow(0 0 8px rgba(210,35,35,0.65))',
+                'drop-shadow(0 0 16px rgba(210,35,35,0.35))',
+              ].join(' ');
+
+          const maskUrl = `${MASKS_BASE}${maskFile}.png`;
+
+          return (
+            <div
+              key={maskFile}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: MAP_SIZE,
+                height: MAP_SIZE,
+                backgroundColor: bgColor,
+                WebkitMaskImage: `url(${maskUrl})`,
+                maskImage: `url(${maskUrl})`,
+                WebkitMaskSize: 'contain',
+                maskSize: 'contain',
+                WebkitMaskRepeat: 'no-repeat',
+                maskRepeat: 'no-repeat',
+                WebkitMaskPosition: 'center center',
+                maskPosition: 'center center',
+                filter: glowFilter,
+                pointerEvents: 'none',
+                zIndex: 2,
+                transition: 'opacity 0.25s ease, filter 0.25s ease',
+              } as React.CSSProperties}
+            />
+          );
+        })}
+      </div>
+    );
   };
+
+  // Native map (no overlay support yet)
+  const renderNativeMap = () => (
+    <Image
+      source={isFront ? FEMALE_FRONT_REQUIRE : FEMALE_BACK_REQUIRE}
+      style={{ width: MAP_SIZE, height: MAP_SIZE }}
+      resizeMode="contain"
+    />
+  );
 
   return (
     <View style={styles.container}>
       <View style={styles.mapWrapper}>
-        {renderBodyImage()}
-        {renderMuscleOverlays()}
+        {Platform.OS === 'web' ? renderWebMap() : renderNativeMap()}
       </View>
 
       <TouchableOpacity
