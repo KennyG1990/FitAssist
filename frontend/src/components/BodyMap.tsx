@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
-import Svg, { Path, G, Defs, LinearGradient, Stop, RadialGradient } from 'react-native-svg';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import Svg, { Path, G, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { MuscleGroup } from '../data/exerciseDatabase';
 import { Ionicons } from '@expo/vector-icons';
 import { useProfileStore } from '../store/profileStore';
@@ -16,23 +16,29 @@ interface BodyMapProps {
   muscleRecovery: Record<string, MuscleRecovery>;
 }
 
-// Color Palette for X-Ray Look
-const COLORS = {
-  fresh: '#2A2A2A',      // Dark grey (dormant)
-  freshStroke: '#444444',
-  heavy: '#FF4444',      // Red (Fatigued)
-  moderate: '#FFD700',   // Gold (Recovering)
-  recovered: '#4ECDC4',  // Teal (Ready)
-  skinOutline: '#555555',
-  skinFill: 'rgba(0,0,0,0.3)',
+// X-Ray Style Palette
+const PALETTE = {
+  skinFill: '#1A1A1A',        // Dark silhouette background
+  skinStroke: '#333333',      // Subtle outline
+  muscleFresh: '#2D2D2D',     // Dark Grey (Dormant)
+  muscleFreshStroke: '#444444',
+  muscleActive: '#4ECDC4',    // Teal (Ready/Active)
+  muscleFatigued: '#FF4444',  // Red (Heavy)
+  muscleRecovering: '#FFD700',// Gold (Moderate)
 };
 
-function getRecoveryColorInfo(daysSince: number) {
-  if (daysSince < 0) return { fill: COLORS.fresh, stroke: COLORS.freshStroke, opacity: 0.5, glow: false };
-  if (daysSince === 0) return { fill: COLORS.heavy, stroke: COLORS.heavy, opacity: 0.7, glow: true };
-  if (daysSince === 1) return { fill: COLORS.moderate, stroke: COLORS.moderate, opacity: 0.6, glow: true };
-  if (daysSince === 2) return { fill: COLORS.moderate, stroke: COLORS.moderate, opacity: 0.5, glow: false };
-  return { fill: COLORS.recovered, stroke: COLORS.recovered, opacity: 0.6, glow: true };
+function getMuscleStyle(daysSince: number) {
+  // -1: Fresh/Never Worked
+  if (daysSince < 0) return { fill: PALETTE.muscleFresh, stroke: PALETTE.muscleFreshStroke, opacity: 0.8, width: 1 };
+  
+  // 0: Heavy (Just worked)
+  if (daysSince === 0) return { fill: PALETTE.muscleFatigued, stroke: PALETTE.muscleFatigued, opacity: 0.6, width: 2 };
+  
+  // 1-2: Recovering
+  if (daysSince <= 2) return { fill: PALETTE.muscleRecovering, stroke: PALETTE.muscleRecovering, opacity: 0.5, width: 1.5 };
+  
+  // 3+: Ready
+  return { fill: PALETTE.muscleActive, stroke: PALETTE.muscleActive, opacity: 0.5, width: 1.5 };
 }
 
 export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays: number): string {
@@ -52,131 +58,101 @@ export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays
   return 'Consider a rest day or light mobility';
 }
 
-// --- SVG PATHS ---
-// Improved organic paths for realistic "X-Ray" look
-
+// --- HIGH FIDELITY ANATOMY PATHS ---
 const PATHS = {
   male: {
     front: {
-      silhouette: "M60,110 Q50,130 55,160 Q58,180 50,210 Q45,230 50,250 L60,380 L80,380 L85,300 L95,300 L100,380 L120,380 L130,250 Q135,230 130,210 Q122,180 125,160 Q130,130 120,110 Q140,110 155,130 L160,190 L145,190 L130,135 Q135,115 120,105 L115,80 L125,75 Q115,60 100,60 Q85,60 75,75 L65,80 L60,105 Q45,115 50,135 L35,190 L50,190 L55,130 Q70,110 60,110 Z",
+      silhouette: "M100,20 C112,20 118,28 118,40 C118,50 112,58 100,58 C88,58 82,50 82,40 C82,28 88,20 100,20 M115,55 L130,65 Q150,70 160,90 L165,140 Q160,160 155,180 L165,220 L155,225 L145,190 L135,170 L130,190 L135,260 Q145,290 135,330 L130,380 L110,380 L115,330 L105,260 L105,200 L95,200 L95,260 L85,330 L90,380 L70,380 L65,330 Q55,290 65,260 L70,190 L65,170 L55,190 L45,225 L35,220 L40,180 Q40,160 35,140 L40,90 Q50,70 70,65 L85,55 Z",
       
-      traps: "M75,75 Q87,65 100,65 Q113,65 125,75 L115,80 L100,75 L85,80 Z",
-      neck: "M85,60 L115,60 L115,68 Q100,72 85,68 Z",
+      head: "M100,20 C112,20 118,28 118,40 C118,50 112,58 100,58 C88,58 82,50 82,40 C82,28 88,20 100,20 Z",
       
-      chest: "M100,80 L85,80 Q70,90 75,120 Q90,125 100,120 Q110,125 125,120 Q130,90 115,80 L100,80",
+      traps: "M85,58 Q100,58 115,58 L130,68 L115,75 L85,75 L70,68 Z",
+      chest: "M100,75 L130,75 Q145,85 135,115 Q125,125 100,120 Q75,125 65,115 Q55,85 70,75 L100,75",
       
-      frontDelts: "M60,105 Q55,80 75,75 L85,80 L80,110 L60,105 Z", // Left
-      frontDeltsR: "M140,105 Q145,80 125,75 L115,80 L120,110 L140,105 Z", // Right
-
-      sideDelts: "M60,105 L50,135 Q45,115 60,105", // Left
-      sideDeltsR: "M140,105 L150,135 Q155,115 140,105", // Right
-
-      biceps: "M50,135 Q45,155 50,170 L65,165 Q70,145 60,135 Z", // Left
-      bicepsR: "M150,135 Q155,155 150,170 L135,165 Q130,145 140,135 Z", // Right
-
-      forearms: "M50,170 L40,210 L55,210 L65,165 Z", // Left
-      forearmsR: "M150,170 L160,210 L145,210 L135,165 Z", // Right
-
-      abs: "M90,120 L110,120 L108,165 L92,165 Z", // Rectus Abdominis strip
-      obliques: "M75,120 L90,120 L92,165 L75,160 Z", // Left
-      obliquesR: "M125,120 L110,120 L108,165 L125,160 Z", // Right
+      shouldersL: "M70,68 Q50,70 40,95 L50,115 L65,115 Q70,90 70,68 Z",
+      shouldersR: "M130,68 Q150,70 160,95 L150,115 L135,115 Q130,90 130,68 Z",
       
-      quads: "M80,190 Q65,230 70,270 L95,270 Q90,230 80,190 Z", // Left
-      quadsR: "M120,190 Q135,230 130,270 L105,270 Q110,230 120,190 Z", // Right
+      bicepsL: "M40,95 Q35,120 40,140 L55,135 Q60,115 50,115 Z",
+      bicepsR: "M160,95 Q165,120 160,140 L145,135 Q140,115 150,115 Z",
       
-      adductors: "M95,200 L95,250 L85,200 Z", // Left inner
-      adductorsR: "M105,200 L105,250 L115,200 Z", // Right inner
-
-      calves: "M70,290 Q60,320 65,350 L80,350 L85,290 Z", // Left
-      calvesR: "M130,290 Q140,320 135,350 L120,350 L115,290 Z", // Right
+      forearmsL: "M40,140 L35,180 L45,220 L55,180 L55,135 Z",
+      forearmsR: "M160,140 L165,180 L155,220 L145,180 L145,135 Z",
       
-      shins: "M85,290 L80,350 L90,350 L95,290 Z", // Left
-      shinsR: "M115,290 L120,350 L110,350 L105,290 Z", // Right
+      abs: "M85,120 L115,120 L110,170 L90,170 Z",
+      obliques: "M70,120 L85,120 L90,170 L75,180 Z M130,120 L115,120 L110,170 L125,180 Z",
+      
+      quadsL: "M75,180 Q60,220 65,260 L85,260 Q90,220 95,190 Z",
+      quadsR: "M125,180 Q140,220 135,260 L115,260 Q110,220 105,190 Z",
+      
+      calvesL: "M65,270 Q55,300 60,330 L80,330 L85,270 Z",
+      calvesR: "M135,270 Q145,300 140,330 L120,330 L115,270 Z",
     },
     back: {
-      silhouette: "M60,110 L50,210 L60,380 L140,380 L150,210 L140,110 Z", // Simplified
+      silhouette: "M100,20 C112,20 118,28 118,40 C118,50 112,58 100,58 C88,58 82,50 82,40 C82,28 88,20 100,20 M115,55 L135,65 L160,90 L160,140 L155,180 L165,220 L155,225 L145,190 L135,170 L130,190 L135,260 L130,380 L110,380 L115,330 L105,260 L105,200 L95,200 L95,260 L85,330 L90,380 L70,380 L65,330 L70,260 L65,190 L70,170 L60,190 L50,225 L40,220 L45,180 L40,140 L40,90 L65,65 L85,55 Z",
       
-      traps: "M100,65 L125,75 L100,105 L75,75 Z", // Diamond shape
-      rearDelts: "M75,75 L55,95 L75,105 L85,90 Z",
-      rearDeltsR: "M125,75 L145,95 L125,105 L115,90 Z",
+      traps: "M100,58 L125,65 L100,100 L75,65 Z",
+      lats: "M75,90 L65,130 L85,160 L100,180 L115,160 L135,130 L125,90 L100,120 Z",
       
-      lats: "M75,105 L85,160 L100,180 L115,160 L125,105 L100,140 Z",
+      shouldersL: "M70,65 L40,90 L50,110 L75,90 Z",
+      shouldersR: "M130,65 L160,90 L150,110 L125,90 Z",
+      
+      tricepsL: "M50,110 L45,140 L55,135 L60,110 Z",
+      tricepsR: "M150,110 L155,140 L145,135 L140,110 Z",
       
       lowerBack: "M85,160 L100,140 L115,160 L110,180 L90,180 Z",
+      glutes: "M80,180 Q65,200 80,230 L100,230 L100,180 Z M120,180 Q135,200 120,230 L100,230 L100,180 Z",
       
-      glutes: "M85,180 Q65,200 85,230 L100,230 L100,180 Z", // Left
-      glutesR: "M115,180 Q135,200 115,230 L100,230 L100,180 Z", // Right
+      hamstringsL: "M80,230 L70,270 L90,270 L95,230 Z",
+      hamstringsR: "M120,230 L130,270 L110,270 L105,230 Z",
       
-      hamstrings: "M85,230 L70,290 L95,290 L100,230 Z", // Left
-      hamstringsR: "M115,230 L130,290 L105,290 L100,230 Z", // Right
-      
-      calves: "M70,290 Q60,320 70,350 L90,350 L95,290 Z", // Left
-      calvesR: "M130,290 Q140,320 130,350 L110,350 L105,290 Z", // Right
-      
-      triceps: "M55,95 L50,140 L65,135 L75,105 Z", // Left
-      tricepsR: "M145,95 L150,140 L135,135 L125,105 Z", // Right
+      calvesL: "M70,270 Q60,300 70,330 L85,330 L90,270 Z",
+      calvesR: "M130,270 Q140,300 130,330 L115,330 L110,270 Z",
     }
   },
   female: {
     front: {
-      // Female silhouette: Curvier hips, narrower shoulders, tapered waist
-      silhouette: "M65,110 Q58,130 65,160 Q70,180 60,210 Q55,230 60,250 L70,380 L85,380 L90,300 L110,300 L115,380 L130,380 L140,250 Q145,230 140,210 Q130,180 135,160 Q142,130 135,110 Q150,110 160,130 L165,190 L150,190 L140,135 Q145,115 135,105 L130,80 L135,75 Q125,60 100,60 Q75,60 65,75 L70,80 L65,105 Q55,115 60,135 L50,190 L35,190 L40,130 Q50,110 65,110 Z",
-
-      traps: "M80,75 Q90,70 100,70 Q110,70 120,75 L115,80 L100,78 L85,80 Z",
-      neck: "M88,60 L112,60 L112,68 Q100,70 88,68 Z",
-
-      chest: "M100,85 L85,85 Q75,95 80,115 Q90,120 100,115 Q110,120 120,115 Q125,95 115,85 L100,85", // Smoother
-
-      frontDelts: "M65,105 Q62,85 80,80 L85,85 L82,110 L65,105 Z",
-      frontDeltsR: "M135,105 Q138,85 120,80 L115,85 L118,110 L135,105 Z",
-
-      sideDelts: "M65,105 L58,130 Q55,115 65,105",
-      sideDeltsR: "M135,105 L142,130 Q145,115 135,105",
-
-      biceps: "M58,130 Q55,150 60,165 L70,160 Q75,140 68,130 Z",
-      bicepsR: "M142,130 Q145,150 140,165 L130,160 Q125,140 132,130 Z",
-
-      forearms: "M60,165 L55,200 L65,200 L70,160 Z",
-      forearmsR: "M140,165 L145,200 L135,200 L130,160 Z",
-
-      abs: "M92,120 L108,120 L106,160 L94,160 Z", // More tapered
-      obliques: "M80,120 L92,120 L94,160 L80,155 Z",
-      obliquesR: "M120,120 L108,120 L106,160 L120,155 Z",
-
-      quads: "M82,190 Q70,230 75,270 L95,270 Q92,230 85,190 Z", // Smoother curve
-      quadsR: "M118,190 Q130,230 125,270 L105,270 Q108,230 115,190 Z",
-
-      adductors: "M95,200 L95,250 L88,200 Z",
-      adductorsR: "M105,200 L105,250 L112,200 Z",
-
-      calves: "M75,290 Q68,320 72,350 L85,350 L88,290 Z",
-      calvesR: "M125,290 Q132,320 128,350 L115,350 L112,290 Z",
-
-      shins: "M88,290 L85,350 L92,350 L95,290 Z",
-      shinsR: "M112,290 L115,350 L108,350 L105,290 Z",
+      silhouette: "M100,22 C110,22 116,29 116,40 C116,50 110,58 100,58 C90,58 84,50 84,40 C84,29 90,22 100,22 M112,58 L125,68 L145,85 L145,130 L140,160 L150,200 L140,205 L135,160 L125,150 L135,180 L135,250 L125,320 L120,380 L105,380 L110,320 L105,250 L105,190 L95,190 L95,250 L95,320 L95,380 L80,380 L75,320 L65,250 L65,180 L75,150 L65,160 L60,205 L50,200 L60,160 L55,130 L55,85 L75,68 L88,58 Z",
+      
+      head: "M100,22 C110,22 116,29 116,40 C116,50 110,58 100,58 C90,58 84,50 84,40 C84,29 90,22 100,22 Z",
+      
+      traps: "M88,58 Q100,58 112,58 L125,68 L112,72 L88,72 L75,68 Z",
+      chest: "M100,75 L120,75 Q130,85 125,105 Q115,115 100,110 Q85,115 75,105 Q70,85 80,75 L100,75",
+      
+      shouldersL: "M75,68 L55,85 L60,105 L75,95 Z",
+      shouldersR: "M125,68 L145,85 L140,105 L125,95 Z",
+      
+      bicepsL: "M60,105 Q55,120 60,135 L70,130 Q75,115 65,105 Z",
+      bicepsR: "M140,105 Q145,120 140,135 L130,130 Q125,115 135,105 Z",
+      
+      abs: "M85,110 L115,110 L110,150 L90,150 Z",
+      obliques: "M75,110 L85,110 L90,150 L70,160 Z M125,110 L115,110 L110,150 L130,160 Z",
+      
+      quadsL: "M70,160 Q60,200 65,240 L85,240 Q90,200 95,170 Z",
+      quadsR: "M130,160 Q140,200 135,240 L115,240 Q110,200 105,170 Z",
+      
+      calvesL: "M65,250 Q60,280 65,310 L80,310 L85,250 Z",
+      calvesR: "M135,250 Q140,280 135,310 L120,310 L115,250 Z",
     },
     back: {
-      silhouette: "M65,110 L58,210 L70,380 L130,380 L142,210 L135,110 Z", // Simplified
+      silhouette: "M100,22 C110,22 116,29 116,40 C116,50 110,58 100,58 C88,58 82,50 82,40 C82,29 88,22 100,22 M112,58 L125,68 L145,85 L145,130 L140,160 L150,200 L140,205 L135,160 L135,130 L125,90 L100,120 L75,90 L65,130 L65,160 L60,205 L50,200 L60,160 L55,130 L55,85 L75,68 L88,58 Z",
       
-      traps: "M100,68 L120,75 L100,100 L80,75 Z",
-      rearDelts: "M80,75 L65,95 L80,105 L90,90 Z",
-      rearDeltsR: "M120,75 L135,95 L120,105 L110,90 Z",
+      traps: "M100,58 L120,65 L100,90 L80,65 Z",
+      lats: "M75,90 L65,130 L85,150 L100,160 L115,150 L135,130 L125,90 L100,120 Z",
       
-      lats: "M80,105 L88,150 L100,170 L112,150 L120,105 L100,135 Z", // Higher insertion
+      shouldersL: "M75,68 L55,85 L60,105 L75,95 Z",
+      shouldersR: "M125,68 L145,85 L140,105 L125,95 Z",
       
-      lowerBack: "M88,150 L100,135 L112,150 L108,170 L92,170 Z",
+      tricepsL: "M60,105 L55,135 L65,130 Z",
+      tricepsR: "M140,105 L145,135 L135,130 Z",
       
-      glutes: "M92,170 Q70,190 85,225 L100,225 L100,170 Z", // Curvier
-      glutesR: "M108,170 Q130,190 115,225 L100,225 L100,170 Z",
+      lowerBack: "M85,150 L100,140 L115,150 L110,165 L90,165 Z",
+      glutes: "M80,165 Q65,185 80,215 L100,215 L100,165 Z M120,165 Q135,185 120,215 L100,215 L100,165 Z",
       
-      hamstrings: "M85,225 L75,290 L95,290 L100,225 Z",
-      hamstringsR: "M115,225 L125,290 L105,290 L100,225 Z",
+      hamstringsL: "M80,215 L70,250 L90,250 L95,215 Z",
+      hamstringsR: "M120,215 L130,250 L110,250 L105,215 Z",
       
-      calves: "M75,290 Q65,320 75,350 L90,350 L95,290 Z",
-      calvesR: "M125,290 Q135,320 125,350 L110,350 L105,290 Z",
-      
-      triceps: "M60,95 L58,140 L70,135 L75,105 Z",
-      tricepsR: "M140,95 L142,140 L130,135 L125,105 Z",
+      calvesL: "M70,260 Q60,290 70,320 L85,320 L90,260 Z",
+      calvesR: "M130,260 Q140,290 130,320 L115,320 L110,260 Z",
     }
   }
 };
@@ -184,12 +160,13 @@ const PATHS = {
 export default function BodyMap({ muscleRecovery }: BodyMapProps) {
   const [view, setView] = useState<'front' | 'back'>('front');
   const { profile } = useProfileStore();
-  
-  // Determine gender - default to male if not specified
   const gender = (profile?.gender === 'female') ? 'female' : 'male';
   const paths = PATHS[gender];
 
-  const getStyle = (groups: string[]) => {
+  // Helper to get muscle styling
+  const Muscle = ({ d, groups }: { d: string, groups: string[] }) => {
+    if (!d) return null;
+    
     let minDays = -1;
     for (const g of groups) {
       const rec = muscleRecovery[g];
@@ -197,143 +174,111 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
         if (minDays < 0 || rec.daysSinceWorked < minDays) minDays = rec.daysSinceWorked;
       }
     }
-    return getRecoveryColorInfo(minDays);
-  };
-
-  // Helper component for muscles to reduce repetition
-  const Muscle = ({ d, groups }: { d: string, groups: string[] }) => {
-    if (!d) return null;
-    const style = getStyle(groups);
+    
+    const style = getMuscleStyle(minDays);
+    
     return (
       <Path
         d={d}
         fill={style.fill}
         fillOpacity={style.opacity}
         stroke={style.stroke}
-        strokeWidth="1.5"
+        strokeWidth={style.width}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
     );
   };
 
-  const Head = () => (
-    <Path 
-      d={gender === 'male' 
-        ? "M100,20 C110,20 116,28 116,40 C116,50 110,60 100,60 C90,60 84,50 84,40 C84,28 90,20 100,20 Z"
-        : "M100,22 C109,22 114,29 114,40 C114,50 109,58 100,58 C91,58 86,50 86,40 C86,29 91,22 100,22 Z"
-      } 
-      fill="#444" 
-      stroke="#555" 
-      strokeWidth="1" 
-    />
-  );
-
   return (
     <View style={styles.container}>
+      {/* Body Map SVG */}
       <View style={styles.svgContainer}>
-        <Svg width={200} height={400} viewBox="0 0 200 420">
+        <Svg width={200} height={400} viewBox="0 0 200 400">
           <Defs>
-            <RadialGradient id="glow" cx="50%" cy="50%" rx="50%" ry="50%" fx="50%" fy="50%">
-              <Stop offset="0%" stopColor="white" stopOpacity="0.3" />
-              <Stop offset="100%" stopColor="transparent" stopOpacity="0" />
+            <RadialGradient id="glow" cx="50%" cy="50%" rx="50%" ry="50%">
+              <Stop offset="0" stopColor="white" stopOpacity="0.2" />
+              <Stop offset="1" stopColor="black" stopOpacity="0" />
             </RadialGradient>
           </Defs>
 
-          {/* Render based on view and gender */}
-          {view === 'front' ? (
-            <G id="front-view" testID="front-view">
-              {/* Silhouette Base (Skin) */}
-              <Path 
-                d={paths.front.silhouette} 
-                fill={COLORS.skinFill} 
-                stroke={COLORS.skinOutline} 
-                strokeWidth="0.5" 
-              />
-              <Head />
+          {/* Skin Silhouette (Base Layer) */}
+          <Path 
+            d={view === 'front' ? paths.front.silhouette : paths.back.silhouette}
+            fill={PALETTE.skinFill}
+            stroke={PALETTE.skinStroke}
+            strokeWidth="1"
+          />
+          
+          {/* Head (Shared) */}
+          <Path d={paths.front.head} fill={PALETTE.skinFill} stroke={PALETTE.skinStroke} strokeWidth="1" />
 
-              {/* Muscles */}
-              <Muscle d={paths.front.neck} groups={['upper_back']} />
+          {/* Muscle Groups (X-Ray Overlay) */}
+          {view === 'front' ? (
+            <G id="front-view">
               <Muscle d={paths.front.traps} groups={['upper_back', 'shoulders']} />
-              
-              <Muscle d={paths.front.frontDelts} groups={['front_delts', 'shoulders']} />
-              <Muscle d={paths.front.frontDeltsR} groups={['front_delts', 'shoulders']} />
-              <Muscle d={paths.front.sideDelts} groups={['side_delts', 'shoulders']} />
-              <Muscle d={paths.front.sideDeltsR} groups={['side_delts', 'shoulders']} />
-              
               <Muscle d={paths.front.chest} groups={['chest']} />
               
-              <Muscle d={paths.front.biceps} groups={['biceps']} />
+              <Muscle d={paths.front.shouldersL} groups={['front_delts', 'side_delts']} />
+              <Muscle d={paths.front.shouldersR} groups={['front_delts', 'side_delts']} />
+              
+              <Muscle d={paths.front.bicepsL} groups={['biceps']} />
               <Muscle d={paths.front.bicepsR} groups={['biceps']} />
-              <Muscle d={paths.front.forearms} groups={['forearms']} />
+              <Muscle d={paths.front.forearmsL} groups={['forearms']} />
               <Muscle d={paths.front.forearmsR} groups={['forearms']} />
               
               <Muscle d={paths.front.abs} groups={['abs', 'core']} />
               <Muscle d={paths.front.obliques} groups={['obliques', 'core']} />
-              <Muscle d={paths.front.obliquesR} groups={['obliques', 'core']} />
               
-              <Muscle d={paths.front.quads} groups={['quads']} />
-              <Muscle d={paths.front.quadsR} groups={['quads']} />
-              <Muscle d={paths.front.adductors} groups={['adductors']} />
-              <Muscle d={paths.front.adductorsR} groups={['adductors']} />
+              <Muscle d={paths.front.quadsL} groups={['quads', 'hip_flexors']} />
+              <Muscle d={paths.front.quadsR} groups={['quads', 'hip_flexors']} />
               
-              <Muscle d={paths.front.shins} groups={['shins']} />
-              <Muscle d={paths.front.shinsR} groups={['shins']} />
-              <Muscle d={paths.front.calves} groups={['calves']} />
-              <Muscle d={paths.front.calvesR} groups={['calves']} />
+              <Muscle d={paths.front.calvesL} groups={['shins', 'calves']} />
+              <Muscle d={paths.front.calvesR} groups={['shins', 'calves']} />
             </G>
           ) : (
-            <G id="back-view" testID="back-view">
-              <Path 
-                d={paths.back.silhouette} 
-                fill={COLORS.skinFill} 
-                stroke={COLORS.skinOutline} 
-                strokeWidth="0.5" 
-              />
-              <Head />
-
+            <G id="back-view">
               <Muscle d={paths.back.traps} groups={['upper_back']} />
-              <Muscle d={paths.back.rearDelts} groups={['rear_delts', 'shoulders']} />
-              <Muscle d={paths.back.rearDeltsR} groups={['rear_delts', 'shoulders']} />
-              
               <Muscle d={paths.back.lats} groups={['lats']} />
-              <Muscle d={paths.back.lowerBack} groups={['lower_back', 'core']} />
               
-              <Muscle d={paths.back.triceps} groups={['triceps']} />
+              <Muscle d={paths.back.shouldersL} groups={['rear_delts', 'shoulders']} />
+              <Muscle d={paths.back.shouldersR} groups={['rear_delts', 'shoulders']} />
+              
+              <Muscle d={paths.back.tricepsL} groups={['triceps']} />
               <Muscle d={paths.back.tricepsR} groups={['triceps']} />
               
+              <Muscle d={paths.back.lowerBack} groups={['lower_back', 'core']} />
               <Muscle d={paths.back.glutes} groups={['glutes']} />
-              <Muscle d={paths.back.glutesR} groups={['glutes']} />
               
-              <Muscle d={paths.back.hamstrings} groups={['hamstrings']} />
+              <Muscle d={paths.back.hamstringsL} groups={['hamstrings']} />
               <Muscle d={paths.back.hamstringsR} groups={['hamstrings']} />
               
-              <Muscle d={paths.back.calves} groups={['calves']} />
+              <Muscle d={paths.back.calvesL} groups={['calves']} />
               <Muscle d={paths.back.calvesR} groups={['calves']} />
             </G>
           )}
         </Svg>
       </View>
 
-      {/* Toggle Button - Simplified for Web Compatibility */}
-      <View style={{ marginTop: 10, alignItems: 'center' }}>
-        <TouchableOpacity 
-          style={styles.toggleButton} 
-          onPress={() => setView(v => v === 'front' ? 'back' : 'front')}
-          testID="toggle-view-btn"
-          activeOpacity={0.7}
-        >
-          <Text style={styles.toggleText}>{view === 'front' ? 'VIEW BACK' : 'VIEW FRONT'}</Text>
-        </TouchableOpacity>
-      </View>
+      {/* View Toggle Button - Simplified for Reliability */}
+      <TouchableOpacity 
+        style={styles.toggleButton} 
+        onPress={() => setView(v => v === 'front' ? 'back' : 'front')}
+        activeOpacity={0.7}
+      >
+        <Ionicons name="repeat" size={18} color="#FFFFFF" style={{ marginRight: 6 }} />
+        <Text style={styles.toggleText}>
+          {view === 'front' ? 'VIEW BACK' : 'VIEW FRONT'}
+        </Text>
+      </TouchableOpacity>
 
       {/* Legend */}
       <View style={styles.legend}>
         {[
-          { color: COLORS.fresh, label: 'Fresh', stroke: COLORS.freshStroke },
-          { color: COLORS.recovered, label: 'Ready', stroke: COLORS.recovered },
-          { color: COLORS.moderate, label: 'Moderate', stroke: COLORS.moderate },
-          { color: COLORS.heavy, label: 'Fatigued', stroke: COLORS.heavy },
+          { color: PALETTE.muscleFresh, label: 'Fresh', stroke: PALETTE.muscleFreshStroke },
+          { color: PALETTE.muscleActive, label: 'Ready', stroke: PALETTE.muscleActive },
+          { color: PALETTE.muscleRecovering, label: 'Moderate', stroke: PALETTE.muscleRecovering },
+          { color: PALETTE.muscleFatigued, label: 'Fatigued', stroke: PALETTE.muscleFatigued },
         ].map((item) => (
           <View key={item.label} style={styles.legendItem}>
             <View style={[styles.legendDot, { backgroundColor: item.color, borderColor: item.stroke }]} />
@@ -353,30 +298,30 @@ const styles = StyleSheet.create({
   svgContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
     height: 400,
+    marginBottom: 8,
   },
   toggleButton: {
-    marginTop: 10,
-    backgroundColor: '#333',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    backgroundColor: '#333',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 25,
     borderWidth: 1,
     borderColor: '#555',
+    marginTop: 4,
   },
   toggleText: {
     color: '#FFF',
-    fontSize: 12,
-    fontWeight: 'bold',
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   legend: {
     flexDirection: 'row',
-    gap: 12,
-    marginTop: 16,
+    gap: 16,
+    marginTop: 20,
     flexWrap: 'wrap',
     justifyContent: 'center',
   },
@@ -386,13 +331,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   legendDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    borderWidth: 1.5,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 1,
   },
   legendText: {
-    color: '#AAA',
-    fontSize: 12,
+    color: '#888',
+    fontSize: 11,
   },
 });
