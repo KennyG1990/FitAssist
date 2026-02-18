@@ -56,6 +56,72 @@ const MALE_BACK_REQUIRE = require('../../assets/images/body_male_back.png');
 const FEMALE_MASKS_BASE = '/assets/assets/images/muscles/';
 const MALE_MASKS_BASE = '/assets/assets/images/muscles/male/';
 
+// ── NATIVE STATIC MASK REQUIRES ─────────────────────────────────────────────
+// RN bundler requires static require() calls — all mask images must be pre-declared.
+// Each mask has a _fill (semi-transparent region) and _outline (crisp border ring).
+
+const FEMALE_MASK_REQUIRES: Record<string, { fill: number; outline: number }> = {
+  front_chest:                { fill: require('../../assets/images/muscles/front_chest_fill.png'),                outline: require('../../assets/images/muscles/front_chest_outline.png') },
+  front_shoulders:            { fill: require('../../assets/images/muscles/front_shoulders_fill.png'),            outline: require('../../assets/images/muscles/front_shoulders_outline.png') },
+  front_biceps:               { fill: require('../../assets/images/muscles/front_biceps_fill.png'),               outline: require('../../assets/images/muscles/front_biceps_outline.png') },
+  front_triceps:              { fill: require('../../assets/images/muscles/front_triceps_fill.png'),              outline: require('../../assets/images/muscles/front_triceps_outline.png') },
+  front_forearms:             { fill: require('../../assets/images/muscles/front_forearms_fill.png'),             outline: require('../../assets/images/muscles/front_forearms_outline.png') },
+  front_abs:                  { fill: require('../../assets/images/muscles/front_abs_fill.png'),                  outline: require('../../assets/images/muscles/front_abs_outline.png') },
+  front_obliques:             { fill: require('../../assets/images/muscles/front_obliques_fill.png'),             outline: require('../../assets/images/muscles/front_obliques_outline.png') },
+  front_lower_back:           { fill: require('../../assets/images/muscles/front_lower_back_fill.png'),           outline: require('../../assets/images/muscles/front_lower_back_outline.png') },
+  front_hip_flexors:          { fill: require('../../assets/images/muscles/front_hip_flexors_fill.png'),          outline: require('../../assets/images/muscles/front_hip_flexors_outline.png') },
+  front_glutes:               { fill: require('../../assets/images/muscles/front_glutes_fill.png'),               outline: require('../../assets/images/muscles/front_glutes_outline.png') },
+  front_quads:                { fill: require('../../assets/images/muscles/front_quads_fill.png'),                outline: require('../../assets/images/muscles/front_quads_outline.png') },
+  front_adductors:            { fill: require('../../assets/images/muscles/front_adductors_fill.png'),            outline: require('../../assets/images/muscles/front_adductors_outline.png') },
+  front_hamstrings:           { fill: require('../../assets/images/muscles/front_hamstrings_fill.png'),           outline: require('../../assets/images/muscles/front_hamstrings_outline.png') },
+  front_calves:               { fill: require('../../assets/images/muscles/front_calves_fill.png'),               outline: require('../../assets/images/muscles/front_calves_outline.png') },
+  front_transverse_abdominis: { fill: require('../../assets/images/muscles/front_transverse_abdominis_fill.png'), outline: require('../../assets/images/muscles/front_transverse_abdominis_outline.png') },
+  back_upper_back:            { fill: require('../../assets/images/muscles/back_upper_back_fill.png'),            outline: require('../../assets/images/muscles/back_upper_back_outline.png') },
+  back_rear_delts:            { fill: require('../../assets/images/muscles/back_rear_delts_fill.png'),            outline: require('../../assets/images/muscles/back_rear_delts_outline.png') },
+  back_shoulders:             { fill: require('../../assets/images/muscles/back_shoulders_fill.png'),             outline: require('../../assets/images/muscles/back_shoulders_outline.png') },
+  back_triceps:               { fill: require('../../assets/images/muscles/back_triceps_fill.png'),               outline: require('../../assets/images/muscles/back_triceps_outline.png') },
+  back_forearms:              { fill: require('../../assets/images/muscles/back_forearms_fill.png'),              outline: require('../../assets/images/muscles/back_forearms_outline.png') },
+  back_lats:                  { fill: require('../../assets/images/muscles/back_lats_fill.png'),                  outline: require('../../assets/images/muscles/back_lats_outline.png') },
+  back_lower_back:            { fill: require('../../assets/images/muscles/back_lower_back_fill.png'),            outline: require('../../assets/images/muscles/back_lower_back_outline.png') },
+  back_glutes:                { fill: require('../../assets/images/muscles/back_glutes_fill.png'),                outline: require('../../assets/images/muscles/back_glutes_outline.png') },
+  back_hamstrings:            { fill: require('../../assets/images/muscles/back_hamstrings_fill.png'),            outline: require('../../assets/images/muscles/back_hamstrings_outline.png') },
+  back_calves:                { fill: require('../../assets/images/muscles/back_calves_fill.png'),                outline: require('../../assets/images/muscles/back_calves_outline.png') },
+  back_quads:                 { fill: require('../../assets/images/muscles/back_quads_fill.png'),                 outline: require('../../assets/images/muscles/back_quads_outline.png') },
+  back_hip_flexors:           { fill: require('../../assets/images/muscles/back_hip_flexors_fill.png'),           outline: require('../../assets/images/muscles/back_hip_flexors_outline.png') },
+  back_abs:                   { fill: require('../../assets/images/muscles/back_abs_fill.png'),                   outline: require('../../assets/images/muscles/back_abs_outline.png') },
+};
+
+const MALE_MASK_REQUIRES: Record<string, { fill: number; outline: number }> = {
+  front_chest:                { fill: require('../../assets/images/muscles/male/front_chest_fill.png'),                outline: require('../../assets/images/muscles/male/front_chest_outline.png') },
+  front_shoulders:            { fill: require('../../assets/images/muscles/male/front_shoulders_fill.png'),            outline: require('../../assets/images/muscles/male/front_shoulders_outline.png') },
+  front_biceps:               { fill: require('../../assets/images/muscles/male/front_biceps_fill.png'),               outline: require('../../assets/images/muscles/male/front_biceps_outline.png') },
+  front_triceps:              { fill: require('../../assets/images/muscles/male/front_triceps_fill.png'),              outline: require('../../assets/images/muscles/male/front_triceps_outline.png') },
+  front_forearms:             { fill: require('../../assets/images/muscles/male/front_forearms_fill.png'),             outline: require('../../assets/images/muscles/male/front_forearms_outline.png') },
+  front_abs:                  { fill: require('../../assets/images/muscles/male/front_abs_fill.png'),                  outline: require('../../assets/images/muscles/male/front_abs_outline.png') },
+  front_obliques:             { fill: require('../../assets/images/muscles/male/front_obliques_fill.png'),             outline: require('../../assets/images/muscles/male/front_obliques_outline.png') },
+  front_lower_back:           { fill: require('../../assets/images/muscles/male/front_lower_back_fill.png'),           outline: require('../../assets/images/muscles/male/front_lower_back_outline.png') },
+  front_hip_flexors:          { fill: require('../../assets/images/muscles/male/front_hip_flexors_fill.png'),          outline: require('../../assets/images/muscles/male/front_hip_flexors_outline.png') },
+  front_glutes:               { fill: require('../../assets/images/muscles/male/front_glutes_fill.png'),               outline: require('../../assets/images/muscles/male/front_glutes_outline.png') },
+  front_quads:                { fill: require('../../assets/images/muscles/male/front_quads_fill.png'),                outline: require('../../assets/images/muscles/male/front_quads_outline.png') },
+  front_adductors:            { fill: require('../../assets/images/muscles/male/front_adductors_fill.png'),            outline: require('../../assets/images/muscles/male/front_adductors_outline.png') },
+  front_hamstrings:           { fill: require('../../assets/images/muscles/male/front_hamstrings_fill.png'),           outline: require('../../assets/images/muscles/male/front_hamstrings_outline.png') },
+  front_calves:               { fill: require('../../assets/images/muscles/male/front_calves_fill.png'),               outline: require('../../assets/images/muscles/male/front_calves_outline.png') },
+  front_transverse_abdominis: { fill: require('../../assets/images/muscles/male/front_transverse_abdominis_fill.png'), outline: require('../../assets/images/muscles/male/front_transverse_abdominis_outline.png') },
+  back_upper_back:            { fill: require('../../assets/images/muscles/male/back_upper_back_fill.png'),            outline: require('../../assets/images/muscles/male/back_upper_back_outline.png') },
+  back_rear_delts:            { fill: require('../../assets/images/muscles/male/back_rear_delts_fill.png'),            outline: require('../../assets/images/muscles/male/back_rear_delts_outline.png') },
+  back_shoulders:             { fill: require('../../assets/images/muscles/male/back_shoulders_fill.png'),             outline: require('../../assets/images/muscles/male/back_shoulders_outline.png') },
+  back_triceps:               { fill: require('../../assets/images/muscles/male/back_triceps_fill.png'),               outline: require('../../assets/images/muscles/male/back_triceps_outline.png') },
+  back_forearms:              { fill: require('../../assets/images/muscles/male/back_forearms_fill.png'),              outline: require('../../assets/images/muscles/male/back_forearms_outline.png') },
+  back_lats:                  { fill: require('../../assets/images/muscles/male/back_lats_fill.png'),                  outline: require('../../assets/images/muscles/male/back_lats_outline.png') },
+  back_lower_back:            { fill: require('../../assets/images/muscles/male/back_lower_back_fill.png'),            outline: require('../../assets/images/muscles/male/back_lower_back_outline.png') },
+  back_glutes:                { fill: require('../../assets/images/muscles/male/back_glutes_fill.png'),                outline: require('../../assets/images/muscles/male/back_glutes_outline.png') },
+  back_hamstrings:            { fill: require('../../assets/images/muscles/male/back_hamstrings_fill.png'),            outline: require('../../assets/images/muscles/male/back_hamstrings_outline.png') },
+  back_calves:                { fill: require('../../assets/images/muscles/male/back_calves_fill.png'),                outline: require('../../assets/images/muscles/male/back_calves_outline.png') },
+  back_quads:                 { fill: require('../../assets/images/muscles/male/back_quads_fill.png'),                 outline: require('../../assets/images/muscles/male/back_quads_outline.png') },
+  back_hip_flexors:           { fill: require('../../assets/images/muscles/male/back_hip_flexors_fill.png'),           outline: require('../../assets/images/muscles/male/back_hip_flexors_outline.png') },
+  back_abs:                   { fill: require('../../assets/images/muscles/male/back_abs_fill.png'),                   outline: require('../../assets/images/muscles/male/back_abs_outline.png') },
+};
+
 const MAP_SIZE = 280;
 
 /**
