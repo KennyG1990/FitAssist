@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
-import { Image } from 'expo-image';
+import { View, Text, StyleSheet, TouchableOpacity, Image, Platform } from 'react-native';
 import { MuscleGroup } from '../data/exerciseDatabase';
 import { Ionicons } from '@expo/vector-icons';
 import { useProfileStore } from '../store/profileStore';
@@ -40,37 +39,51 @@ export function getRecoveryAdvice(upperDays: number, coreDays: number, lowerDays
   return 'Consider a rest day or light mobility';
 }
 
-// Character images for web use direct URIs, native uses require()
-const FEMALE_FRONT = Platform.OS === 'web'
-  ? { uri: '/assets/assets/images/body_female_front.png' }
-  : require('../../assets/images/body_female_front.png');
+// Image URIs
+const FEMALE_FRONT_URI = '/assets/assets/images/body_female_front.png';
+const FEMALE_BACK_URI = '/assets/assets/images/body_female_back.png';
 
-const FEMALE_BACK = Platform.OS === 'web'
-  ? { uri: '/assets/assets/images/body_female_back.png' }
-  : require('../../assets/images/body_female_back.png');
+const FEMALE_FRONT_REQUIRE = require('../../assets/images/body_female_front.png');
+const FEMALE_BACK_REQUIRE = require('../../assets/images/body_female_back.png');
 
-const CHAR_IMAGES = {
-  female: { front: FEMALE_FRONT, back: FEMALE_BACK },
-  male:   { front: FEMALE_FRONT, back: FEMALE_BACK },
-};
+const MAP_SIZE = 280;
 
 export default function BodyMap({ muscleRecovery: _muscleRecovery }: BodyMapProps) {
   const [view, setView] = useState<'front' | 'back'>('front');
   const { profile } = useProfileStore();
-  const gender = profile?.gender === 'female' ? 'female' : 'male';
-  const charImage = CHAR_IMAGES[gender][view];
+  const isFront = view === 'front';
+
+  // On web, use <img> directly to avoid React Native Web Image quirks
+  const renderBodyImage = () => {
+    if (Platform.OS === 'web') {
+      const uri = isFront ? FEMALE_FRONT_URI : FEMALE_BACK_URI;
+      return (
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        <img
+          src={uri}
+          style={{
+            width: MAP_SIZE,
+            height: MAP_SIZE,
+            objectFit: 'contain',
+            display: 'block',
+          } as any}
+          alt="Body map"
+        />
+      );
+    }
+    return (
+      <Image
+        source={isFront ? FEMALE_FRONT_REQUIRE : FEMALE_BACK_REQUIRE}
+        style={{ width: MAP_SIZE, height: MAP_SIZE }}
+        resizeMode="contain"
+      />
+    );
+  };
 
   return (
     <View style={styles.container}>
       <View style={styles.mapWrapper}>
-        <Image
-          source={charImage}
-          style={styles.bodyImage}
-          contentFit="contain"
-          onError={(e) => console.error('[BodyMap] Image error:', e)}
-          onLoad={() => console.log('[BodyMap] Image loaded OK:', view)}
-        />
-        />
+        {renderBodyImage()}
       </View>
 
       <TouchableOpacity
@@ -80,7 +93,7 @@ export default function BodyMap({ muscleRecovery: _muscleRecovery }: BodyMapProp
       >
         <Ionicons name="repeat" size={18} color="#FFFFFF" style={{ marginRight: 6 }} />
         <Text style={styles.toggleText}>
-          {view === 'front' ? 'VIEW BACK' : 'VIEW FRONT'}
+          {isFront ? 'VIEW BACK' : 'VIEW FRONT'}
         </Text>
       </TouchableOpacity>
     </View>
@@ -93,15 +106,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   mapWrapper: {
-    width: 320,
-    height: 320,
-    backgroundColor: 'transparent',
+    width: MAP_SIZE,
+    height: MAP_SIZE,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  bodyImage: {
-    width: 320,
-    height: 320,
   },
   toggleButton: {
     flexDirection: 'row',
@@ -112,7 +120,7 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     borderWidth: 1,
     borderColor: '#555',
-    marginTop: 10,
+    marginTop: 12,
   },
   toggleText: {
     color: '#FFF',
