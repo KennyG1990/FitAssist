@@ -28,7 +28,7 @@ const PALETTE = {
 
 const CHAR_IMAGES = {
   male: require('../../assets/images/body_male.png'),
-  female: require('../../assets/images/body_female_v2.png')
+  female: require('../../assets/images/body_female_v3.png')
 };
 
 function getMuscleStyle(daysSince: number) {
