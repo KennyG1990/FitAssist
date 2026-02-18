@@ -18,7 +18,6 @@ interface BodyMapProps {
 
 // X-Ray Style Palette
 const PALETTE = {
-  // Skin fill removed as we use the image
   skinStroke: '#444444',              
   muscleFresh: '#333333',             
   muscleFreshStroke: '#555555',
@@ -29,20 +28,13 @@ const PALETTE = {
 
 const CHAR_IMAGES = {
   male: require('../../assets/images/body_male.png'),
-  female: require('../../assets/images/body_female.png')
+  female: require('../../assets/images/body_female_v2.png')
 };
 
 function getMuscleStyle(daysSince: number) {
-  // -1: Fresh/Never Worked
   if (daysSince < 0) return { fill: PALETTE.muscleFresh, stroke: PALETTE.muscleFreshStroke, opacity: 0.5, width: 1 };
-  
-  // 0: Heavy (Just worked)
   if (daysSince === 0) return { fill: PALETTE.muscleFatigued, stroke: PALETTE.muscleFatigued, opacity: 0.6, width: 2 };
-  
-  // 1-2: Recovering
   if (daysSince <= 2) return { fill: PALETTE.muscleRecovering, stroke: PALETTE.muscleRecovering, opacity: 0.5, width: 1.5 };
-  
-  // 3+: Ready
   return { fill: PALETTE.muscleActive, stroke: PALETTE.muscleActive, opacity: 0.5, width: 1.5 };
 }
 
@@ -69,83 +61,76 @@ const PATHS = {
     front: {
       traps: "M85,58 Q100,58 115,58 L130,68 L115,75 L85,75 L70,68 Z",
       chest: "M100,75 L130,75 Q145,85 135,115 Q125,125 100,120 Q75,125 65,115 Q55,85 70,75 L100,75",
-      
       shouldersL: "M70,68 Q50,70 40,95 L50,115 L65,115 Q70,90 70,68 Z",
       shouldersR: "M130,68 Q150,70 160,95 L150,115 L135,115 Q130,90 130,68 Z",
-      
       bicepsL: "M40,95 Q35,120 40,140 L55,135 Q60,115 50,115 Z",
       bicepsR: "M160,95 Q165,120 160,140 L145,135 Q140,115 150,115 Z",
-      
       forearmsL: "M40,140 L35,180 L45,220 L55,180 L55,135 Z",
       forearmsR: "M160,140 L165,180 L155,220 L145,180 L145,135 Z",
-      
       abs: "M85,120 L115,120 L110,170 L90,170 Z",
       obliques: "M70,120 L85,120 L90,170 L75,180 Z M130,120 L115,120 L110,170 L125,180 Z",
-      
       quadsL: "M75,180 Q60,220 65,260 L85,260 Q90,220 95,190 Z",
       quadsR: "M125,180 Q140,220 135,260 L115,260 Q110,220 105,190 Z",
-      
       calvesL: "M65,270 Q55,300 60,330 L80,330 L85,270 Z",
       calvesR: "M135,270 Q145,300 140,330 L120,330 L115,270 Z",
     },
     back: {
       traps: "M100,58 L125,65 L100,100 L75,65 Z",
       lats: "M75,90 L65,130 L85,160 L100,180 L115,160 L135,130 L125,90 L100,120 Z",
-      
       shouldersL: "M70,65 L40,90 L50,110 L75,90 Z",
       shouldersR: "M130,65 L160,90 L150,110 L125,90 Z",
-      
       tricepsL: "M50,110 L45,140 L55,135 L60,110 Z",
       tricepsR: "M150,110 L155,140 L145,135 L140,110 Z",
-      
       lowerBack: "M85,160 L100,140 L115,160 L110,180 L90,180 Z",
       glutes: "M80,180 Q65,200 80,230 L100,230 L100,180 Z M120,180 Q135,200 120,230 L100,230 L100,180 Z",
-      
       hamstringsL: "M80,230 L70,270 L90,270 L95,230 Z",
       hamstringsR: "M120,230 L130,270 L110,270 L105,230 Z",
-      
       calvesL: "M70,270 Q60,300 70,330 L85,330 L90,270 Z",
       calvesR: "M130,270 Q140,300 130,330 L115,330 L110,270 Z",
     }
   },
   female: {
     front: {
-      traps: "M88,58 Q100,58 112,58 L125,68 L112,72 L88,72 L75,68 Z",
-      chest: "M100,75 L120,75 Q130,85 125,105 Q115,115 100,110 Q85,115 75,105 Q70,85 80,75 L100,75",
+      // Adjusted for new cartoon image (Larger head, lower body start)
+      traps: "M88,85 Q100,85 112,85 L125,92 L112,96 L88,96 L75,92 Z",
+      chest: "M100,100 L120,100 Q130,110 125,125 Q115,135 100,130 Q85,135 75,125 Q70,110 80,100 L100,100",
       
-      shouldersL: "M75,68 L55,85 L60,105 L75,95 Z",
-      shouldersR: "M125,68 L145,85 L140,105 L125,95 Z",
+      shouldersL: "M75,92 L55,105 L60,125 L75,115 Z",
+      shouldersR: "M125,92 L145,105 L140,125 L125,115 Z",
       
-      bicepsL: "M60,105 Q55,120 60,135 L70,130 Q75,115 65,105 Z",
-      bicepsR: "M140,105 Q145,120 140,135 L130,130 Q125,115 135,105 Z",
+      bicepsL: "M60,125 Q55,140 60,155 L70,150 Q75,135 65,125 Z",
+      bicepsR: "M140,125 Q145,140 140,155 L130,150 Q125,135 135,125 Z",
       
-      abs: "M85,110 L115,110 L110,150 L90,150 Z",
-      obliques: "M75,110 L85,110 L90,150 L70,160 Z M125,110 L115,110 L110,150 L130,160 Z",
+      abs: "M85,130 L115,130 L110,170 L90,170 Z",
+      obliques: "M75,130 L85,130 L90,170 L70,180 Z M125,130 L115,130 L110,170 L130,180 Z",
       
-      quadsL: "M70,160 Q60,200 65,240 L85,240 Q90,200 95,170 Z",
-      quadsR: "M130,160 Q140,200 135,240 L115,240 Q110,200 105,170 Z",
+      quadsL: "M70,180 Q60,220 65,260 L85,260 Q90,220 95,190 Z",
+      quadsR: "M130,180 Q140,220 135,260 L115,260 Q110,220 105,190 Z",
       
-      calvesL: "M65,250 Q60,280 65,310 L80,310 L85,250 Z",
-      calvesR: "M135,250 Q140,280 135,310 L120,310 L115,250 Z",
+      calvesL: "M65,270 Q60,300 65,330 L80,330 L85,270 Z",
+      calvesR: "M135,270 Q140,300 135,330 L120,330 L115,270 Z",
     },
     back: {
-      traps: "M100,58 L120,65 L100,90 L80,65 Z",
-      lats: "M75,90 L65,130 L85,150 L100,160 L115,150 L135,130 L125,90 L100,120 Z",
+      // Silhouette mainly for blocking, updated for consistency
+      silhouette: "M100,30 C110,30 116,37 116,48 C116,58 110,66 100,66 C90,66 84,58 84,48 C84,37 90,30 100,30 M112,85 L125,92 L145,105 L145,150 L140,180 L150,220 L140,225 L135,180 L135,150 L125,110 L100,140 L75,110 L65,150 L65,180 L60,225 L50,220 L60,180 L55,150 L55,105 L75,92 L88,85 Z",
       
-      shouldersL: "M75,68 L55,85 L60,105 L75,95 Z",
-      shouldersR: "M125,68 L145,85 L140,105 L125,95 Z",
+      traps: "M100,85 L120,92 L100,110 L80,92 Z",
+      lats: "M75,110 L65,150 L85,170 L100,180 L115,170 L135,150 L125,110 L100,140 Z",
       
-      tricepsL: "M60,105 L55,135 L65,130 Z",
-      tricepsR: "M140,105 L145,135 L135,130 Z",
+      shouldersL: "M75,92 L55,105 L60,125 L75,115 Z",
+      shouldersR: "M125,92 L145,105 L140,125 L125,115 Z",
       
-      lowerBack: "M85,150 L100,140 L115,150 L110,165 L90,165 Z",
-      glutes: "M80,165 Q65,185 80,215 L100,215 L100,165 Z M120,165 Q135,185 120,215 L100,215 L100,165 Z",
+      tricepsL: "M60,125 L55,155 L65,150 Z",
+      tricepsR: "M140,125 L145,155 L135,150 Z",
       
-      hamstringsL: "M80,215 L70,250 L90,250 L95,215 Z",
-      hamstringsR: "M120,215 L130,250 L110,250 L105,215 Z",
+      lowerBack: "M85,170 L100,160 L115,170 L110,185 L90,185 Z",
+      glutes: "M80,185 Q65,205 80,235 L100,235 L100,185 Z M120,185 Q135,205 120,235 L100,235 L100,185 Z",
       
-      calvesL: "M70,260 Q60,290 70,320 L85,320 L90,260 Z",
-      calvesR: "M130,260 Q140,290 130,320 L115,320 L110,260 Z",
+      hamstringsL: "M80,235 L70,270 L90,270 L95,235 Z",
+      hamstringsR: "M120,235 L130,270 L110,270 L105,235 Z",
+      
+      calvesL: "M70,280 Q60,310 70,340 L85,340 L90,280 Z",
+      calvesR: "M130,280 Q140,310 130,340 L115,340 L110,280 Z",
     }
   }
 };
@@ -234,6 +219,14 @@ export default function BodyMap({ muscleRecovery }: BodyMapProps) {
             </G>
           ) : (
             <G id="back-view">
+              {/* Dark overlay for back view if using front image */}
+              <Path 
+                d={paths.back.silhouette} 
+                fill="#000" 
+                fillOpacity="0.5" 
+                stroke="none"
+              />
+
               <Muscle d={paths.back.traps} groups={['upper_back']} />
               <Muscle d={paths.back.lats} groups={['lats']} />
               
