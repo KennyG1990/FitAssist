@@ -14,7 +14,7 @@ import time
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 if not BASE_URL:
     # Fallback for pytest
-    BASE_URL = "https://fitpulse-workout.preview.emergentagent.com"
+    BASE_URL = "https://fitfusion-44.preview.emergentagent.com"
 
 
 class TestAuth:
