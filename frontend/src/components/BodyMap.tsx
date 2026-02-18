@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, Platform } from 'react-native';
 import { MuscleGroup } from '../data/exerciseDatabase';
 import { Ionicons } from '@expo/vector-icons';
