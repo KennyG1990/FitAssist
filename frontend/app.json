@@ -55,7 +55,9 @@
           "cameraPermission": "Allow FitAssist to use your camera for your profile picture"
         }
       ],
-      "expo-mail-composer"
+      "expo-mail-composer",
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
