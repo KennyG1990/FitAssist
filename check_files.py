@@ -30,7 +30,7 @@ with open(file_path, 'r') as f:
 # This suggests `day.exercises` contains an undefined element?
 # OR `getNutritionalAdvice` is failing?
 
-# Actually, the user said "I picked build strength and saved my profile and this error popped up".
+# Reproduction: select Build Strength and save the profile.
 # Saving profile updates the store.
 # If `weekly-planner` or `calendar` are mounted and listening to profile changes, they might re-render.
 # But `profile.tsx` is the one active.

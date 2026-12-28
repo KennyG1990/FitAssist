@@ -54,7 +54,7 @@ else:
 content = content.replace("threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);", "threeDaysAgo.setDate(threeDaysAgo.getDate() - 2);")
 
 # 3. Update the exercise selection loop to allow duplicates if needed
-# The user wants "2-4 different exercises at least".
+# Offer at least two distinct exercises, aiming for two to four.
 # If we have few exercises, we should allow picking another one for the same muscle group if available.
 # Current logic:
 #     // First pass: get at least one exercise per selected muscle group
