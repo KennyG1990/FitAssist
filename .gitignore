@@ -88,3 +88,7 @@ model.patch
 credentials.json
 *.key
 .credentials
+
+# Generated bundler files and the local OAuth session cache
+.metro-cache/
+/backend/.cache
