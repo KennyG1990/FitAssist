@@ -70,7 +70,7 @@ else:
 # That part is fine.
 
 # 3. Update the exercise selection loop in `generateBlindWorkout`
-# The user's issue was "resulted in zero main exercises".
+# The failure: generation ends with zero main exercises.
 # This happens if `selectedMain` is empty.
 # In `generateBlindWorkout`, the loop is:
 #     for (const muscleGroup of selectedMuscles) {

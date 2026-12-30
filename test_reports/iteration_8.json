@@ -37,7 +37,7 @@
   ],
   "success_rate": {
     "backend": "100% (106/106 tests passed)",
-    "frontend": "N/A - not tested per request (React Native Expo app)"
+    "frontend": "N/A - not tested (React Native Expo app)"
   },
   "test_credentials": "testcal/test123, TEST_ prefixed users created during tests",
   "seed_data_creation": "TEST_premium_, TEST_token_, TEST_me_, TEST_upgrade_, TEST_equip_, TEST_workout_, TEST_leader_, TEST_badges_, TEST_social_ prefixed users created during tests",

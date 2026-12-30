@@ -23,8 +23,8 @@ def clean_interval(match):
     
     # Logic: Keep interval ONLY if it also has hiit, cardio, or power
     # Remove interval if it's purely strength or mobility
-    # Exception: some compound strength moves might be good for interval, but let's be strict to fix the "junk" complaint.
-    # The user complained about "Prone Y Raises" (strength, mobility) and "Inverted Rows" (strength, power).
+    # Exception: some compound strength moves might be good for interval, but let's be strict to keep junk entries out.
+    # Misfits for interval: "Prone Y Raises" (strength, mobility) and "Inverted Rows" (strength, power).
     # Wait, Inverted Rows has Power. Power is often explosive. But Inverted Rows isn't usually "Interval" in the HIIT sense.
     # Let's say: Interval requires HIIT or Cardio.
     

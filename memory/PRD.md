@@ -1,7 +1,7 @@
 # FitAssist - Social Fitness App PRD
 
-## Original Problem Statement
-Build a full-featured social fitness application with accounts, unit conversion, tutorials, body map workout selection, gamification, and social features. The app should support equipment-based workout generation, Spotify integration, and an in-app premium subscription.
+## Goal
+A full-featured social fitness application with accounts, unit conversion, tutorials, body map workout selection, gamification, and social features. Scope includes equipment-based workout generation, Spotify integration, and an in-app premium subscription.
 
 ## Tech Stack
 - **Frontend:** React Native (Expo), expo-router, Zustand, react-native-svg, react-native-reanimated
@@ -26,7 +26,7 @@ Build a full-featured social fitness application with accounts, unit conversion,
 - **workout_history**: username, workout_type, duration, calories, etc.
 
 ## What's Been Implemented
-### Session 1 (Completed)
+### Phase 1 (Completed)
 - Full dark/light theme
 - Procedural gamification (infinite badges/milestones)
 - Workout planner/calendar
@@ -35,7 +35,7 @@ Build a full-featured social fitness application with accounts, unit conversion,
 - Spotify search-based recommendations
 - Leaderboard fix
 
-### Session 2 (Feb 2026)
+### Phase 2 (Feb 2026)
 - **Equipment-based workout generation**: exerciseMatchesEquipment() filters by user equipment, bodyweight always included
 - **Expanded exercise database**: 50+ new exercises with requiredEquipment field (dumbbells, barbell, kettlebell, pull_up_bar, resistance_bands, cables)
 - **Spotify premium gating**: In-app controls locked behind app's is_premium flag (not Spotify's)

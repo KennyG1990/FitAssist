@@ -2,7 +2,7 @@ import re
 
 file_path = '/app/frontend/app/profile.tsx'
 
-# The user reported an error: "The `trigger` object you provided is invalid. It needs to contain a `type` or `channelId` entry."
+# Error to fix: "The `trigger` object you provided is invalid. It needs to contain a `type` or `channelId` entry."
 # This is happening in `scheduleWorkoutReminders`.
 # It seems `expo-notifications` requires a `type` in the trigger object for local notifications now, usually 'calendar' or 'daily'.
 # For recurring weekly notifications, we need `type: Notifications.SchedulableTriggerInputTypes.CALENDAR`.

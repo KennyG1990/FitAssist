@@ -29,7 +29,7 @@
   ],
   "success_rate": {
     "backend": "100% (93/93 tests passed)",
-    "frontend": "N/A - not tested per request"
+    "frontend": "N/A - not tested"
   },
   "test_credentials": "testcal/test123, TEST_ prefixed users created during tests",
   "seed_data_creation": "TEST_leaderboard_bug_ and TEST_leaderboard_rankbug_ users created during leaderboard regression tests",

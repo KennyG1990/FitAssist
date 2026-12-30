@@ -34,7 +34,7 @@
     "backend": "100% (114/114 tests passed)",
     "frontend": "Verified via screenshots - React Native Expo app"
   },
-  "test_credentials": "vol_test99/test1234 (requested), testcal/test123 (existing)",
+  "test_credentials": "vol_test99/test1234, testcal/test123 (existing)",
   "seed_data_creation": "None - used existing test users",
   "retest_needed": false,
   "should_main_agent_self_test": false,

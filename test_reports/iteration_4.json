@@ -30,7 +30,7 @@
   ],
   "success_rate": {
     "backend": "100% (63/63 tests passed)",
-    "frontend": "N/A - not tested per request"
+    "frontend": "N/A - not tested"
   },
   "test_credentials": "Multiple TEST_ prefixed users created during tests",
   "seed_data_creation": "Test users prefixed with TEST_planner_, TEST_social_wd_, TEST_regression_ created. Test workouts/posts prefixed with TEST_ created.",

@@ -26,7 +26,7 @@
   ],
   "success_rate": {
     "backend": "100%",
-    "frontend": "N/A - not tested per request"
+    "frontend": "N/A - not tested"
   },
   "test_credentials": "testcal / test123",
   "seed_data_creation": "Used existing testcal user",

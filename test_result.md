@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Exercise assistant android app - muscle highlighting on body map character. Muscles should glow blue outline when selected via UI, and show transparent red highlight when worked in last 2 days."
+user_problem_statement: "Exercise assistant Android app: muscle highlighting on a body map character. Selected muscles get a blue outline glow; muscles worked in the last 2 days get a transparent red highlight."
 
 frontend:
   - task: "BodyMap muscle highlighting - blue outline for selected, red highlight for worked muscles"

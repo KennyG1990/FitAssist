@@ -30,7 +30,7 @@
   ],
   "success_rate": {
     "backend": "100% (45/45 tests passed)",
-    "frontend": "N/A - not tested per request"
+    "frontend": "N/A - not tested"
   },
   "test_credentials": "testcal / test123",
   "seed_data_creation": "Test exercises/posts prefixed with TEST_ created during tests",
